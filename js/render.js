@@ -31,7 +31,7 @@ function renderTorches(hue){
 }
 const pixRing=(x,y,r,band,block,color,sy=1)=>pix(x,y,r+block,block,(dx,dy)=>{const d=Math.hypot(dx,dy*sy);return d<=r&&d>r-band?color:null});
 // how each enemy type is drawn: sprite, pixel scale, vertical offset of the sprite centre
-const ESPR={grunt:['grunt',3,-8],archer:['archer',3,-8],swarm:['swarm',3,-4],brute:['brute',3,-14],boss:['boss',3,-10],mimic:['mimic',3,-2],ghost:['ghost',3,-8],giant:['giant',3,-14],rusalka:['rusalka',3,-10],koschei:['koschei',3,-12],licho:['licho',3,-8],kchest:['kchest',3,-2],hare:['hare',3,-4],kiki:['kiki',3,-4],boruta:['boruta',3,-8],smok:['smok',3,-10],duck:['duck',3,-12]};
+const ESPR={grunt:['grunt',3,-8],archer:['archer',3,-8],swarm:['swarm',3,-4],brute:['brute',3,-14],boss:['boss',3,-10],mimic:['mimic',3,-2],ghost:['ghost',3,-8],giant:['giant',3,-14],rusalka:['rusalka',3,-10],koschei:['koschei',3,-12],licho:['licho',3,-8],kchest:['kchest',3,-2],hare:['hare',3,-4],kiki:['kiki',3,-4],boruta:['boruta',3,-8],smok:['smok',3,-10],duck:['duck',3,-12],goose:['goose',3,-10],hatch:['hatch',3,-6],cage:['cage',3,-8]};
 ctx.imageSmoothingEnabled=false;
 function drawSpr(s,x,y,scale,{white=false,flip=false,sy=1,sx=1}={}){
   const w=s.w*scale*sx,h=s.h*scale*sy;
@@ -41,7 +41,7 @@ function drawSpr(s,x,y,scale,{white=false,flip=false,sy=1,sx=1}={}){
 // pixel tiles, built once at 16x16 and scaled up 2x without smoothing
 function tile(fn){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');fn(g);
   const big=document.createElement('canvas');big.width=big.height=48;const b=big.getContext('2d');b.imageSmoothingEnabled=false;b.drawImage(c,0,0,48,48);return big}
-const shade=(hue,l)=>`hsl(${hue},16%,${l}%)`;
+let floorSat=16;const shade=(hue,l)=>`hsl(${hue},${floorSat}%,${l}%)`;
 function floorTile(hue,variant){return tile(g=>{
   g.fillStyle=shade(hue,15);g.fillRect(0,0,16,16);
   for(let i=0;i<14;i++){g.fillStyle=shade(hue,rand(12,19));g.fillRect(randi(1,14),randi(1,14),1,1)}
@@ -58,13 +58,13 @@ function brickTile(base,light,dark){return tile(g=>{
 })}
 function renderFloor(){
   floorCv=document.createElement('canvas');floorCv.width=W;floorCv.height=H;const f=floorCv.getContext('2d');f.imageSmoothingEnabled=false;
-  const hue=[225,200,265,15,150][Math.floor((level-1)/5)%5];
+  const hue=realm?REALMS[realm].hue:[225,200,265,15,150][Math.floor((level-1)/5)%5];floorSat=realm?REALMS[realm].sat:16;
   const tiles=[floorTile(hue,0),floorTile(hue,0),floorTile(hue,0),floorTile(hue,1),floorTile(hue,2)];
   for(let y=0;y<H;y+=48)for(let x=0;x<W;x+=48)f.drawImage(tiles[Math.random()<.85?randi(0,2):randi(3,4)],x,y);
   const vig=[null,'rgba(0,0,0,.14)','rgba(0,0,0,.28)','rgba(0,0,0,.42)','rgba(0,0,0,.56)'];
   for(let py=0;py<H;py+=PX)for(let px=0;px<W;px+=PX){const dx=(px+1.5-W/2)/(W/2),dy=(py+1.5-H/2)/(H/2),lv=clamp((Math.hypot(dx,dy*.9)-.45)/.75,0,1)*4;
     let band=Math.floor(lv);if(lv-band>BAYER[(px/PX&3)+(py/PX&3)*4]/16)band++;if(band>0){f.fillStyle=vig[Math.min(band,4)];f.fillRect(px,py,PX,PX)}}
-  renderProps(f);
+  drawZones(f);renderProps(f);
   const wallPat=f.createPattern(brickTile(shade(hue,30),shade(hue,40),shade(hue,14)),'repeat');
   f.fillStyle=wallPat;f.fillRect(0,0,W,WALL);f.fillRect(0,H-WALL,W,WALL);f.fillRect(0,0,WALL,H);f.fillRect(W-WALL,0,WALL,H);
   f.fillStyle='rgba(0,0,0,.35)';f.fillRect(WALL,WALL,W-WALL*2,6);f.fillRect(WALL,WALL,6,H-WALL*2);
@@ -89,8 +89,8 @@ const shadow=(x,y,rx)=>pix(x,y,rx,PX,(dx,dy)=>(dx*dx)/(rx*rx)+(dy*dy)/(rx*rx*.16
 function drawEnemy(e){
   let [sid,sc,oy]=ESPR[e.type],s=SPR[sid];const now=performance.now();if(e.swell)sc*=e.swell;
   if(e.type==='ghost'&&e.gs){s=e.gs;oy=-14}
-  const frame=Math.floor(now/150+e.seed)%2,flip=e.type==='hare'||e.type==='duck'?e.dir.x<0:Math.cos(e.face)<0,wind=e.phase==='windup'&&isBoss(e);
-  shadow(e.x,e.y+e.r*.8,e.r*.9);
+  const frame=Math.floor(now/150+e.seed)%2,flip=e.type==='hare'||e.type==='duck'||e.type==='goose'?e.dir.x<0:Math.cos(e.face)<0,wind=e.phase==='windup'&&isBoss(e);
+  if(e.type==='goose')shadow(e.x,e.y+e.r+18,e.r*.7);else shadow(e.x,e.y+e.r*.8,e.r*.9);drawUndying(e);
   if(e.type==='koschei'&&e.shieldT>0){pixGlow(ctx,e.x,e.y-6,e.r+34,'190,140,255',.35,4,3);pixRing(e.x,e.y-6,e.r+16+Math.round(Math.sin(now/90)*2)*2,3,3,'rgba(210,170,255,.9)')}
   if(e.type==='swarm')drawSpr(s,e.x,e.y+oy+(frame?-2:0),sc,{white:e.flash>0,sy:frame?.75:1});
   else{
@@ -180,6 +180,7 @@ function draw(){
   for(const h of hazards){const a=Math.min(1,h.t/.5),fl=Math.floor(performance.now()/90);pix(h.x,h.y,h.r,4,(dx,dy,ix,iy)=>{const d=Math.hypot(dx,dy);if(d>h.r)return null;const n=(ix*7+iy*13+fl)%5;return h.poison?(n===0?`rgba(200,255,150,${a*.8})`:n<3?`rgba(110,200,60,${a*.6})`:d<h.r*.6?`rgba(60,130,40,${a*.5})`:null):n===0?`rgba(255,233,138,${a})`:n<3?`rgba(255,154,60,${a*.85})`:d<h.r*.6?`rgba(224,74,42,${a*.7})`:null})}
   drawRiver();
   drawTraps();
+  drawRealm();
   if(secret)drawSecret();
   if(illuCv&&secret&&secret.kind==='mag'&&secret.fade>0){ctx.globalAlpha=clamp(secret.fade,0,1);ctx.drawImage(illuCv,0,0);ctx.globalAlpha=1;
     if(!secret.open){const r=secret.rect;if(Math.floor(performance.now()/90)%23===0){ctx.fillStyle='rgba(190,150,255,.25)';ctx.fillRect(r.x,r.y,r.w,r.h)}ctx.fillStyle='rgba(200,160,255,.75)';for(let i=0;i<6;i++)if(Math.random()<.5)ctx.fillRect(Math.round(rand(r.x,r.x+r.w-4)/4)*4,Math.round(rand(r.y,r.y+r.h-4)/4)*4,4,4)}}
@@ -204,6 +205,7 @@ function draw(){
     if(f.type==='slash'){const rr=f.range*.85,band=6+10*t;pix(player.x,player.y,rr+band,4,(dx,dy)=>{const d=Math.hypot(dx,dy);if(d>rr+band/2||d<rr-band/2||Math.abs(angDiff(Math.atan2(dy,dx),f.a))>.95)return null;return d>rr+band/2-5?(f.fire?`rgba(255,233,138,${t})`:`rgba(255,255,255,${t})`):(f.fire?`rgba(255,120,40,${t*.9})`:`rgba(255,214,160,${t*.85})`)})}
     else if(f.type==='bolt')drawBolt(f);
     else if(f.type==='die')drawDie(f);
+    else if(f.type==='zap')drawZap(f);
     else if(f.type==='thorn'){const base=f.r*(1.1-t*.4);pix(f.x,f.y,base*1.25+4,4,(dx,dy)=>{const d=Math.hypot(dx,dy),a=Math.atan2(dy,dx),sp=Math.abs(((a/TAU*12)%1+1)%1-.5)*2,rr=base*(.85+.35*sp);return d<=rr&&d>rr-6?`rgba(176,196,106,${t})`:null})}
     else if(f.type==='boom'){const rr=f.r*(1.1-t*.3),cs=f.cs||(f.echo?['235,240,255','200,170,255','190,160,255']:['235,240,255','150,175,255','125,155,255']);pix(f.x,f.y,rr+4,4,(dx,dy,ix,iy)=>{const d=Math.hypot(dx,dy);if(d>rr)return null;if(d>rr-6)return `rgba(${cs[0]},${t})`;if(d>rr-12)return `rgba(${cs[1]},${t*.8})`;return (ix+iy)%2===0?`rgba(${cs[2]},${t*.45})`:null})}}
   for(const q of particles){ctx.globalAlpha=q.life/q.max;ctx.fillStyle=q.c;ctx.fillRect(q.x-q.size/2,q.y-q.size/2,q.size,q.size)}ctx.globalAlpha=1;
@@ -236,6 +238,7 @@ function drawHud(){
   if(p.jinxT>0){ctx.fillStyle='#e0a0ff';ctx.fillText('JINXED: NO CRITS OR DODGES',36,154)}
   if(p.wardUp){ctx.fillStyle='#e0b070';ctx.fillText("DOMOWIK'S WARD",36,p.jinxT>0?170:154)}
   if(p.sheep){ctx.fillStyle='#ffd45e';ctx.fillText('CARRYING THE SULFUR SHEEP',36,186)}
+  if(realm==='licho'&&dieRoll&&!cleared){ctx.fillStyle=DIE[dieRoll].bad?'#e0a0ff':'#ffd45e';ctx.fillText(`LICHO'S DIE: ${dieRoll} · ${DIE[dieRoll].t.toUpperCase()}`,36,218)}
   if(p.debts.length){ctx.fillStyle='#ff6b5e';ctx.fillText('IN DEBT TO BORUTA: LEVEL '+p.debts.map(d=>d.due).join(', '),36,202)}
   ctx.fillStyle='#000a';ctx.fillRect(W-158,76,128,26);['str','dex','mag'].forEach((s,i)=>bar(W-152+i*40,81,36,6,p.aff[s]/affThr(s),SI[s].c,'#2a2a36'));
   ctx.font='700 8px Silkscreen,monospace';ctx.fillStyle='#9a96a8';ctx.textAlign='left';ctx.fillText('WEAPON AFFINITY',W-152,98);

@@ -7,7 +7,7 @@ function update(dt){
   if(p.dashT>0){p.dashT-=dt;p.x+=p.dashX*900*dt;p.y+=p.dashY*900*dt;particles.push({x:p.x,y:p.y,vx:0,vy:0,life:.25,max:.25,c:p.stats.str>=p.stats.dex?'#ffb0a0':'#c8f7ff',size:8});
     if(secret&&secret.kind==='str'&&!secret.open&&!p.dashHit.has(secret)&&Math.hypot(secret.x-p.x,secret.y-p.y)<p.r+30){p.dashHit.add(secret);trySecret()}
     for(const e of enemies)if(!e.dead&&!p.dashHit.has(e)&&Math.hypot(e.x-p.x,e.y-p.y)<e.r+p.r+6){p.dashHit.add(e);hit(e,(p.stats.str*3+5)*(F('brawler')?2:1),p.dashX*380,p.dashY*380);Sfx.play('bash')}}
-  else{const sp=d.speed*(p.chillT>0?.6:1);p.stepT=(p.stepT||0)-dt;if(p.moving&&p.stepT<=0){p.stepT=.17;particles.push({x:p.x+rand(-5,5),y:p.y+13,vx:rand(-12,12),vy:-14,life:.35,max:.35,c:'#8a8296',size:3})}p.x+=mx/ml*sp*dt;p.y+=my/ml*sp*dt;if(p.chillT>0&&Math.random()<.3)particles.push({x:p.x+rand(-10,10),y:p.y+rand(-12,8),vx:0,vy:20,life:.4,max:.4,c:'#c8f7ff',size:3})}
+  else{const sp=d.speed*(p.chillT>0?.6:1)*wade(p);p.stepT=(p.stepT||0)-dt;if(p.moving&&p.stepT<=0){p.stepT=.17;particles.push({x:p.x+rand(-5,5),y:p.y+13,vx:rand(-12,12),vy:-14,life:.35,max:.35,c:'#8a8296',size:3})}p.x+=mx/ml*sp*dt;p.y+=my/ml*sp*dt;if(p.chillT>0&&Math.random()<.3)particles.push({x:p.x+rand(-10,10),y:p.y+rand(-12,8),vx:0,vy:20,life:.4,max:.4,c:'#c8f7ff',size:3})}
   resolve(p);
   p.aim=Math.atan2(mouse.y-p.y,mouse.x-p.x);p.cd-=dt;p.inv-=dt;p.swing-=dt;p.dashCd-=dt;p.shieldCd-=dt;p.comboWin-=dt;p.comboT-=dt;p.jinxT-=dt;p.chillT-=dt;
   if(secret){secret.hintT-=dt;if(secret.open)secret.fade-=dt*1.6;else if(secret.kind==='luk'&&Math.hypot(p.x-secret.x,p.y-secret.y)<34)trySecret()}if(p.combo>=0&&p.comboT<=0)p.combo=-1;p.mana=Math.min(d.maxMana,p.mana+d.manaRegen*dt);
@@ -27,7 +27,7 @@ function update(dt){
   pending=pending.filter(s=>s.t>0);
 
   for(const e of enemies)if(!e.dead)updateEnemy(e,dt);
-  updateTraps(dt);
+  updateTraps(dt);updateRealm(dt);
   for(let i=0;i<enemies.length;i++)for(let j=i+1;j<enemies.length;j++){
     const a=enemies[i],b=enemies[j],dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||.01,ov=a.r+b.r-dist;
     if(ov>0){const ma=a.r*a.r,mb=b.r*b.r,t=ma+mb,nx=dx/dist,ny=dy/dist;a.x-=nx*ov*mb/t;a.y-=ny*ov*mb/t;b.x+=nx*ov*ma/t;b.y+=ny*ov*ma/t}}
@@ -69,10 +69,11 @@ function update(dt){
       else{const m=Math.round(p.d.maxMana*.3);p.mana=Math.min(p.d.maxMana,p.mana+m);addText(p.x,p.y-22,'+'+m+' mana','#7d9bff',14);Sfx.play('pickup')}}}
   pickups=pickups.filter(k=>k.t>0);
 
-  if(!cleared&&!spawnQueue.length&&!pending.length&&!enemies.length){cleared=true;clearTimer=1.4;projs=projs.filter(q=>q.owner==='p');
+  if(!cleared&&!spawnQueue.length&&!pending.length&&!enemies.some(blocksClear)){cleared=true;if(p.jinxT>100)p.jinxT=0;clearTimer=1.4;projs=projs.filter(q=>q.owner==='p');
     setBanner({text:'Room cleared',sub:p.fortune<p.d.fortuneMax?'+1 fortune':'',t:1.6});p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);Sfx.play('clear');
     if(curse){p.extraPick++;p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);setBanner({text:'Curse lifted',sub:'An extra upgrade and +1 fortune',t:2});log(`Survived the cursed room (${CURSES[curse].name})`)}
     if(npc&&npc.kind==='skarb'&&!npc.done)skarbReward();
+    realmClear();
     if(offer.merchant){let pt=freePoint(90);for(let i=0;i<20&&pt.y<WALL+150;i++)pt=freePoint(90);merchant={x:pt.x,y:pt.y,stock:null,sold:new Set()};banner.sub=(banner.sub?banner.sub+' · ':'')+'Dziad the wanderer has come to trade'}}
   if(cleared&&(pickups.some(k=>k.type!=='fern'&&k.type!=='sheep')||delayed.length||blasts.length))clearTimer=Math.max(clearTimer,.3);
   if(cleared&&offer.npc&&!npc){offer.npcT-=dt;if(offer.npcT<=0){const k=offer.npc;offer.npc=null;spawnNpc(k)}}

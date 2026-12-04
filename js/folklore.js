@@ -3,7 +3,7 @@
 
 // ---------- named floors (each floor of five levels has its own colour) ----------
 const FLOORS=['The Old Cellar','The Drowned Halls',"Weles's Root Hall",'The Fire Vaults of Swarożyc','The Barrows of Nawia'];
-const floorName=(lv=level)=>FLOORS[Math.floor((lv-1)/5)%FLOORS.length];
+const floorName=(lv=level)=>realmOf(lv)?REALMS[realmOf(lv)].name:FLOORS[Math.floor((lv-1)/5)%FLOORS.length];
 
 // ---------- folk proverbs for the pause and death screens ----------
 const PROVERBS=[

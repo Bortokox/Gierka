@@ -108,12 +108,25 @@ function updateEnemy(e,dt){
     else if(e.phase==='breath'){spd=0;e.fireCd-=dt;
       if(e.fireCd<=0){e.fireCd=.18;for(let i=-3;i<=3;i++)enemyShot(e,e.face+i*.13+rand(-.04,.04),300,e.dmg*.45,'#ff7a3c',7);Sfx.play('flame')}
       if(e.timer<=0){e.phase='chase';e.timer=rand(2,3);if(e.cycle%3===0){const n=18,off=rng()*TAU;for(let i=0;i<n;i++)enemyShot(e,off+i*TAU/n,200,e.dmg*.4,'#ffd45e')}}}
-  }else if(e.type==='kchest'){spd=0
+  }else if(e.type==='goose'){
+    // the geese-swans circle the hero, honk, then swoop straight through where the hero stood
+    e.timer-=dt;
+    if(e.phase==='windup'){spd=0;if(e.timer<=0){e.phase='swoop';e.timer=.65}}
+    else if(e.phase==='swoop'){vx=e.dir.x;vy=e.dir.y;spd=480*slow;if(Math.random()<.5)particles.push({x:e.x,y:e.y,vx:0,vy:0,life:.3,max:.3,c:'#e8e8f0',size:4});if(e.timer<=0){e.phase='chase';e.timer=rand(1.6,2.6)}}
+    else{const pull=(d-200)/100;vx=-dy/d*e.orbit+dx/d*pull;vy=dx/d*e.orbit+dy/d*pull;const l=Math.hypot(vx,vy)||1;vx/=l;vy/=l;e.dir={x:vx,y:vy};
+      if(e.x<=WALL+e.r+2||e.x>=W-WALL-e.r-2||e.y<=WALL+e.r+2||e.y>=H-WALL-e.r-2)e.orbit*=-1;
+      if(e.timer<=0&&d<340){e.phase='windup';e.timer=.45;e.dir={x:dx/d,y:dy/d};addText(e.x,e.y-e.r-12,'HONK','#e8e8f0',12);Sfx.play('goose')}}
+  }else if(e.type==='hatch'){
+    // dragon hatchlings keep a short distance and spit a fan of embers
+    if(!e.los||d>220)chase();else if(d<120){vx=-dx/d;vy=-dy/d}else{vx=-dy/d*e.strafe*.5;vy=dx/d*e.strafe*.5;if(rng()<dt*.5)e.strafe*=-1}
+    e.fireCd-=dt*slow;if(e.fireCd<=0&&e.los&&d<260){for(let i=-1;i<=1;i++)enemyShot(e,e.face+i*.25,230,e.dmg*.8,'#ff7a3c');e.fireCd=rand(1.8,2.4);Sfx.play('flame')}
+  }else if(e.type==='kchest'||e.type==='cage'){spd=0
   }else if(e.type==='mimic'){chase();if(e.los&&d<200)spd*=1.6}
   else chase();
+  spd*=wade(e);
   const bx=e.x,by=e.y;
   e.x+=vx*spd*dt+e.kvx*dt;e.y+=vy*spd*dt+e.kvy*dt;const decay=Math.max(0,1-dt*8);e.kvx*=decay;e.kvy*=decay;
-  if(e.type==='duck'||(e.type==='smok'&&(e.phase==='bait'||e.phase==='thirst'))){e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r)}else resolve(e);
+  if(e.type==='duck'||e.type==='goose'||(e.type==='smok'&&(e.phase==='bait'||e.phase==='thirst'))){e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r)}else resolve(e);
   if((e.type==='boss'||e.type==='rusalka')&&e.phase==='charge'&&Math.hypot(e.x-bx,e.y-by)<spd*dt*.3)e.timer=0;
   if(e.dmg>0&&e.hitCd<=0&&Math.hypot(player.x-e.x,player.y-e.y)<e.r+player.r){damagePlayer(e.dmg,e.type);e.hitCd=.8}
 }

@@ -205,7 +205,22 @@ On June 23 and 24 (by your computer's clock), the fern flower blooms somewhere i
 
 ### Floors and proverbs
 
-Every five levels you enter a new floor with its own colour and music key: **The Old Cellar**, **The Drowned Halls**, **Weles's Root Hall**, **The Fire Vaults of Swarożyc** and **The Barrows of Nawia**. The pause and death screens show an old folk proverb.
+Every five levels you enter a new floor with its own colour and music key: **The Old Cellar**, **The Drowned Halls**, **Weles's Root Hall**, **The Fire Vaults of Swarożyc** and **The Barrows of Nawia**. Once you slay a boss, the floor after it takes on that boss's legend instead (see [Realms of the fallen bosses](#realms-of-the-fallen-bosses)). The pause and death screens show an old folk proverb.
+
+## Realms of the fallen bosses
+
+The four levels after each boss belong to the boss you just slew. Each realm has its own colours, music key, props and one rule of its own. The Domowik greets you on the way in, and the room banner and the run journal use the realm's name. Boss rooms keep the old look.
+
+| Boss slain | The next floor becomes | Its rule |
+| --- | --- | --- |
+| Baba Jaga | **Baba Jaga's Forest**: birches, mushrooms, fallen leaves, lanterns made of skulls on poles | Her **geese-swans** (from the tale where they carry off children) circle you, honk, then swoop straight through where you stood. They fly over traps and walls |
+| Smok Wawelski | **The Dragon's Den**: gold, sheep bones, scorch marks | **Sulfur pools** set anyone standing in them on fire, enemies included. Lure enemies in, then shock or chill them for a reaction. **Dragon hatchlings** spit fans of embers |
+| Olbrzym | **The Giant's Quarry**: boulders, broken picks, gravel | **Rocks fall from the ceiling.** A shadow grows on the floor, then a boulder crashes down on whoever is under it, enemies included |
+| Rusałka | **The Rusałka's Pond**: reeds, lily pads, drowned boats | **Shallow water** slows everyone wading in it by 30%. A shock that reaches the water runs through **every enemy in the pool**, so Perun and Perun's Spark shine here. More Utopce, the drowned |
+| Koszczej | **The Deathless Kingdom**: chains, gold, skulls | **Prisoners in cages**, as Marya Morevna once kept Koschei in chains. Break a cage before the room is clear for +1 fortune, 20% health and sometimes a relic; when the room is clear, the prisoner is dragged away. Some enemies (with a purple ring) **rise again once** unless the sword deals the final blow |
+| Licho | **The House of Misfortune**: broken mirrors, spilled salt, black cats | **Every room rolls Licho's die.** 1: a black cat (enemies 20% faster). 2: a broken mirror (no crits or dodges until the room is clear). 3: spilled salt (no potions drop). 4: a horseshoe (+1 fortune). 5: a swallow's nest (heal 25%). 6: Licho dozes (enemies have 25% less health). With Luck, a bad roll may turn into a good one |
+
+Because the later bosses counter your strongest stat, two heroes reach different realms: a strong hero meets the Rusałka and wades through her pond, a swift one meets the giant and dodges his rocks. The daily dungeon stays fair, since everyone who slays the same boss gets the same realm.
 
 ## Traps
 
@@ -235,6 +250,8 @@ There is one trap on level 2, and one more every third level, up to five. Boss r
 | Leszy (from level 4) | The lord of the forest | Slow and tanky, hard to knock back |
 | Mimic | A chest with teeth | Appears after a lost gamble; lunges at you, drops a relic and fortune |
 | Ghost of a fallen hero | Your previous run | Fights with the weapon the dead hero used most; drops one of their relics |
+| Geese-swans | Baba Jaga's birds | Only in Baba Jaga's Forest. Circle you, honk, then swoop through you |
+| Dragon hatchling | The dragon's young | Only in the Dragon's Den. Keep their distance and spit fans of embers |
 
 Enemies get tougher every level. They sometimes drop health and mana potions.
 
@@ -359,6 +376,7 @@ js/update.js      the per-frame update
 js/sprites.js     palette, sprite builder and all pixel-art sprites
 js/render.js      pixel effects, floor, entities and HUD
 js/look.js        one pixel size, darkness and lights, room props, hit feel
+js/realms.js      the realms of the fallen bosses: their looks, props and rules
 js/main.js        game loop and startup
 ```
 

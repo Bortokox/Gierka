@@ -65,11 +65,12 @@ function burnTick(e,amount,c){
   if(e.hp<=0)kill(e);
 }
 function kill(e){
+  if(realmRise(e))return;
   if(e.type==='koschei'&&hunt<4&&!e.revived){e.revived=true;e.hp=e.maxHp*.5;e.shieldT=2;banner={text:'Deathless',sub:'Koszczej cannot die while his needle is hidden',t:2.4};burst(e.x,e.y,'#d2aaff',40,260,4);Sfx.play('revive');return}
   const big=isBoss(e);
   e.dead=true;kills++;dieFx(e);if(big){freeze(.25);screenFlash('255,255,255',.5)}else if(e.type==='brute'||e.type==='mimic'||e.type==='ghost'||e.type==='boruta')freeze(.06);burst(e.x,e.y,e.c,big?70:18,big?320:200,4);shake=Math.max(shake,big?14:3);
   Sfx.play(big?'boom':'kill');
-  const p=player,famine=curse==='noheal';
+  const p=player,famine=curse==='noheal'||saltRoom();
   if(R('vamp')&&p.hp>0&&!famine){const h=3*R('vamp');p.hp=Math.min(p.d.maxHp,p.hp+h)}
   if(R('siphon'))p.mana=Math.min(p.d.maxMana,p.mana+5*R('siphon'));
   const st=['str','dex','mag'][e.lastSrc];if(st)gainAff(st,big?8:e.type==='brute'||e.type==='ghost'?2:1);
@@ -89,9 +90,10 @@ function kill(e){
   if(e.type==='koschei'&&hunt===4){hunt=5;p.legend=true;STATS.forEach(k=>p.stats[k]++);recalc();p.fortune=p.d.fortuneMax;banner={text:'The Deathless is dead',sub:'You broke the needle. +1 to every stat, and your name will be remembered',t:3.4,keep:true};log("Broke Koschei's needle and slew the Deathless")}
   if(e.type==='kiki')kikiCaught();
   if(e.type==='boruta')borutaBeaten();
+  realmKill(e);
   feudKill(e);
   welesSoul(e);
-  if(big){p.bosses++;p.doom=false;p.bardBoss=false;log(`Slew ${ENAME[e.type]}`);const id=bossRelicFor(e.type);if(id)pickups.push({x:e.x,y:e.y,type:'brelic',id,t:60})}
+  if(big){p.bosses++;if(level%5===0)p.realms[level/5]=e.type;p.doom=false;p.bardBoss=false;log(`Slew ${ENAME[e.type]}`);const id=bossRelicFor(e.type);if(id)pickups.push({x:e.x,y:e.y,type:'brelic',id,t:60})}
   if(curse==='volatile'&&!big)blasts.push({x:e.x,y:e.y,t:.8,max:.8});
 }
 function damagePlayer(dmg,from){
@@ -172,4 +174,4 @@ function blink(e,dist){
 }
 function reflectShot(q,e){const a=Math.atan2(player.y-q.y,player.x-q.x);projs.push({owner:'e',x:q.x,y:q.y,vx:Math.cos(a)*300,vy:Math.sin(a)*300,r:6,dmg:Math.min(30,8+level*1.2),c:'#d2aaff',life:3,from:'koschei'});
   burst(q.x,q.y,'#d2aaff',8,140,3);addText(e.x,e.y-e.r-12,'REFLECT','#d2aaff',13);Sfx.play('deflect')}
-function nearestEnemy(x,y,skip,maxD){let b=null,bd=maxD;for(const e of enemies){if(e.dead||skip.has(e))continue;const d=Math.hypot(e.x-x,e.y-y);if(d<bd){bd=d;b=e}}return b}
+function nearestEnemy(x,y,skip,maxD){let b=null,bd=maxD;for(const e of enemies){if(e.dead||e.type==='cage'||skip.has(e))continue;const d=Math.hypot(e.x-x,e.y-y);if(d<bd){bd=d;b=e}}return b}

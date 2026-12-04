@@ -58,6 +58,7 @@ const Sfx={ac:null,out:null,noiseBuf:null,muted:false,last:{},
       case'curse':[220,208,196,185].forEach((f,i)=>T(f,.3,{type:'sawtooth',vol:.1,delay:i*.1}));break;
       case'shop':T(784,.08,{type:'triangle',vol:.14});T(1175,.12,{type:'triangle',vol:.14,delay:.07});break;
       case'spikes':N(.12,{vol:.2,type:'highpass',f:2500});T(1600,.08,{type:'square',vol:.07,to:700});break;
+      case'goose':T(440,.12,{type:'square',vol:.1,to:330});T(330,.16,{type:'square',vol:.08,to:250});break;
       case'flame':N(.6,{vol:.22,type:'lowpass',f:700,to:1800});break;
       case'rune':T(1320,.12,{type:'sine',vol:.12});T(1760,.18,{type:'sine',vol:.1,delay:.1});break;
       case'frost':N(.35,{vol:.28,f:4000,to:900,q:2});T(2200,.25,{type:'triangle',vol:.08,to:1100});break;
@@ -85,7 +86,7 @@ const Music={on:true,bus:null,dr:null,step:0,next:0,inten:0,vol:-1,lastRoot:0,A:
     const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=480;const dg=a.createGain();dg.gain.value=.028;lp.connect(dg).connect(this.bus);
     this.dr=[0,1].map(i=>{const o=a.createOscillator();o.type='sawtooth';o.frequency.value=i?110:73.4;o.connect(lp);o.start();return o})},
   target(){if(state==='dead')return 0;if(!enemies||state==='title'||state==='village')return .12;if(enemies.some(isBoss))return 1;const busy=enemies.length+pending.length+spawnQueue.length;return busy?.55+Math.min(.25,enemies.length*.03):.12},
-  root(){return[146.83,164.81,130.81,110,174.61][Math.floor(((level||1)-1)/5)%5]},
+  root(){if(realm)return REALMS[realm].root;return[146.83,164.81,130.81,110,174.61][Math.floor(((level||1)-1)/5)%5]},
   scale(){return enemies&&enemies.some(isBoss)?[0,2,3,5,7,8,11]:curse?[0,1,3,5,7,8,10]:[0,2,3,6,7,9,10]},
   phrase(dens){const ph=[];let d=Math.floor(Math.random()*5);for(let i=0;i<16;i++){if(i===0||Math.random()<dens){d=Math.max(-2,Math.min(9,d+[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)]));ph.push(d)}else ph.push(null)}ph[14]=0;ph[15]=null;return ph},
   note(t,f,dur,type,vol,vib){const a=Sfx.ac,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);

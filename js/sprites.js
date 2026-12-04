@@ -57,6 +57,10 @@ const SPR={
     {mirror:true,pal:{p:'#8a4ab8',P:'#5a2a80',e:'#ff3b3b'}}),
   kchest:sprite(['.kkkkkk','kmmmmmm','kmMMMMM','kllllll','kmmmmml','kmmmmyl','kmMMMMM','kmmmmmm','kMMMMMM','.kkkkkk'],{mirror:true,pal:{m:'#8a8fa0',M:'#5a5e70',l:'#c8c8d8',y:'#3a3e50'}}),
   hare:sprite(['.......kk...','......kxxk..','......kxxk..','...kkkkxxkk.','..kxxxxxxxek','.kxxxxxxxxxk','kwxxxxxxxxk.','.kxxkkkxxk..','..kk...kk...'],{pal:{x:'#b08a5a',e:'#1b1424'}}),
+  // the geese-swans of Baba Jaga, which carry off children in the old tale
+  goose:sprite(['.kk......kk.','kwwk....kwek','kwwwk..kwwyy','.kwwwkkkwwk.','..kwwwwwwk..','.kwwwwwwwwk.','..kllwwwwk..','...kkkkkk...','....yk.yk...'],{pal:{w:'#f0f0f6',l:'#a8a8c0',e:'#1b1424',y:'#ff9a3c'}}),
+  hatch:sprite(['......kk..','.....kffk.','..k.kfefyk','.kFkkffffk','kFFkfffkk.','.kkffffk..','kfkfyyyfk.','kffkyyyfk.','.kkfkkfk..','...kk.kk..'],{pal:{f:'#6ab04a',F:'#3a7a2e',y:'#d8c060',e:'#ff3b3b'}}),
+  cage:sprite(['...kkk','..kddd','.kdddd','kddddd','kl.l.h','kl.lsl','kl.lwl','kl.lwl','kl.lwl','kl.l.l','kddddd','.kkkkk'],{mirror:true}),
   duck:sprite(['.......kkk..','......kgggk.','......kgekyy','..kk..kgggk.','.knnk.kwwk..','knnnnkknnnk.','knNNnnnnnnk.','.kNNNnnnnk..','..kkkkkkk...'],{pal:{g:'#3a8a4a',n:'#9a7a5a',N:'#6a5040',y:'#ffb347',e:'#1b1424'}}),
   egg:sprite(['..kk','.kww','kwww','kwwx','kwxx','.kxx','..kk'],{mirror:true,pal:{x:'#c8c0b0'}}),
   tomb:sprite(['...kkk','.kkddd','kddddd','kddddl','kddlll','kddddl','kddddl','kddddd','kddddd','kkkkkk','fFfFfF'],{mirror:true,pal:{d:'#6a6a7e',l:'#b8b8c8'}}),

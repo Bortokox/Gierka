@@ -50,10 +50,11 @@ function collectLights(){
   for(const f of effects){if(f.type==='boom')add(f.x,f.y,f.r*1.8,f.t/f.max);else if(f.type==='bolt')add(f.x,f.y-40,200,f.t/f.max)}
   for(const b of blasts)add(b.x,b.y,80,.8);
   if(secret&&secret.kind==='luk'&&!secret.open&&p.stats.luk>=secret.need)add(secret.x,secret.y,50,.6);
+  realmLights(add);
   return L;
 }
 function drawLight(){
-  const dark=curse==='dark'&&state!=='title',amb=dark?.94:AMBIENT[Math.floor((level-1)/5)%5];
+  const dark=curse==='dark'&&state!=='title',amb=dark?.94:realm?REALMS[realm].amb:AMBIENT[Math.floor((level-1)/5)%5];
   lctx.globalCompositeOperation='source-over';lctx.clearRect(0,0,W,lightCv.height);lctx.fillStyle=`rgba(5,4,12,${amb})`;lctx.fillRect(0,0,W,lightCv.height);
   lctx.globalCompositeOperation='destination-out';
   for(const [x,y,r,a] of collectLights()){if(a<=0)continue;const s=lightSprite(r);lctx.globalAlpha=Math.min(1,a);lctx.drawImage(s,Math.round((x-s.width/2)/PX)*PX,Math.round((y-s.height/2)/PX)*PX)}
@@ -74,7 +75,7 @@ const PROPS={
 };
 const FLOOR_PROPS=[['barrel','barrel','sack','bones','candle','skull'],['bones','urn','candle','skull','puddle','puddle'],['root','root','shroom','shroom','moss','candle'],['ash','ash','urn','skull','bones','candle'],['urn','stone','skull','bones','candle','candle']];
 function renderProps(f){
-  propLights=[];const fl=Math.floor((level-1)/5)%5,kinds=FLOOR_PROPS[fl],R=Math.random,n=10+Math.floor(R()*6);
+  propLights=[];const fl=Math.floor((level-1)/5)%5,kinds=realm?REALMS[realm].props:FLOOR_PROPS[fl],R=Math.random,n=10+Math.floor(R()*6);
   const free=(x,y,pad)=>!obstacles.some(r=>x>r.x-pad&&x<r.x+r.w+pad&&y>r.y-pad&&y<r.y+r.h+pad)&&Math.hypot(x-W/2,y-H/2)>90&&!(y<WALL+90&&Math.abs(x-W/2)<140);
   const spr=(s,x,y)=>{const w=s.w*PX,h=s.h*PX;f.drawImage(s.img,Math.round((x-w/2)/PX)*PX,Math.round((y-h/2)/PX)*PX,w,h)};
   const dots=(x,y,r,cols,dens)=>{for(let py=-r;py<=r;py+=PX)for(let px=-r;px<=r;px+=PX){if(px*px+py*py*2>r*r||R()>dens)continue;f.fillStyle=cols[Math.floor(R()*cols.length)];f.fillRect(Math.round((x+px)/PX)*PX,Math.round((y+py)/PX)*PX,PX,PX)}};
@@ -83,7 +84,7 @@ function renderProps(f){
     for(let i=0;i<9;i++){f.fillRect(cx+sx*i*PX-(sx<0?PX:0),cy+sy*i*PX-(sy<0?PX:0),PX,PX);f.fillRect(cx+sx*i*PX-(sx<0?PX:0),cy-(sy<0?PX:0),PX,PX);f.fillRect(cx-(sx<0?PX:0),cy+sy*i*PX-(sy<0?PX:0),PX,PX)}
     for(const rr of[12,21])for(let a=0;a<=8;a++){const t=a/8*Math.PI/2;f.fillRect(cx+sx*Math.round(Math.cos(t)*rr/PX)*PX-(sx<0?PX:0),cy+sy*Math.round(Math.sin(t)*rr/PX)*PX-(sy<0?PX:0),PX,PX)}}
   for(let i=0,tries=0;i<n&&tries<300;tries++){
-    const k=kinds[Math.floor(R()*kinds.length)],wallish=k==='barrel'||k==='sack'||k==='root'||k==='urn';
+    const k=kinds[Math.floor(R()*kinds.length)],wallish=k==='barrel'||k==='sack'||k==='root'||k==='urn'||k==='birch'||k==='chain'||k==='boat'||k==='reeds';
     let x,y;if(wallish&&R()<.8){const side=Math.floor(R()*4);x=side<2?WALL+16+R()*(W-2*WALL-32):side===2?WALL+16:W-WALL-16;y=side===0?WALL+18:side===1?H-WALL-18:WALL+40+R()*(H-2*WALL-80)}
     else{x=WALL+30+R()*(W-2*WALL-60);y=WALL+30+R()*(H-2*WALL-60)}
     if(!free(x,y,24))continue;i++;
@@ -92,6 +93,8 @@ function renderProps(f){
     else if(k==='ash')dots(x,y,18+R()*10,['#3a3434','#4a4242','#5a5050','#c0601e'],.6);
     else if(k==='root'){let rx=x,ry=WALL;f.fillStyle='#4a3020';for(let s=0;s<22;s++){ry+=PX;rx+=(R()-.5)*PX*2;f.fillRect(Math.round(rx/PX)*PX,Math.round(ry/PX)*PX,PX,PX);if(R()<.15){f.fillStyle='#6a4a30';f.fillRect(Math.round(rx/PX)*PX+PX,Math.round(ry/PX)*PX,PX,PX);f.fillStyle='#4a3020'}}}
     else if(k==='skull')spr(SPR.skull,x,y);
+    else if(k==='chain'){const cy=WALL+12;for(let yy=0;yy<3;yy++)spr(PROPS.chain,x,cy+yy*24)}
+    else if(realmProp(f,k,x,y,spr,dots));
     else{spr(PROPS[k],x,y);if(k==='candle'){propLights.push({x,y:y-6,r:90});f.fillStyle='rgba(255,200,110,.18)';f.fillRect(Math.round((x-9)/PX)*PX,Math.round((y+6)/PX)*PX,18,PX)}}
   }
 }

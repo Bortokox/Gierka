@@ -8,7 +8,7 @@ const TRAPS={
 };
 const SPIKE_HALF=20,FIRE_R=34,RUNE_R=22,RUNE_BLAST=86;
 // The duck flies over everything; ghosts float over spikes and runes but still burn.
-const flies=(e,kind)=>e.type==='duck'||(e.type==='ghost'&&kind!=='fire');
+const flies=(e,kind)=>e.type==='duck'||e.type==='goose'||(e.type==='ghost'&&kind!=='fire');
 let traps=[];
 
 function genTraps(){

@@ -63,7 +63,7 @@ function startLevel(){
   adapt=level>=3&&!levelBoss?adaptFav():-1;
   obstacles=genObstacles();secret=null;
   if(!levelBoss&&level>=2&&rng()<.5){let k=STATS[randi(0,3)];if(k==='mag'&&!obstacles.length)k='luk';secret=makeSecret(k)}
-  genTraps();buildGrid();renderFloor();
+  realmSetup();genTraps();buildGrid();renderFloor();
   player.x=W/2;player.y=H/2;player.cd=.3;player.inv=1;
   enemies=[];projs=[];effects=[];pickups=[];particles=[];texts=[];pending=[];delayed=[];blasts=[];doors=null;merchant=null;
   spawnQueue=buildWave(level);spawnTimer=1;cleared=false;clearTimer=0;shake=0;flowTimer=0;player.dashT=0;
@@ -84,6 +84,7 @@ function startLevel(){
   if(player.ward>0){player.ward--;player.wardUp=true;subs.push('The Domowik watches over you')}
   if(level===1&&heirLine())subs.push(heirLine());
   startSmok(subs);placeSheep(subs);borutaDue(subs);
+  realmStart(subs);
   if(npc&&npc.kind==='skarb')subs.push('The Skarbnik is watching. Clear this room without a scratch and his hoard is yours');
   if(!levelBoss&&level>=3&&rng()<.12){spawnQueue.splice(randi(0,Math.min(3,spawnQueue.length)),0,'kiki');subs.push('Something giggles behind the barrels')}
   if(fern)subs.push('It is Kupala Night. The fern flower blooms somewhere in this room');
@@ -101,5 +102,6 @@ function makeEnemy(type,x,y){
   if(BOSSES.has(type)&&player.doom){o.hp=o.maxHp=o.hp*1.4}
   if(type==='ghost'&&ghostRec)o.gs=heroSprite(ghostRec.stats,true);
   if(type==='ghost'&&ghostRec){const g=ghostRec.stats,sum=g.str+g.dex+g.mag+g.luk;o.gw=ghostRec.weapon|0;o.hp=o.maxHp=o.hp*(1+sum/16);o.dmg*=1+sum/40}
+  realmEnemy(o);
   return o;
 }
