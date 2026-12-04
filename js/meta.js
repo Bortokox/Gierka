@@ -129,3 +129,25 @@ function openBook(){
     <button class="btn" data-act="meta-back">Back · Esc</button>`;
   overlay.querySelector('.btn').focus();overlay.scrollTop=0;
 }
+
+// ---------- difficulty ----------
+// Pilgrim is gentler, Hero is the game as designed, Bogatyr opens once your house has closed the gate.
+// The daily dungeon is always played on Hero, so everyone is equal.
+const DIFF={
+  pilgrim:{name:'Pilgrim',c:'#9df59d',desc:'30% more health, you take 25% less damage, enemies grow stronger more slowly. 75% silver',hp:.14,dmg:.05,edm:.85,take:.75,silver:.75,maxHp:1.3},
+  hero:{name:'Hero',c:'#ffd45e',desc:'The cellar as it was meant to be',hp:.2,dmg:.08,edm:1,take:1,silver:1,maxHp:1},
+  bogatyr:{name:'Bogatyr',c:'#ff6b5e',desc:'Enemies are tougher, faster and hit harder, and grow faster each level. 150% silver',hp:.26,dmg:.1,edm:1.15,take:1.2,silver:1.5,maxHp:1,speed:1.1}
+};
+const bogatyrOpen=()=>sealedBefore()>0;
+let diff='hero';try{diff=localStorage.getItem('gierka_diff')||'hero'}catch(e){}
+if(!DIFF[diff]||(diff==='bogatyr'&&!bogatyrOpen()))diff='hero';
+const D=()=>DIFF[(player&&player.diff)||'hero']||DIFF.hero;
+function setDiff(k){if(!DIFF[k]||(k==='bogatyr'&&!bogatyrOpen()))return;diff=k;try{localStorage.setItem('gierka_diff',k)}catch(e){}Sfx.play('select');setState('title')}
+function diffRow(){
+  return`<div class="diff"><span>Difficulty</span>${Object.entries(DIFF).map(([k,d])=>{const locked=k==='bogatyr'&&!bogatyrOpen();
+    return`<button class="btn alt${diff===k?' on':''}" data-diff="${k}" ${locked?'disabled title="Close the gate of Nawia to unlock"':''} style="--dc:${d.c}">${locked?'🔒 ':''}${d.name}</button>`}).join('')}</div>
+    <p class="diffdesc">${bogatyrOpen()||diff!=='bogatyr'?DIFF[diff].desc:''}${!bogatyrOpen()?' · Close the gate of Nawia to unlock Bogatyr':''}</p>`;
+}
+overlay.addEventListener('click',e=>{const b=e.target.closest('[data-diff]');if(b&&!b.disabled)setDiff(b.dataset.diff)});
+// Called from newGame, before the hero's stats are worked out.
+function applyDiff(){const p=player;p.diff=daily?'hero':diff;p.hpMult*=DIFF[p.diff].maxHp}

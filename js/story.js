@@ -106,9 +106,9 @@ function ending(){
 function wonScreen(){
   const p=player,first=!sealedBefore();p.sealed=true;Sfx.play('win');
   if(level>best){best=level;try{localStorage.setItem('gierka_best',best)}catch(e){}}
-  const earned=level*3+p.bosses*15+p.secrets*8+(p.legend?100:0)+200;vil.silver+=earned;saveVil();
+  const earned=Math.round((level*3+p.bosses*15+p.secrets*8+(p.legend?100:0)+200)*D().silver);vil.silver+=earned;saveVil();
   try{localStorage.setItem('gierka_sealed',sealedBefore()+1)}catch(e){}
-  const graves=loadGraves();graves.unshift({name:heroTitle(),level,killer:'',legend:!!p.legend,sealed:true,gen:p.gen});try{localStorage.setItem('gierka_graves',JSON.stringify(graves.slice(0,6)))}catch(e){}
+  const graves=loadGraves();graves.unshift({name:heroTitle(),level,killer:'',legend:!!p.legend,sealed:true,gen:p.gen,diff:p.diff});try{localStorage.setItem('gierka_graves',JSON.stringify(graves.slice(0,6)))}catch(e){}
   if(!daily){fam.gen=p.gen;fam.parent={name:heroTitle(),dom:domStat()};fam.sealed=(fam.sealed||0)+1;saveFam()}
   else{const db=Math.max(level,dailyBest());try{localStorage.setItem('gierka_daily_'+dailyKey,db)}catch(e){}}
   log('Closed the gate of Nawia');

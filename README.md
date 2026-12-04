@@ -48,6 +48,15 @@ After you clear a room, walk through a door in the top wall to go on. You then c
 
 - **Your run is saved** every time you step through a door. Close the tab and come back later: the title screen offers **Continue**, and Enter resumes. You restart the room you were about to enter, with everything you had. The save is deleted when the hero dies or closes the gate. Daily dungeon runs are not saved: they are one try a day.
 - **The Book of the Cellar** (on the title and pause screens) has a page for every creature, boss, spirit and realm: 36 in all. A page fills in the first time you meet what it describes, with its real legend, its sprite and a short tip. Pages stay unlocked between runs.
+- **Difficulty**, chosen on the title screen. The daily dungeon is always played on Hero, so everyone is equal.
+
+  | Difficulty | What changes | Silver |
+  | --- | --- | --- |
+  | Pilgrim | 30% more max health, you take 25% less damage, enemies hit 15% softer and grow stronger more slowly each level | 75% |
+  | Hero | The game as designed | 100% |
+  | Bogatyr | Unlocks once your house has closed the gate of Nawia. Enemies are 10% faster, hit 15% harder, you take 20% more damage, and enemies grow stronger faster each level | 150% |
+
+  The run journal and the gravestones say which difficulty a hero went down on.
 - **Settings** (on the title and pause screens):
   - music and sound effects volume
   - screen shake on or off

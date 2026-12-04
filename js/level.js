@@ -94,7 +94,7 @@ function startLevel(){
   flushFusion();
 }
 function makeEnemy(type,x,y){
-  const t=ETYPES[type],hm=1+.2*(level-1),dm=1+.08*(level-1),sm=1+.012*(level-1);
+  const t=ETYPES[type],df=D(),hm=1+df.hp*(level-1),dm=(1+df.dmg*(level-1))*df.edm,sm=(1+.012*(level-1))*(df.speed||1);
   const o={type,x,y,r:t.r,hp:t.hp*hm,maxHp:t.hp*hm,speed:t.speed*sm,dmg:t.dmg*dm,c:t.c,kb:t.kb||0,kvx:0,kvy:0,hitCd:.5,flash:0,fireCd:rand(1,2.2),los:false,losT:0,phase:'chase',timer:2.5,cycle:0,dir:{x:0,y:0},strafe:Math.random()<.5?1:-1,face:0,seed:Math.random()*10,dead:false,slowT:0,burnT:0,burnDps:0,burnTick:0,pinT:0,arrows:0,arrowT:0,shieldT:0,blinkCd:0,spiralA:0,spiralT:0,reactCd:0,shockT:0,lastSrc:-1,gw:0,escT:15,revived:false};
   if(type==='hare'||type==='duck'||type==='kiki')o.timer=0;
   if(type==='boruta'){o.escT=20;o.timer=2}
