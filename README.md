@@ -6,6 +6,8 @@ A top-down 2D roguelike that runs in the browser. Fight through dungeon rooms wi
 
 Open `index.html` in any modern browser. Nothing needs to be installed or built.
 
+All graphics are original pixel art defined in the code as character grids (see the `SPR` table in `index.html`), so there are no image files to load. Each character is a colour from the `PAL` palette; front-facing sprites are written as their left half and mirrored.
+
 | Input | Action |
 | --- | --- |
 | WASD / arrow keys | Move |
