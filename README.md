@@ -184,7 +184,25 @@ Folk spirits wait in some cleared rooms. Walk up to one and press **F** to talk;
   - **Red:** +2 Strength, but 15% less max HP
   - **Black:** a relic now, but the next boss has 40% more health
 
+- **The Skarbnik** (from level 4). The old keeper of buried treasure sits in the room with his lantern as the fight begins. Clear the room without losing any HP and he leaves you his hoard: a relic and two fortune coins. Bleed once and he turns away.
+- **The Gusłar** (from level 2). A wandering bard with a gusle sings verses about the heroes in your graveyard, by name, level and killer, and ends with a warning about the next boss. Thank him and you deal 15% more damage to that boss. Toss him a fortune coin and he also plays a dance tune that heals 40% HP.
+- **Perun and Weles** (once per run, levels 3–9). Two carved idols of the old gods, rivals since the world began. Only one takes your offering, for the rest of the run:
+  - **Perun:** every 5th weapon hit calls down lightning on up to three enemies and shocks them, which sets up overload and shatter reactions.
+  - **Weles:** a slain enemy has a 25% chance to rise as a green soul that flies through walls to hunt its own kind.
+
 Spirits replace Dziad in the rooms where they appear.
+
+### The Kikimora
+
+From level 3, a Kikimora sometimes sneaks into a room and **steals your favourite weapon**. You can't switch to it, and weapon cycling skips it. Catch her by hitting her 3 times before she escapes (16 seconds) and she gives it back, sharper than before: +1 to that weapon's stat and +1 fortune. If she escapes, she drops the weapon as she flees. Traps and burning don't touch her.
+
+### Kupala Night
+
+On June 23 and 24 (by your computer's clock), the fern flower blooms somewhere in the cellar, on one level between 3 and 8. It glows faintly and only shows itself when you are close, often hidden behind a pillar. Find it for +1 to every stat and full health and fortune. Leave the room without it and it's gone. In the daily dungeon, everyone gets the same level. Add `?kupala` to the address to see it on any day.
+
+### Floors and proverbs
+
+Every five levels you enter a new floor with its own colour and music key: **The Old Cellar**, **The Drowned Halls**, **Weles's Root Hall**, **The Fire Vaults of Swarożyc** and **The Barrows of Nawia**. The pause and death screens show an old folk proverb.
 
 ## Traps
 
@@ -295,7 +313,8 @@ js/screens.js     overlay screens: title, pause, death, upgrades, relics, shop, 
 js/combat.js      weapons, dash, hits, elemental reactions, kills, player damage
 js/enemies.js     collision and enemy AI, including the bosses
 js/traps.js       floor traps: spike plates, fire vents, frost runes
-js/npcs.js        folklore spirits: Południca's riddles, the Domowik, the Rodzanice
+js/npcs.js        folklore spirits and their dialogue: Południca, Domowik, Rodzanice, Skarbnik, Gusłar, Perun and Weles
+js/folklore.js    the gods' blessings, the Kikimora, Kupala Night, floor names, proverbs
 js/update.js      the per-frame update
 js/sprites.js     palette, sprite builder and all pixel-art sprites
 js/render.js      pixel effects, lighting, floor, entities and HUD

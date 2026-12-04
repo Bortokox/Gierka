@@ -6,8 +6,8 @@ addEventListener('keydown',e=>{
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
   if(state==='play'){
     if(e.code==='Digit1'||e.code==='Digit2'||e.code==='Digit3')setWeapon(+e.code.slice(5)-1);
-    if(e.code==='KeyQ')setWeapon((player.weapon+2)%3);
-    if(e.code==='KeyE')setWeapon((player.weapon+1)%3);
+    if(e.code==='KeyQ')cycleWeapon(-1);
+    if(e.code==='KeyE')cycleWeapon(1);
     if(e.code==='Space')dash();
     if(e.code==='KeyF'&&npcNear())talkNpc();
     else if(e.code==='KeyF'&&merchant&&Math.hypot(player.x-merchant.x,player.y-merchant.y)<70)openShop();
@@ -30,7 +30,7 @@ cv.addEventListener('pointermove',setMouse);
 cv.addEventListener('pointerdown',e=>{setMouse(e);if(e.button===0)mouse.down=true});
 addEventListener('pointerup',e=>{if(e.button===0)mouse.down=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('wheel',e=>{if(state!=='play')return;e.preventDefault();setWeapon((player.weapon+(e.deltaY>0?1:2))%3)},{passive:false});
+cv.addEventListener('wheel',e=>{if(state!=='play')return;e.preventDefault();cycleWeapon(e.deltaY>0?1:-1)},{passive:false});
 overlay.addEventListener('click',e=>{
   const op=e.target.closest('[data-opt]');if(op)return talkChoice(+op.dataset.opt);
   const c=e.target.closest('[data-card]');if(c)return choose(+c.dataset.card);

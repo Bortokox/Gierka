@@ -37,33 +37,40 @@ function domDeath(){dom.deaths++;saveDom()}
 function rollNpc(){
   if(level===1)return'dom';
   if(levelBoss)return null;
-  if(!player.metFate&&level>=6&&(rng()<.5||level>=8))return'fate';
+  if(!player.metFate&&level>=6&&(rng()<.5||level>=8)){player.metFate=true;return'fate'}
+  if(!player.metGods&&level>=3&&level<=9&&(rng()<.3||level===9)){player.metGods=true;return'gods'}
+  if(level>=4&&rng()<.12)return'skarb';
+  if(level>=2&&rng()<.12)return'bard';
   if(level>=3&&rng()<.2)return'noon';
   return null;
 }
 function spawnNpc(kind){
   let pt=freePoint(110);for(let i=0;i<30&&(pt.y<WALL+150||traps.some(t=>Math.hypot(t.x-pt.x,t.y-pt.y)<60));i++)pt=freePoint(110);
   npc={kind,x:pt.x,y:pt.y,done:false,t:0};
-  burst(pt.x,pt.y,kind==='noon'?'#fff6c8':kind==='fate'?'#ffd45e':'#c8a070',26,200,4);
+  burst(pt.x,pt.y,NPC_C[kind],26,200,4);
   if(kind==='noon'){setBanner({text:'Południca',sub:'The Noon Witch bars the doors. Answer her riddle (F)',t:3,keep:true});Sfx.play('noon')}
   else if(kind==='fate'){setBanner({text:'The Rodzanice',sub:'Three sisters spin the thread of your fate (F)',t:3});Sfx.play('fate')}
+  else if(kind==='gods'){setBanner({text:'Perun and Weles',sub:'Two old gods wait for an offering (F)',t:3});Sfx.play('fate')}
+  else if(kind==='bard'){setBanner({text:'The Gusłar',sub:'A wandering bard tunes his gusle (F)',t:2.6});Sfx.play('fate')}
+  else if(kind==='skarb')Sfx.play('domowik');
   else{setBanner({text:'The Domowik',sub:'The house spirit wants a word (F)',t:2.6});Sfx.play('domowik')}
 }
-const NPC_NAME={noon:'Południca',dom:'Domowik',fate:'Rodzanice'};
-const npcNear=()=>npc&&!npc.done&&Math.hypot(player.x-npc.x,player.y-npc.y)<(npc.kind==='fate'?90:70);
+const NPC_NAME={noon:'Południca',dom:'Domowik',fate:'Rodzanice',skarb:'Skarbnik',bard:'Gusłar',gods:'Perun and Weles'};
+const NPC_C={noon:'#fff6c8',fate:'#ffd45e',dom:'#c8a070',skarb:'#ffb347',bard:'#e0c090',gods:'#9fe0a0'};
+const npcNear=()=>npc&&!npc.done&&Math.hypot(player.x-npc.x,player.y-npc.y)<(npc.kind==='fate'||npc.kind==='gods'?90:70);
 // The doors stay shut while Południca waits for an answer.
 const npcBlocksDoors=()=>offer.npc==='noon'||!!(npc&&npc.kind==='noon'&&!npc.done);
 
 // ---------- the dialogue box ----------
 function portrait(kind){
-  if(kind!=='fate')return(kind==='noon'?SPR.noon:SPR.domowik).img.toDataURL();
-  const c=document.createElement('canvas');c.width=40;c.height=16;const g=c.getContext('2d');
-  SPR.fates.forEach((s,i)=>g.drawImage(s.img,i*12+2,0));return c.toDataURL();
+  const one={noon:SPR.noon,dom:SPR.domowik,skarb:SPR.skarb,bard:SPR.bard}[kind];if(one)return one.img.toDataURL();
+  const list=kind==='fate'?SPR.fates:[SPR.perun,SPR.weles],c=document.createElement('canvas');c.width=list.length*14;c.height=16;const g=c.getContext('2d');
+  list.forEach((s,i)=>g.drawImage(s.img,i*14-1,0));return c.toDataURL();
 }
 // lines: array of [speaker, text]. opts: [{label, fn, disabled, esc}] — fn returns the reply, or nothing to close.
 function showTalk(lines,opts){
   state='talk';mouse.down=false;overlay.className='';talkOpts=opts;const k=npc.kind;
-  overlay.innerHTML=`<div class="talk ${k}"><img class="face${k==='fate'?' wide':''}" src="${portrait(k)}" alt=""><div><h3>${NPC_NAME[k]}</h3>${lines.map(([who,t])=>`<p>${who?`<b>${who}:</b> `:''}${t}</p>`).join('')}</div></div>
+  overlay.innerHTML=`<div class="talk ${k}"><img class="face${k==='fate'||k==='gods'?' wide':''}" src="${portrait(k)}" alt=""><div><h3>${NPC_NAME[k]}</h3>${lines.map(([who,t])=>`<p>${who?`<b>${who}:</b> `:''}${t}</p>`).join('')}</div></div>
     <div class="opts">${opts.map((o,i)=>`<button class="btn alt" data-opt="${i}" ${o.disabled?'disabled':''}><span class="n">${i+1}</span> ${o.label}</button>`).join('')}</div>`;
   (overlay.querySelector('[data-opt]:not([disabled])')||overlay.querySelector('.btn')).focus();
 }
@@ -73,10 +80,54 @@ function talkChoice(i){
   if(reply)showTalk(reply,[{label:'Go on',esc:true}]);else{setState('play');if(npc&&npc.done)vanish()}
 }
 function talkEsc(){const i=talkOpts.findIndex(o=>o.esc);if(i>=0)talkChoice(i)}
-function vanish(){if(!npc)return;burst(npc.x,npc.y,npc.kind==='noon'?'#fff6c8':npc.kind==='fate'?'#ffd45e':'#c8a070',30,200,4);npc=null}
+function vanish(){if(!npc)return;burst(npc.x,npc.y,NPC_C[npc.kind],30,200,4);npc=null}
 function talkNpc(){
   if(!npcNear()||state!=='play')return;
-  if(npc.kind==='noon')talkNoon();else if(npc.kind==='dom')talkDom();else talkFate();
+  ({noon:talkNoon,dom:talkDom,fate:talkFate,skarb:talkSkarb,bard:talkBard,gods:talkGods})[npc.kind]();
+}
+
+// ---------- the Skarbnik: keeper of buried treasure, who rewards a clean fight ----------
+// He appears when the room opens; clear it without losing any HP and his hoard is yours.
+function talkSkarb(){
+  showTalk([[null,'An old miner with a lantern sits on a rock. His eyes glint like coal.'],['Skarbnik','"I am the Skarbnik, and everything under the earth is mine. Fight fair, hero. Clear this room without a single scratch, and my hoard is yours. Bleed, and I keep it."']],[{label:'Go on',esc:true}]);
+}
+function skarbFail(){
+  if(!npc||npc.kind!=='skarb'||npc.done)return;npc.done=true;addText(npc.x,npc.y-44,'"Tsk."','#ffb347',15);
+  setBanner({text:'The Skarbnik turns away',sub:'You bled, so he keeps his hoard',t:2});log('Bled in front of the Skarbnik');setTimeout(()=>{if(npc&&npc.kind==='skarb')vanish()},900);
+}
+function skarbReward(){
+  const p=player;npc.done=true;p.secrets++;log("Won the Skarbnik's hoard");Sfx.play('relic');
+  if(relicPool().length)pickups.push({x:npc.x,y:npc.y+20,type:'relic',t:60});
+  for(let i=0;i<2;i++)pickups.push({x:npc.x+rand(-24,24),y:npc.y+rand(10,30),type:'coin',t:30});
+  setBanner({text:"The Skarbnik's hoard",sub:'"Not a scratch on you. Take it, you earned it."',t:2.6});vanish();
+}
+
+// ---------- the Gusłar: a wandering bard who sings of the dead and of what waits below ----------
+function talkBard(){
+  const p=player,g=loadGraves().slice(0,3),nb=nextBoss();Sfx.play('fate');
+  const verses=g.length?g.map(x=>x.legend?`<i>Sing of ${x.name}, who broke the needle of the Deathless, / and walked back up into the light.</i>`:`<i>Sing of ${x.name}, who went down to level ${x.level}, / and met ${x.killer} in the dark.</i>`)
+    :['<i>Sing of Koschei the Deathless, whose death sleeps in a needle, / the needle in an egg, the egg in a duck, the duck in a hare, / the hare in an iron chest.</i>'];
+  showTalk([[null,'An old man with a gusle on his knee draws the bow across one string and sings.'],...verses.map(v=>['Gusłar',v]),['Gusłar',`<i>And you who walk here now, remember: / on level ${nb.lv}, ${ENAME[nb.id]}. ${BOSS_INFO[nb.id][0].toUpperCase()+BOSS_INFO[nb.id].slice(1)}.</i>`]],[
+    {label:'Thank him (you deal 15% more damage to the next boss)',fn:()=>{p.bardBoss=true;npc.done=true;log('Heard the song of the Gusłar');return[['Gusłar','"Go well. I will make a verse about you too, one way or another."']]}},
+    {label:'Toss him a fortune coin for a merry tune (heal 40% HP)',disabled:p.fortune<1,fn:()=>{p.fortune--;p.bardBoss=true;p.hp=Math.min(p.d.maxHp,p.hp+Math.round(p.d.maxHp*.4));npc.done=true;Sfx.play('coin');log('Paid the Gusłar for a merry tune');return[['Gusłar','He plays a wild dance tune. Your tired legs start to tap on their own.'],[null,'<span style="color:#9df59d">Healed 40% HP. You also deal 15% more damage to the next boss.</span>']]}},
+    {label:'Walk on',esc:true}
+  ]);
+}
+
+// ---------- Perun and Weles: choose one of the two old gods for the rest of the run ----------
+function talkGods(){
+  const p=player;Sfx.play('fate');
+  showTalk([[null,'Two carved idols stand face to face. Perun of the thunder, gold on his moustache, and Weles of the underworld, horned and green with moss. They have fought since the world began. Only one will take your offering.'],
+    ['Perun','"Strike with me, and the sky strikes with you."'],['Weles','"Serve me, and the dead will serve you."']],[
+    {label:"Perun: every 5th hit calls down lightning on up to 3 enemies and shocks them",fn:()=>chooseGod('perun')},
+    {label:'Weles: slain enemies may rise as souls that hunt their own kind',fn:()=>chooseGod('weles')},
+    {label:'Bow to neither',esc:true,fn:()=>{npc.done=true;return[[null,'The idols stare past you. Some other hero will choose.']]}}
+  ]);
+}
+function chooseGod(g){
+  const p=player;p.god=g;npc.done=true;Sfx.play('relic');log(`Made an offering to ${g==='perun'?'Perun':'Weles'}`);
+  burst(p.x,p.y,g==='perun'?'#ffe98a':'#8ee07a',34,240,4);
+  return g==='perun'?[['Perun','Thunder rolls somewhere far above the cellar. "Good. Now hit something."']]:[['Weles','The moss on the idol stirs. "The dead remember who fed them."']];
 }
 
 // ---------- Południca: answer the riddle or suffer the noon heat ----------
@@ -156,6 +207,17 @@ function drawNpc(){
     const sx=Math.round(n.x)+22,sy=Math.round(n.y)-14+bob;ctx.fillStyle='#5e3c1c';ctx.fillRect(sx,sy,4,22);
     ctx.fillStyle='#d4dae4';[[0,-4],[4,-8],[8,-8],[12,-4],[14,0],[14,4]].forEach(([dx,dy])=>ctx.fillRect(sx+dx,sy+dy,4,4));ctx.fillStyle='#fff';ctx.fillRect(sx+8,sy-8,2,2);
     if(Math.random()<.4)particles.push({x:n.x+rand(-20,20),y:n.y+rand(-30,20),vx:0,vy:-30,life:.5,max:.5,c:'#fff6c8',size:3});
+  }else if(n.kind==='skarb'){
+    const lit=!n.done;pixGlow(ctx,n.x+20,n.y-4,lit?70:30,'255,180,80',lit?.35:.15,4,4);shadow(n.x,n.y+20,14);
+    drawSpr(SPR.skarb,n.x,n.y-8+bob,3);ctx.fillStyle='#3a2410';ctx.fillRect(Math.round(n.x)+16,Math.round(n.y)-8,8,12);ctx.fillStyle=Math.floor(now/160)%3?'#ffd45e':'#ffe98a';ctx.fillRect(Math.round(n.x)+18,Math.round(n.y)-6,4,8);
+  }else if(n.kind==='bard'){
+    pixGlow(ctx,n.x,n.y,44,'255,210,150',.22,4,3);shadow(n.x,n.y+20,14);drawSpr(SPR.bard,n.x,n.y-8+bob,3);
+    ctx.fillStyle='#8a5a2a';ctx.fillRect(Math.round(n.x)-26,Math.round(n.y)-2,10,14);ctx.fillRect(Math.round(n.x)-22,Math.round(n.y)-18,3,16);ctx.fillStyle='#e8dcc0';ctx.fillRect(Math.round(n.x)-21,Math.round(n.y)-16,1,24);
+    if(Math.random()<.04)addText(n.x+rand(-20,20),n.y-30,'♪','#ffd45e',14);
+  }else if(n.kind==='gods'){
+    pixGlow(ctx,n.x-26,n.y-8,54,'255,233,138',.22,4,3);pixGlow(ctx,n.x+26,n.y-8,54,'140,224,122',.22,4,3);
+    shadow(n.x-26,n.y+22,12);shadow(n.x+26,n.y+22,12);drawSpr(SPR.perun,n.x-26,n.y-6,3.5);drawSpr(SPR.weles,n.x+26,n.y-6,3.5);
+    if(Math.floor(now/90)%37===0){ctx.fillStyle='#ffe98a';ctx.fillRect(Math.round(n.x)-28,Math.round(n.y)-60,4,14)}
   }else if(n.kind==='dom'){
     pixGlow(ctx,n.x,n.y,40,'255,190,120',.25,4,3);shadow(n.x,n.y+14,12);
     drawSpr(SPR.domowik,n.x,n.y-8+bob,3);
@@ -166,6 +228,6 @@ function drawNpc(){
     // the glowing thread runs between their hands
     for(let i=0;i<2;i++){const x0=n.x+(i-1)*34+10,y0=n.y-4;ctx.fillStyle=cols[i+1];for(let s=0;s<4;s++)ctx.fillRect(x0+s*4,y0+Math.round(Math.sin(now/300+s+i)*2),4,2)}
   }
-  const t=near?(n.kind==='noon'?'F · ANSWER':'F · TALK'):NPC_NAME[n.kind].toUpperCase(),ty=n.y-(n.kind==='noon'?50:40);
+  const t=near?(n.kind==='noon'?'F · ANSWER':'F · TALK'):NPC_NAME[n.kind].toUpperCase(),ty=n.y-(n.kind==='noon'||n.kind==='gods'?54:40);
   ctx.textAlign='center';ctx.font='700 10px Silkscreen,monospace';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(t,n.x,ty);ctx.fillStyle=near?'#ffd45e':'#c9c4d6';ctx.fillText(t,n.x,ty);
 }

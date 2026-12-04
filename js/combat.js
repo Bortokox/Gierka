@@ -1,7 +1,7 @@
 // Player actions and combat: weapons, dash, hits, reactions, kills and damage.
 'use strict';
 function setWeapon(i){
-  const p=player;if(i===p.weapon)return;const prev=p.weapon;p.weapon=i;
+  const p=player;if(i===p.weapon)return;if(i===p.stolen){addText(p.x,p.y-30,'The Kikimora has it!','#a8d890',13);return}const prev=p.weapon;p.weapon=i;
   if(p.comboWin>0&&p.lastHitW===prev&&i===(prev+1)%3){p.combo=i;p.comboT=COMBO_ARMED;const c=COMBOS[i];
     addText(p.x,p.y-34,c.name+'!',c.c,15);burst(p.x,p.y,c.c,14,160,3);Sfx.play('combo')}
   else if(p.combo!==i)p.combo=-1;
@@ -28,10 +28,12 @@ function addText(x,y,text,c,size=14){texts.push({x,y,text,c,size,life:.8,max:.8}
 function burst(x,y,c,n,spd=160,size=3){for(let i=0;i<n;i++){const a=Math.random()*TAU,s=Math.random()*spd,l=rand(.3,.7);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:l,max:l,c,size:rand(size*.5,size)})}}
 function hit(e,base,kx,ky,src,pure){
   if(e.dead)return;const p=player;
+  if(e.type==='kiki'){kikiHit(e);return false}
   if(src!=null){if(R('eye')&&rng()<.12){addText(e.x+rand(-6,6),e.y-e.r,'miss','#aaa',12);return}p.lastHitW=src;p.comboWin=COMBO_WINDOW;p.usage[src]++;e.lastSrc=src}
   let dmg=base*dmgMult()*rand(.9,1.1);const crit=p.jinxT<=0&&rng()<p.d.crit;if(crit)dmg*=p.d.critMult;
   if(e.shockT>0)dmg*=1+.15*Math.max(1,R('shock'));
   if(e.type==='koschei'&&hunt===4)dmg*=1.5;
+  if(p.bardBoss&&isBoss(e))dmg*=1.15;
   const warded=e.type==='koschei'&&e.shieldT>0&&src!==0&&!pure;if(warded)dmg*=.2;
   dmg=Math.max(1,Math.round(dmg));
   e.hp-=dmg;e.flash=.1;const k=1-e.kb;e.kvx+=kx*k;e.kvy+=ky*k;
@@ -43,6 +45,7 @@ function hit(e,base,kx,ky,src,pure){
   addText(e.x+rand(-6,6),e.y-e.r,warded?'warded':crit?dmg+'!':String(dmg),warded?'#d2aaff':crit?'#ffd45e':'#fff',crit?19:14);burst(e.x,e.y,e.c,4,120,3);
   Sfx.play(crit?'crit':'hit');
   if(e.hp<=0)kill(e);else if(!pure)react(e);
+  if(src!=null&&p.god==='perun'&&++p.godN%5===0)perunStrike(e);
   return crit;
 }
 const ring=(x,y,r,cs)=>effects.push({type:'boom',x,y,r,t:.35,max:.35,cs});
@@ -56,7 +59,7 @@ function react(e){
   if(name){e.reactCd=2;p.reactions++;addText(e.x,e.y-e.r-20,name.toUpperCase(),c,15);Sfx.last.react=0;Sfx.play('react')}
 }
 function burnTick(e,amount,c){
-  if(e.dead)return;const dmg=Math.max(1,Math.round(amount));e.hp-=dmg;c=c||'#ff9a3c';
+  if(e.dead||e.type==='kiki')return;const dmg=Math.max(1,Math.round(amount));e.hp-=dmg;c=c||'#ff9a3c';
   addText(e.x+rand(-8,8),e.y-e.r,String(dmg),c,12);burst(e.x,e.y,c,3,60,3);
   if(e.hp<=0)kill(e);
 }
@@ -83,7 +86,9 @@ function kill(e){
   if(e.type==='hare'){hunt=2;banner={text:'The hare is caught',sub:'A duck bursts out of it and flies away. Find it deeper down',t:2.8,keep:true};log('Caught the hare from the chest')}
   if(e.type==='duck'){hunt=3;pickups.push({x:e.x,y:e.y,type:'egg',t:999});banner={text:'The duck falls',sub:'It drops an egg',t:2.4,keep:true};log('Shot down the duck')}
   if(e.type==='koschei'&&hunt===4){hunt=5;p.legend=true;STATS.forEach(k=>p.stats[k]++);recalc();p.fortune=p.d.fortuneMax;banner={text:'The Deathless is dead',sub:'You broke the needle. +1 to every stat, and your name will be remembered',t:3.4,keep:true};log("Broke Koschei's needle and slew the Deathless")}
-  if(big){p.bosses++;p.doom=false;log(`Slew ${ENAME[e.type]}`);const id=bossRelicFor(e.type);if(id)pickups.push({x:e.x,y:e.y,type:'brelic',id,t:60})}
+  if(e.type==='kiki')kikiCaught();
+  welesSoul(e);
+  if(big){p.bosses++;p.doom=false;p.bardBoss=false;log(`Slew ${ENAME[e.type]}`);const id=bossRelicFor(e.type);if(id)pickups.push({x:e.x,y:e.y,type:'brelic',id,t:60})}
   if(curse==='volatile'&&!big)blasts.push({x:e.x,y:e.y,t:.8,max:.8});
 }
 function damagePlayer(dmg,from){
@@ -93,7 +98,7 @@ function damagePlayer(dmg,from){
   if(p.jinxT<=0&&Math.random()<p.d.dodge){addText(p.x,p.y-20,'Dodge','#ffd45e',15);p.inv=.3;Sfx.play('dodge');return}
   dmg=Math.round(dmg);if(from)p.lastHitBy=from;
   if(R('crown')&&p.mana>=1){const a=Math.min(dmg,Math.floor(p.mana));p.mana-=a;dmg-=a;addText(p.x+16,p.y-34,'-'+a+' mana','#7d9bff',13);if(dmg<=0){p.inv=.6;Sfx.play('block');return}}
-  p.hp-=dmg;p.inv=.6;shake=Math.max(shake,7);
+  p.hp-=dmg;p.inv=.6;shake=Math.max(shake,7);skarbFail();
   addText(p.x,p.y-20,'-'+dmg,'#ff5a5a',16);burst(p.x,p.y,'#ff5a5a',10,160,3);Sfx.play('hurt');
   if(R('thorns')){
     const td=15*R('thorns')+3*p.stats.str;effects.push({type:'thorn',x:p.x,y:p.y,r:100,t:.3,max:.3});Sfx.play('thorns');

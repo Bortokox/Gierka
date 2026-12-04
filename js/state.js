@@ -11,7 +11,7 @@ let state='title',player,level,kills,enemies,projs,effects,pickups,particles,tex
 const blocked=new Uint8Array(GW*GH),flow=new Int16Array(GW*GH),bfsQ=new Int32Array(GW*GH);
 const keys={},mouse={x:W/2,y:H/2,down:false};
 
-function newPlayer(){const stats={str:1,dex:1,mag:1,luk:1},d=derived(stats);d.critMult=2;return{x:W/2,y:H/2,r:13,stats,d,hp:d.maxHp,mana:d.maxMana,weapon:0,cd:0,inv:0,aim:0,swing:0,relics:{},usedPhoenix:false,shieldCd:0,dashT:0,dashCd:0,dashX:0,dashY:0,fortune:1,mimicDebt:false,lastHitW:-1,comboWin:0,combo:-1,comboT:0,hpMult:1,fus:new Set(),swingN:0,arrowN:0,lastAtkW:-1,bosses:0,secrets:0,legend:false,name:'',aff:{str:0,dex:0,mag:0},affN:{str:0,dex:0,mag:0},usage:[0,0,0],extraPick:0,combos:0,reactions:0,lastHitBy:'',jinxT:0,dashHit:new Set(),chillT:0,trapKills:0,ward:0,wardUp:false,spite:false,doom:false,metFate:false,noonCurse:null,riddles:new Set()}}
+function newPlayer(){const stats={str:1,dex:1,mag:1,luk:1},d=derived(stats);d.critMult=2;return{x:W/2,y:H/2,r:13,stats,d,hp:d.maxHp,mana:d.maxMana,weapon:0,cd:0,inv:0,aim:0,swing:0,relics:{},usedPhoenix:false,shieldCd:0,dashT:0,dashCd:0,dashX:0,dashY:0,fortune:1,mimicDebt:false,lastHitW:-1,comboWin:0,combo:-1,comboT:0,hpMult:1,fus:new Set(),swingN:0,arrowN:0,lastAtkW:-1,bosses:0,secrets:0,legend:false,name:'',aff:{str:0,dex:0,mag:0},affN:{str:0,dex:0,mag:0},usage:[0,0,0],extraPick:0,combos:0,reactions:0,lastHitBy:'',jinxT:0,dashHit:new Set(),chillT:0,trapKills:0,ward:0,wardUp:false,spite:false,doom:false,metFate:false,noonCurse:null,riddles:new Set(),stolen:-1,god:null,godN:0,bardBoss:false,fern:false}}
 const R=id=>player.relics[id]||0;
 function recalc(){
   const old=player.d,d=derived(player.stats);
@@ -39,7 +39,7 @@ const dmgMult=()=>(1+.05*V('smith'))*(R('glass')?1.4:1)*(R('berserk')&&player.hp
 function newGame(d=false){
   daily=d;dailyKey=today();player=newPlayer();level=1;kills=0;runLog=[];lastAdapt=-1;pendingCurse=null;bonusPick=false;hunt=0;
   player.name=NAMES[Math.floor(Math.random()*NAMES.length)];recalc();player.hp=player.d.maxHp;player.fortune=Math.min(player.d.fortuneMax,1+V('shrine'));
-  player.spite=dom.grudge>=3;
+  player.spite=dom.grudge>=3;rollFern();
   ghostRec=daily?null:loadGhost();ghostLevel=-1;
   if(ghostRec&&ghostRec.level>=3){const c=[];for(let l=2;l<=Math.min(ghostRec.level,14);l++)if(l%5)c.push(l);ghostLevel=c[Math.floor(Math.random()*c.length)]}
   startLevel();setState('play');

@@ -79,12 +79,12 @@ function updateEnemy(e,dt){
       e.fireCd-=dt*slow;if(e.fireCd<=0&&e.los){
         if(e.gw===1){enemyShot(e,e.face,380,e.dmg*.8,'#bfe6ff');e.fireCd=rand(.8,1.1);Sfx.play('bow')}
         else{for(let i=-2;i<=2;i++)enemyShot(e,e.face+i*.2,230,e.dmg*.6,'#9fb4ff');e.fireCd=rand(1.6,2);Sfx.play('cast')}}}
-  }else if(e.type==='hare'||e.type==='duck'){
+  }else if(e.type==='hare'||e.type==='duck'||e.type==='kiki'){
     e.escT-=dt;e.timer-=dt;
     if(e.timer<=0){e.timer=rand(.35,.8);const a=Math.atan2(-dy,-dx)+rand(-1.2,1.2);e.dir={x:Math.cos(a),y:Math.sin(a)}}
     vx=e.dir.x;vy=e.dir.y;if(d>360)spd*=.45;
-    if(rng()<dt*6)particles.push({x:e.x,y:e.y+8,vx:0,vy:0,life:.3,max:.3,c:e.type==='duck'?'#d8f0d0':'#c8a878',size:4});
-    if(e.escT<=0){e.dead=true;burst(e.x,e.y,e.c,20,200,3);addText(e.x,e.y-20,'Escaped!',e.c,15);banner={text:'It escaped',sub:'It will turn up again deeper in the cellar',t:2};Sfx.play('lose');return}
+    if(rng()<dt*6)particles.push({x:e.x,y:e.y+8,vx:0,vy:0,life:.3,max:.3,c:e.type==='duck'?'#d8f0d0':e.type==='kiki'?'#7a9a6a':'#c8a878',size:4});
+    if(e.escT<=0){e.dead=true;burst(e.x,e.y,e.c,20,200,3);addText(e.x,e.y-20,'Escaped!',e.c,15);if(e.type==='kiki')kikiEscaped();else banner={text:'It escaped',sub:'It will turn up again deeper in the cellar',t:2};Sfx.play('lose');return}
   }else if(e.type==='kchest'){spd=0
   }else if(e.type==='mimic'){chase();if(e.los&&d<200)spd*=1.6}
   else chase();

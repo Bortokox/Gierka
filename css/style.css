@@ -66,3 +66,4 @@ footer{color:var(--dim);font-size:13px;padding:8px 16px 16px;text-align:center}
 #overlay .opts{display:flex;flex-direction:column;gap:8px;min-width:min(420px,90%)}
 #overlay .opts .btn{text-align:left}
 #overlay .opts .n{display:inline-block;min-width:18px;color:var(--dim);border:1px solid #555;border-radius:4px;padding:0 5px;margin-right:6px;font-size:12px;text-align:center}
+#overlay p.proverb{font:italic 600 15px Cinzel,serif;color:#d8c49a}

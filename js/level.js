@@ -68,16 +68,22 @@ function startLevel(){
   spawnQueue=buildWave(level);spawnTimer=1;cleared=false;clearTimer=0;shake=0;flowTimer=0;player.dashT=0;
   hazards=[];player.combo=-1;player.comboWin=0;
   offer={cursed:level>=2&&(level+1)%5!==0&&rng()<.4?CURSE_IDS[randi(0,CURSE_IDS.length-1)]:null,merchant:level>=2&&!levelBoss&&rng()<.3};
-  npc=null;offer.npc=rollNpc();offer.npcT=1.6;if(offer.npc)offer.merchant=false;
+  npc=null;player.stolen=-1;offer.npc=rollNpc();offer.npcT=1.6;if(offer.npc)offer.merchant=false;
+  if(offer.npc==='skarb'){offer.npc=null;spawnNpc('skarb')}
+  const fern=placeFern();
   if(levelBoss&&state!=='title')Sfx.play('boss');
   const subs=[];banner={text:levelBoss?ENAME[levelBoss]:'Level '+level,sub:'',t:2.4};
   if(levelBoss)subs.push('Level '+level+' · '+BOSS_INFO[levelBoss]);
+  else if(level%5===1)subs.push(floorName());
   if(curse){banner.text='Cursed: '+CURSES[curse].name;subs.push(CURSES[curse].desc[0].toUpperCase()+CURSES[curse].desc.slice(1));Sfx.play('curse')}
   if(adapt>=0&&adapt!==lastAdapt){subs.push('The dungeon learns '+ADAPT[adapt].txt);log('The dungeon adapted to your '+WEAPONS[adapt].name.toLowerCase());lastAdapt=adapt}
   if(player.mimicDebt){player.mimicDebt=false;spawnQueue.unshift('mimic');subs.push('A mimic followed you from the relic chamber');Sfx.play('mimic')}
   if(level===ghostLevel&&ghostRec){spawnQueue.unshift('ghost');subs.push(`The ghost of ${ghostRec.name||'a fallen hero'} haunts this room`);Sfx.play('ghost')}
   if(!levelBoss&&hunt<3){const h=HUNT[hunt];if(level>=h.min&&(rng()<.45||level>=h.max||level%5===4)){spawnQueue.unshift(h.type);subs.push(h.sub)}}
   if(player.ward>0){player.ward--;player.wardUp=true;subs.push('The Domowik watches over you')}
+  if(npc&&npc.kind==='skarb')subs.push('The Skarbnik is watching. Clear this room without a scratch and his hoard is yours');
+  if(!levelBoss&&level>=3&&rng()<.12){spawnQueue.splice(randi(0,Math.min(3,spawnQueue.length)),0,'kiki');subs.push('Something giggles behind the barrels')}
+  if(fern)subs.push('It is Kupala Night. The fern flower blooms somewhere in this room');
   if(secret)subs.push('You sense a secret in this room');
   if(traps.length&&level===2)subs.push('Beware the traps. They hurt enemies too');
   banner.sub=subs.join(' · ');
@@ -86,7 +92,8 @@ function startLevel(){
 function makeEnemy(type,x,y){
   const t=ETYPES[type],hm=1+.2*(level-1),dm=1+.08*(level-1),sm=1+.012*(level-1);
   const o={type,x,y,r:t.r,hp:t.hp*hm,maxHp:t.hp*hm,speed:t.speed*sm,dmg:t.dmg*dm,c:t.c,kb:t.kb||0,kvx:0,kvy:0,hitCd:.5,flash:0,fireCd:rand(1,2.2),los:false,losT:0,phase:'chase',timer:2.5,cycle:0,dir:{x:0,y:0},strafe:Math.random()<.5?1:-1,face:0,seed:Math.random()*10,dead:false,slowT:0,burnT:0,burnDps:0,burnTick:0,pinT:0,arrows:0,arrowT:0,shieldT:0,blinkCd:0,spiralA:0,spiralT:0,reactCd:0,shockT:0,lastSrc:-1,gw:0,escT:15,revived:false};
-  if(type==='hare'||type==='duck')o.timer=0;
+  if(type==='hare'||type==='duck'||type==='kiki')o.timer=0;
+  if(type==='kiki'){o.escT=16;o.hp=o.maxHp=KIKI_HITS;kikiSteal()}
   if(BOSSES.has(type)&&player.doom){o.hp=o.maxHp=o.hp*1.4}
   if(type==='ghost'&&ghostRec)o.gs=heroSprite(ghostRec.stats,true);
   if(type==='ghost'&&ghostRec){const g=ghostRec.stats,sum=g.str+g.dex+g.mag+g.luk;o.gw=ghostRec.weapon|0;o.hp=o.maxHp=o.hp*(1+sum/16);o.dmg*=1+sum/40}

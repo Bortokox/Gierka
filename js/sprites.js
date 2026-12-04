@@ -20,6 +20,14 @@ const HERO_ROWS=['........','.....kkk','....khhh','...khhhh','...khhss','...khsk
     '...krbbb','..ksrbbb','..ksrbbb','...kNNNy','...kbbbb','...kBBk.','...knnk.','...kkkk.'];
 const FATE_ROWS=['........','.....kkk','....krrr','...krrrr','...krrss','...krsks','...krsss','....kkss','...kwwrr','..kswwrr','..kswwww','...kRRRR','...kRRRR','..kRRRRR','..kRRRRR','..kkkkkk'];
 const SPR={
+  kiki:sprite(['...kkkk...','..kFFFFk..','.kFFffFFk.','.kFsksskF.','.kFssSssk.','..kksskk..','.kRRRRRRk.','kRRRRRRRRk','kskRRRRksk','.kRRRRRRk.','..kk..kk..'],{pal:{F:'#3e5a3a',f:'#6a8a5a',R:'#5a6a4a'}}),
+  // the Skarbnik, an old miner who guards buried treasure
+  skarb:sprite(['........','........','.....kkk','....kNNN','...kNNNN','..kkkkkk','...kssss','...kssks','...kxxxx','..kDxxxx','..kDDxxx','..kDDDxx','...kDDDD','...kDDDD','...kNNk.','...kkkk.'],{mirror:true}),
+  // the Gusłar, a wandering bard in a red cap
+  bard:sprite(['........','.....kkk','....krrr','...krrrr','..kkkkkk','...kssss','...kssks','...kkhhh','..kwwwww','..kswwrw','..kwwwrw','...kwwww','...kBBBB','...kBBBB','...kNNk.','...kkkk.'],{mirror:true}),
+  perun:sprite(['.....k.k','....kyky','....kyyy','...knnnn','...knknn','...knnnn','...kyyyy','...knnnn','..kknnnn','..kNnnnn','...knNnn','...knnNn','...knnnn','...kNNNN','..kDDDDD','..kkkkkk'],{mirror:true}),
+  weles:sprite(['.kk.....','..kX....','...kXkkk','...knnnn','...knfnn','...knnnn','...kFnnn','...kFFnn','..kkFFFn','..kNnFFF','...knnnn','...knNnn','...knnnn','...kNNNN','..kDDDDD','..kkkkkk'],{mirror:true,pal:{f:'#8ee07a',F:'#3e6a2e',n:'#7a6a4a',N:'#4a3a2a'}}),
+  fern:sprite(['..y.y..','.yoyoy.','..yry..','.yoyoy.','..yFy..','...F...','..FfF..']),
   // Południca, the Noon Witch: a tall woman in white with pale glowing eyes
   noon:sprite(['.....kkk','....kyyy','...kyyyy','...kyyss','...kyscs','...kysss','...kkwww','..kywwww','..kywwww','..kywwww','...kwwww','...kwwww','..kwwwww','..kwwwww','..kmmmmm','..kkkkkk'],{mirror:true}),
   // the Domowik: a small house spirit covered in grey hair

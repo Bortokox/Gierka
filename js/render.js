@@ -29,7 +29,7 @@ function renderTorches(hue){
 }
 const pixRing=(x,y,r,band,block,color,sy=1)=>pix(x,y,r+block,block,(dx,dy)=>{const d=Math.hypot(dx,dy*sy);return d<=r&&d>r-band?color:null});
 // how each enemy type is drawn: sprite, pixel scale, vertical offset of the sprite centre
-const ESPR={grunt:['grunt',3,-8],archer:['archer',3,-8],swarm:['swarm',3,-4],brute:['brute',3,-14],boss:['boss',4,-14],mimic:['mimic',3,-2],ghost:['ghost',3,-8],giant:['giant',4,-20],rusalka:['rusalka',3,-10],koschei:['koschei',3,-12],licho:['licho',4,-10],kchest:['kchest',3,-2],hare:['hare',3,-4],duck:['duck',3,-12]};
+const ESPR={grunt:['grunt',3,-8],archer:['archer',3,-8],swarm:['swarm',3,-4],brute:['brute',3,-14],boss:['boss',4,-14],mimic:['mimic',3,-2],ghost:['ghost',3,-8],giant:['giant',4,-20],rusalka:['rusalka',3,-10],koschei:['koschei',3,-12],licho:['licho',4,-10],kchest:['kchest',3,-2],hare:['hare',3,-4],kiki:['kiki',3,-4],duck:['duck',3,-12]};
 ctx.imageSmoothingEnabled=false;
 function drawSpr(s,x,y,scale,{white=false,flip=false,sy=1}={}){
   const w=s.w*scale,h=s.h*scale*sy;
@@ -173,7 +173,7 @@ function draw(){
   ctx.save();if(shake>0)ctx.translate(rand(-shake,shake)*.6,rand(-shake,shake)*.6);
   ctx.drawImage(floorCv,0,0);
   if(torchFrames.length)ctx.drawImage(torchFrames[Math.floor(performance.now()/140)%3],0,0);
-  for(const k of pickups){if(k.t<3&&Math.floor(k.t*8)%2)continue;const c=k.type==='hp'?'#6be07a':'#7d9bff',bob=Math.sin(performance.now()/200+k.x)*2;
+  for(const k of pickups){if(k.type==='fern'){drawFern(k);continue}if(k.t<3&&Math.floor(k.t*8)%2)continue;const c=k.type==='hp'?'#6be07a':'#7d9bff',bob=Math.sin(performance.now()/200+k.x)*2;
     pixGlow(ctx,k.x,k.y,k.type==='relic'?24:18,k.type==='relic'||k.type==='coin'?'255,212,94':k.type==='hp'?'107,224,122':'125,155,255',.5,2,3);
     if(k.type==='brelic')pixGlow(ctx,k.x,k.y,30,'255,80,90',.55,2,3);
     if(k.type==='egg'){pixGlow(ctx,k.x,k.y,26,'235,235,255',.5,2,3);drawSpr(SPR.egg,k.x,k.y+Math.round(bob),3);continue}
@@ -195,12 +195,14 @@ function draw(){
     if(q.type==='arrow'&&q.arcane)pixGlow(ctx,q.x,q.y,16,'127,208,255',.6,2,3);
     if(q.type==='arrow'){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(Math.atan2(q.vy,q.vx));drawSpr(SPR.arrow,-4,0,2);ctx.restore()}
     else if(q.type==='wave'){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(Math.atan2(q.vy,q.vx));ctx.globalAlpha=clamp(q.life/.3,0,1);drawSpr(SPR.wave,0,0,3);ctx.globalAlpha=1;ctx.restore()}
+    else if(q.type==='soul'){pixGlow(ctx,q.x,q.y,22,'142,224,122',.5,2,3);pix(q.x,q.y,7,2,(dx,dy)=>{const d=Math.hypot(dx,dy);return d>7?null:d<3?'#f0fff0':'#8ee07a'})}
     else if(q.type==='orb'){pixGlow(ctx,q.x,q.y,24,'125,155,255',.55,2,3);const now=performance.now();drawSpr(SPR.orb[Math.floor(now/90)%2],q.x,q.y,2.5);ctx.fillStyle='#fff';for(let i=0;i<2;i++){const a=now/120+i*Math.PI;ctx.fillRect(Math.round((q.x+Math.cos(a)*14)/2)*2-1,Math.round((q.y+Math.sin(a)*14)/2)*2-1,3,3)}}
     else if(q.r>8){pix(q.x,q.y,q.r+2,4,(dx,dy)=>{const d=Math.hypot(dx,dy);return d>q.r+2?null:d>q.r-2?'#1b1424':dx+dy<-4?'#c8bca0':'#7a6e58'})}
     else{const x=Math.round(q.x),y=Math.round(q.y);ctx.fillStyle=q.c+'55';ctx.fillRect(x-8,y-8,16,16);ctx.fillStyle='#1b1424';ctx.fillRect(x-6,y-4,12,8);ctx.fillRect(x-4,y-6,8,12);ctx.fillStyle=q.c;ctx.fillRect(x-4,y-2,8,4);ctx.fillRect(x-2,y-4,4,8);ctx.fillStyle='#fff';ctx.fillRect(x-2,y-2,2,2)}
   }
   for(const f of effects){const t=f.t/f.max;
     if(f.type==='slash'){const rr=f.range*.85,band=6+10*t;pix(player.x,player.y,rr+band,4,(dx,dy)=>{const d=Math.hypot(dx,dy);if(d>rr+band/2||d<rr-band/2||Math.abs(angDiff(Math.atan2(dy,dx),f.a))>.95)return null;return d>rr+band/2-5?(f.fire?`rgba(255,233,138,${t})`:`rgba(255,255,255,${t})`):(f.fire?`rgba(255,120,40,${t*.9})`:`rgba(255,214,160,${t*.85})`)})}
+    else if(f.type==='bolt')drawBolt(f);
     else if(f.type==='thorn'){const base=f.r*(1.1-t*.4);pix(f.x,f.y,base*1.25+4,4,(dx,dy)=>{const d=Math.hypot(dx,dy),a=Math.atan2(dy,dx),sp=Math.abs(((a/TAU*12)%1+1)%1-.5)*2,rr=base*(.85+.35*sp);return d<=rr&&d>rr-6?`rgba(176,196,106,${t})`:null})}
     else if(f.type==='boom'){const rr=f.r*(1.1-t*.3),cs=f.cs||(f.echo?['235,240,255','200,170,255','190,160,255']:['235,240,255','150,175,255','125,155,255']);pix(f.x,f.y,rr+4,4,(dx,dy,ix,iy)=>{const d=Math.hypot(dx,dy);if(d>rr)return null;if(d>rr-6)return `rgba(${cs[0]},${t})`;if(d>rr-12)return `rgba(${cs[1]},${t*.8})`;return (ix+iy)%2===0?`rgba(${cs[2]},${t*.45})`:null})}}
   for(const q of particles){ctx.globalAlpha=q.life/q.max;ctx.fillStyle=q.c;ctx.fillRect(q.x-q.size/2,q.y-q.size/2,q.size,q.size)}ctx.globalAlpha=1;
@@ -251,5 +253,8 @@ function drawHud(){
   const boss=enemies.find(isBoss);
   if(boss){ctx.fillStyle='#000a';ctx.fillRect(W/2-204,84,408,22);bar(W/2-200,88,400,14,boss.hp/boss.maxHp,'#c0202e','#300a0e');ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='700 11px Inter,system-ui,sans-serif';ctx.fillText(ENAME[boss.type].toUpperCase()+(boss.type==='koschei'?(hunt===4?' · MORTAL':' · DEATHLESS'):''),W/2,99)}
   if(banner&&banner.t>0){const a=Math.min(1,banner.t*1.5);ctx.globalAlpha=a;ctx.textAlign='center';ctx.font="400 44px 'Ruslan Display',Cinzel,serif";ctx.lineWidth=6;ctx.strokeStyle='#000';ctx.strokeText(banner.text,W/2,H/2-60);ctx.fillStyle='#ffb347';ctx.fillText(banner.text,W/2,H/2-60);
-    if(banner.sub){ctx.font='600 16px Inter,system-ui,sans-serif';ctx.fillStyle='#ece6d6';ctx.fillText(banner.sub,W/2,H/2-30)}ctx.globalAlpha=1}
+    if(banner.sub){ctx.font='600 16px Inter,system-ui,sans-serif';ctx.fillStyle='#ece6d6';wrapText(banner.sub,W-160).forEach((l,i)=>ctx.fillText(l,W/2,H/2-30+i*22))}ctx.globalAlpha=1}
 }
+
+// Splits text into lines that fit the given width, breaking at the ' · ' separators first, then at spaces.
+function wrapText(t,maxW){const out=[];let line='';for(const part of t.split(' ')){const tryL=line?line+' '+part:part;if(ctx.measureText(tryL).width>maxW&&line){out.push(line.replace(/ ·$/,''));line=part==='·'?'':part}else line=tryL}if(line)out.push(line);return out}

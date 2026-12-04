@@ -29,7 +29,7 @@ function genTraps(){
 
 // Damage from a trap: a share of an enemy's health, much less for bosses. Kills give no weapon affinity.
 function trapHurt(e,frac,c){
-  if(e.dead)return;const dmg=Math.max(1,Math.round(e.maxHp*(isBoss(e)?frac*.12:frac)));
+  if(e.dead||e.type==='kiki')return;const dmg=Math.max(1,Math.round(e.maxHp*(isBoss(e)?frac*.12:frac)));
   e.hp-=dmg;e.flash=.1;e.lastSrc=-1;addText(e.x+rand(-6,6),e.y-e.r,String(dmg),c,13);burst(e.x,e.y,c,5,120,3);
   if(e.hp<=0){kill(e);if(e.dead){player.trapKills++;addText(e.x,e.y-e.r-16,'TRAPPED','#ffb347',13)}}
 }
