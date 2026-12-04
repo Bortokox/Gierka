@@ -20,6 +20,7 @@ All graphics are original pixel art defined in the code as character grids (see 
 | R | Reroll upgrade or relic cards (costs 1 fortune) |
 | G | Gamble in the relic chamber (costs 2 fortune) |
 | M | Mute or unmute sound |
+| N | Turn the music on or off |
 | P / Esc | Pause |
 | 1 / 2 / 3 on a choice screen | Pick a card |
 
@@ -35,6 +36,17 @@ After you clear a room, walk through a door in the top wall to go on. You then c
 | Luck | Critical hit chance, dodge chance, rare (+2) and epic (+3) upgrade chance, drop chance, max fortune, and the wild card chance |
 
 **Weapon affinity.** Every kill trains the stat of the weapon that landed the last hit: Sword trains Strength, Bow trains Dexterity, Arcane trains Magic. When a bar under the stats panel fills up, that stat gets +1 for free (the bars grow longer each time). Upgrade cards for the stats you use most also turn up more often.
+
+**Your look follows your build.** At 5 and 9 points in a stat, your hero's sprite changes, and the looks combine:
+
+| Stat | At 5 | At 9 |
+| --- | --- | --- |
+| Strength | Steel pauldrons | A horned helmet |
+| Dexterity | A green hood and a quiver | A cloak |
+| Magic | A purple robe | A pointed hat with a star, and a purple tunic |
+| Luck | A fern flower in the hair | A gold belt and a coin pouch |
+
+The ghost of your last hero wears the look of their build too, and the run journal shows a portrait of your hero.
 
 **Wild card.** With Luck, the third upgrade card is sometimes a purple wild card: +1 to two different random stats (4% per Luck point, up to 40%).
 
@@ -60,6 +72,21 @@ After you clear a room, walk through a door in the top wall to go on. You then c
 | Spellblade | Arcane, then Sword | A burning swing with bonus Magic damage that sets enemies on fire and leaves five fire patches on the ground |
 
 Combos chain: a Spellblade hit can arm a Pinning Shot, which can arm a Detonation, and so on.
+
+## Fusions
+
+When two stats are both 6 or more and no more than 2 apart, a hybrid ability awakens and stays for the rest of the run. Upgrade cards show "Awakens …" when picking them would unlock one. Active fusions are listed under the affinity bars and on the pause screen.
+
+| Fusion | Stats | Effect |
+| --- | --- | --- |
+| Spellsword | Strength + Magic | Every third sword swing bursts with arcane force at the blade tip |
+| Warrior's Rhythm | Strength + Dexterity | Switching between sword and bow makes each attack deal 30% more damage |
+| Lucky Brawler | Strength + Luck | Sword crits stun enemies for 1 s; the dash bash deals double damage |
+| Arcane Arrows | Dexterity + Magic | Every fourth arrow explodes on impact for 50% of your spell damage |
+| Trick Shots | Dexterity + Luck | Arrow crits ricochet to another enemy; 15% chance to fire a double volley |
+| Wild Magic | Magic + Luck | Arcane blasts have a 30% chance to strike again at another enemy |
+
+Fusions reward balanced builds, while secrets and the counter-bosses reward specialists.
 
 ## Elemental reactions
 
@@ -207,6 +234,15 @@ Relics are items with special effects that last for the rest of the run. You get
 
 Owned relics are shown as icons in the bottom-right corner. The pause screen lists them, and the combos, with their effects.
 
-## Sound
+## Sound and music
 
 All sound effects are generated in the browser with the Web Audio API, so there are no audio files. Toggle sound with the button above the game or the M key; the setting is remembered.
+
+The music is generated live too. A buzzing drone (like a gusle or hurdy-gurdy) holds a fifth under a plucked melody, built from short phrases in a folk mode, which repeat in an AABA pattern and change every few bars. The music follows the game:
+
+- **Calm** (menus, cleared rooms): a slow tempo with a sparse melody over the drone.
+- **Combat**: faster, with a frame drum in a dance rhythm and a bass on the downbeats.
+- **Boss**: fastest, in a harmonic minor, with a second bowed voice in harmony and a light hi-hat.
+- **Cursed rooms** switch to a darker mode, and each floor of five levels has its own key.
+
+Toggle the music with its button or the N key.
