@@ -1,6 +1,6 @@
 # Gierka
 
-A top-down 2D roguelike set in Slavic folklore, running in the browser. Beneath an old village lies a cursed cellar. Fight utopce, strzygi, will-o'-wisps and leshy with a sword, a bow and arcane magic. Chain the weapons into combos, spend your luck as fortune, and face Baba Jaga every fifth level. You have one life.
+A top-down 2D roguelike set in Slavic folklore, running in the browser. Beneath an old village lies a cursed cellar. Fight utopce, strzygi, will-o'-wisps and leshy with a sword, a bow and arcane magic. Chain the weapons into combos, spend your luck as fortune, set off elemental reactions, and face a boss every fifth level. The dungeon learns how you fight, and the ghost of your last hero waits for you below. You have one life.
 
 ## How to play
 
@@ -15,12 +15,15 @@ All graphics are original pixel art defined in the code as character grids (see 
 | Hold left mouse button | Attack with the current weapon |
 | 1 / 2 / 3 | Sword / Bow / Arcane blast |
 | Q / E / mouse wheel | Cycle weapons |
-| Space | Dash (needs Stribog's Boots) |
+| Space | Dash (its effect depends on your highest stat, see below) |
+| F | Trade with Dziad the wanderer when he is near |
 | R | Reroll upgrade or relic cards (costs 1 fortune) |
 | G | Gamble in the relic chamber (costs 2 fortune) |
 | M | Mute or unmute sound |
 | P / Esc | Pause |
 | 1 / 2 / 3 on a choice screen | Pick a card |
+
+After you clear a room, walk through a door in the top wall to go on. You then choose your upgrade.
 
 ## Stats
 
@@ -29,7 +32,18 @@ All graphics are original pixel art defined in the code as character grids (see 
 | Strength | Sword damage, max HP |
 | Dexterity | Bow damage, attack speed, move speed, arrow pierce (every 4 points) |
 | Magic | Arcane blast damage and radius, max mana, mana regeneration |
-| Luck | Critical hit chance, dodge chance, rare (+2) and epic (+3) upgrade chance, drop chance, and max fortune |
+| Luck | Critical hit chance, dodge chance, rare (+2) and epic (+3) upgrade chance, drop chance, max fortune, and the wild card chance |
+
+**Weapon affinity.** Every kill trains the stat of the weapon that landed the last hit: Sword trains Strength, Bow trains Dexterity, Arcane trains Magic. When a bar under the stats panel fills up, that stat gets +1 for free (the bars grow longer each time). Upgrade cards for the stats you use most also turn up more often.
+
+**Wild card.** With Luck, the third upgrade card is sometimes a purple wild card: +1 to two different random stats (4% per Luck point, up to 40%).
+
+**Dash** (Space, every 1.4 s). It is shaped by your stats:
+
+- **Strength**: you bash every enemy you dash through (3 damage per Strength + 5) and knock them back.
+- **Dexterity**: the dash is longer and you stay invulnerable for longer.
+- **Magic**: when Magic is your highest stat (strictly), you teleport instead, even through obstacles.
+- **Luck**: 4% per Luck point (up to 40%) to reset the cooldown instantly.
 
 ## Weapons and combos
 
@@ -47,6 +61,18 @@ All graphics are original pixel art defined in the code as character grids (see 
 
 Combos chain: a Spellblade hit can arm a Pinning Shot, which can arm a Detonation, and so on.
 
+## Elemental reactions
+
+Morana's Frost (frost), Swarog's Ember (fire) and Perun's Spark (shock) put elements on enemies. When an enemy carries two at once, they react (once every 2 seconds per enemy):
+
+| Reaction | Elements | Effect |
+| --- | --- | --- |
+| Steam burst | Frost + fire | Damage around the enemy and a long slow on everything hit |
+| Overload | Fire + shock | A big explosion with knockback, scales with Strength and Magic |
+| Shatter | Frost + shock | Deals 20% of the enemy's max HP (5% for bosses) |
+
+The Spellblade combo also sets enemies on fire, so it can start reactions too.
+
 ## Fortune
 
 Luck is also a resource you can spend. Fortune coins appear in the HUD (top left). You hold up to 2 + half your Luck.
@@ -55,6 +81,31 @@ Luck is also a resource you can spend. Fortune coins appear in the HUD (top left
 - **Reroll** (1 fortune): redraw the upgrade cards or the relic cards.
 - **Gamble** (2 fortune, relic chamber only): spin the wheel of fate. Win (40% + 3% per Luck, up to 85%) and you get two random relics. Lose and a **mimic** ambushes you in the next room; slay it to claim the relic it carries.
 - **Cheat death** (automatic, needs 3 fortune): when you would die, spend all your fortune to survive with 30% HP. The Firebird Feather is used first if you have it.
+
+## Doors, curses and Dziad
+
+When a room is cleared, a door opens in the top wall. Sometimes a second, **cursed door** opens beside it. Go through it and the next room has a curse:
+
+| Curse | Effect |
+| --- | --- |
+| Darkness | The torches die; you see only a small circle of light around you |
+| Famine | No potions drop and nothing heals you |
+| Volatile dead | Slain enemies explode after a short warning |
+| Frenzy | Enemies move and attack 35% faster |
+
+Clear a cursed room and you get an extra upgrade pick and +1 fortune.
+
+Sometimes **Dziad the wanderer**, an old beggar, appears in a cleared room. Press F next to him to trade. He sells three relics; each one costs 15% of your max HP for the rest of the run. He stops trading when you are down to about 45% of your normal max HP.
+
+## Living dungeon
+
+- **The dungeon adapts.** Once you clearly favour one weapon, the rooms change to counter it. Sword users meet more Strzygi that keep their distance, bow users meet more wisps and Leshy, and magic users meet more Leshy and Strzygi.
+- **Your last hero returns.** When you die on level 3 or deeper, your hero is remembered in this browser. In your next run, their ghost haunts one of the early rooms and fights with their favourite weapon. Defeat it to lay it to rest and take one of the relics it carried.
+- **Run journal.** When you fall, a scroll tells the story of the run: who killed you, your favourite weapon, combos and reactions, and the key moments (bosses slain, curses survived, gambles, trades).
+
+## Daily dungeon
+
+Choose **Daily dungeon** on the title screen to play the same rooms as everyone else today: the room layouts, enemy waves, doors, merchant visits and card offers come from a seed based on the date. Your best level for each day is saved in this browser only. A shared leaderboard would need a server, so it is not included.
 
 ## Enemies
 
@@ -65,19 +116,43 @@ Luck is also a resource you can spend. Fortune coins appear in the HUD (top left
 | Błędny ognik (from level 3) | A will-o'-wisp | Small and fast, comes in groups of three |
 | Leszy (from level 4) | The lord of the forest | Slow and tanky, hard to knock back |
 | Mimic | A chest with teeth | Appears after a lost gamble; lunges at you, drops a relic and fortune |
-| Baba Jaga (boss, every 5 levels) | The witch in her mortar | Charges at you, fires rings of poison bolts and summons wisps |
+| Ghost of a fallen hero | Your previous run | Fights with the weapon the dead hero used most; drops one of their relics |
 
 Enemies get tougher every level. They sometimes drop health and mana potions.
 
+## Bosses
+
+Baba Jaga waits on level 5. From level 10 onward, the boss is chosen to counter your highest stat:
+
+| Boss | Counters | Behaviour |
+| --- | --- | --- |
+| Baba Jaga | Everyone (level 5) | Charges at you, fires rings of poison bolts and summons wisps |
+| Olbrzym, the giant | Dexterity | Parries 75% of arrows, stomps out shockwaves and throws boulders |
+| Rusałka | Strength | Fast; blinks away when you get close, dashes at you and fires fans of water bolts |
+| Koszczej the Deathless | Magic | Raises wards that reflect projectiles and cut spell damage by 80% (the sword gets through), fires spirals and summons Strzygi |
+| Licho | Luck | Rolls a die for each attack: a teleport slam, a ring of bolts, wisps, healing, a spray, or a jinx that takes away your crits and dodges (or it fumbles a coin) |
+
+Every boss drops a **boss relic**. You can take it or leave it: boss relics are strong but each has a drawback.
+
+| Boss relic | From | Effect | Drawback |
+| --- | --- | --- | --- |
+| Witch's Brew | Baba Jaga | Arcane blasts leave a poison cloud for 3 s | 25% less max mana |
+| Giant's Club | Olbrzym | +60% sword damage, 40% more sword reach | 50% less bow damage |
+| Rusałka's Comb | Rusałka | +30% attack and move speed | 20% less max HP |
+| Deathless Crown | Koszczej | Damage drains mana before HP | 40% slower mana regen |
+| Eye of Licho | Licho | +25% crit chance | 12% of your hits miss |
+
+If you already own that boss's relic, you get another boss relic you do not have yet.
+
 ## Relics
 
-Relics are items with special effects that last for the rest of the run. You get them in the relic chamber (after every 3rd level and after each boss), from rare chests dropped by enemies, from winning a gamble, or from a slain mimic. Some relics stack.
+Relics are items with special effects that last for the rest of the run. You get them in the relic chamber (after every 3rd level and after each boss), from rare chests dropped by enemies, from winning a gamble, from a slain mimic or ghost, or by trading with Dziad. Some relics stack.
 
 | Relic | Effect | Max stacks |
 | --- | --- | --- |
 | Triglav Arrows | Each bow shot fires 2 extra arrows per stack in a spread | 3 |
 | Raven Fletching | Arrows bounce to another enemy after a hit (1 bounce per stack) | 3 |
-| Perun's Blade | Sword swings launch a piercing wave (50% sword damage per stack) | 3 |
+| Dazhbog's Blade | Sword swings launch a piercing wave (50% sword damage per stack) | 3 |
 | Veles' Echo | Arcane blasts explode again for 60% damage (1 extra explosion per stack) | 3 |
 | Morana's Frost | Your hits slow enemies by 40% for 1.5 s | 1 |
 | Swarog's Ember | Hits set enemies on fire (25% of the hit per stack, over 2 s) | 3 |
@@ -85,11 +160,12 @@ Relics are items with special effects that last for the rest of the run. You get
 | Rusalka's Pearl | Restore 5 mana per stack on every kill | 5 |
 | Leshy Bark | When hit, damage nearby enemies (15 per stack + 3 per Strength) | 3 |
 | Domovoi Charm | Blocks one hit every 8 s (gold ring around you when ready) | 1 |
-| Stribog's Boots | Space to dash, invulnerable while dashing; +10% move speed | 1 |
+| Stribog's Boots | Dash cooldown 40% shorter; +10% move speed | 1 |
 | Bear Totem | +50% damage while below 40% HP | 1 |
 | Koschei's Needle | +40% damage, but 25% less max HP | 1 |
 | Fern Flower | +2 Luck; critical hits deal 2.5x instead of 2x | 1 |
 | Firebird Feather | Once per run, revive with 50% HP when you would die | 1 |
+| Perun's Spark | Hits shock enemies for 2 s; shocked enemies take 15% more damage per stack | 2 |
 
 Owned relics are shown as icons in the bottom-right corner. The pause screen lists them, and the combos, with their effects.
 
