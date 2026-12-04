@@ -24,13 +24,15 @@ const ETYPES={
   duck:{hp:45,speed:250,r:11,dmg:0,c:'#3a8a4a',kb:.3},
   goose:{hp:30,speed:170,r:12,dmg:12,c:'#e8e8f0',kb:.4},
   hatch:{hp:26,speed:100,r:11,dmg:9,c:'#6ab04a',kb:.3},
+  marzanna:{hp:1000,speed:70,r:22,dmg:26,c:'#cfe8ff',kb:.92},
+  upior:{hp:55,speed:115,r:13,dmg:14,c:'#a8c0d0',kb:.4},
   cage:{hp:60,speed:0,r:16,dmg:0,c:'#8a8fa0',kb:1}
 };
 // Slavic folklore names for each enemy
-const ENAME={goose:'Geese-swans',hatch:'Dragon hatchling',cage:'Prisoner cage',boruta:'Boruta',smok:'Smok Wawelski',kiki:'Kikimora',kchest:'Iron chest',hare:'Hare',duck:'Duck',grunt:'Utopiec',archer:'Strzyga',swarm:'Błędny ognik',brute:'Leszy',boss:'Baba Jaga',mimic:'Mimic',ghost:'Ghost of a fallen hero',giant:'Olbrzym',rusalka:'Rusałka',koschei:'Koszczej',licho:'Licho'};
+const ENAME={marzanna:'Marzanna',upior:'Upiór',goose:'Geese-swans',hatch:'Dragon hatchling',cage:'Prisoner cage',boruta:'Boruta',smok:'Smok Wawelski',kiki:'Kikimora',kchest:'Iron chest',hare:'Hare',duck:'Duck',grunt:'Utopiec',archer:'Strzyga',swarm:'Błędny ognik',brute:'Leszy',boss:'Baba Jaga',mimic:'Mimic',ghost:'Ghost of a fallen hero',giant:'Olbrzym',rusalka:'Rusałka',koschei:'Koszczej',licho:'Licho'};
 // bosses: Baba Jaga on level 5, later bosses counter your strongest stat
-const BOSSES=new Set(['boss','giant','rusalka','koschei','licho','smok']),isBoss=e=>BOSSES.has(e.type);
-const BOSS_INFO={boss:'the witch flies in her mortar',giant:'he swats arrows out of the air',rusalka:'she slips away from your blade',koschei:'his wards turn back spells and arrows',licho:'one eye, and a die for every fate',smok:'he burns everything, and he is always hungry'};
+const BOSSES=new Set(['marzanna','boss','giant','rusalka','koschei','licho','smok']),isBoss=e=>BOSSES.has(e.type);
+const BOSS_INFO={marzanna:'goddess of winter and death, she holds the gate of Nawia open',boss:'the witch flies in her mortar',giant:'he swats arrows out of the air',rusalka:'she slips away from your blade',koschei:'his wards turn back spells and arrows',licho:'one eye, and a die for every fate',smok:'he burns everything, and he is always hungry'};
 const BOSS_RELIC={boss:'witch',giant:'club',rusalka:'comb',koschei:'crown',licho:'eye'};
 const COUNTER={dex:'giant',str:'rusalka',mag:'koschei',luk:'licho'};
 // cursed rooms: an optional door that makes the next room harder, for an extra upgrade

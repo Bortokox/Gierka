@@ -55,23 +55,24 @@ function spawnNpc(kind){
   else if(kind==='bard'){setBanner({text:'The Gusłar',sub:'A wandering bard tunes his gusle (F)',t:2.6});Sfx.play('fate')}
   else if(kind==='skarb')Sfx.play('domowik');
   else if(kind==='devil'){setBanner({text:'A stranger in red',sub:'A well-dressed nobleman waits by the wall, smiling (F)',t:2.6});Sfx.play('devil')}
+  else if(kind==='tale'){setBanner({text:'The Domowik',sub:levelBoss==='marzanna'?'The gate stands open. The Domowik is waiting (F)':'The house spirit has news from below (F)',t:3,keep:true});Sfx.play('domowik')}
   else{setBanner({text:'The Domowik',sub:'The house spirit wants a word (F)',t:2.6});Sfx.play('domowik')}
 }
-const NPC_NAME={noon:'Południca',dom:'Domowik',fate:'Rodzanice',skarb:'Skarbnik',bard:'Gusłar',gods:'Perun and Weles',devil:'Boruta'};
-const NPC_C={noon:'#fff6c8',fate:'#ffd45e',dom:'#c8a070',skarb:'#ffb347',bard:'#e0c090',gods:'#9fe0a0',devil:'#ff3b3b'};
+const NPC_NAME={tale:'Domowik',noon:'Południca',dom:'Domowik',fate:'Rodzanice',skarb:'Skarbnik',bard:'Gusłar',gods:'Perun and Weles',devil:'Boruta'};
+const NPC_C={tale:'#c8a070',noon:'#fff6c8',fate:'#ffd45e',dom:'#c8a070',skarb:'#ffb347',bard:'#e0c090',gods:'#9fe0a0',devil:'#ff3b3b'};
 const npcNear=()=>npc&&!npc.done&&Math.hypot(player.x-npc.x,player.y-npc.y)<(npc.kind==='fate'||npc.kind==='gods'?90:70);
 // The doors stay shut while Południca waits for an answer.
-const npcBlocksDoors=()=>offer.npc==='noon'||!!(npc&&npc.kind==='noon'&&!npc.done);
+const npcBlocksDoors=()=>offer.npc==='noon'||offer.npc==='tale'||!!(npc&&(npc.kind==='noon'||npc.kind==='tale')&&!npc.done);
 
 // ---------- the dialogue box ----------
 function portrait(kind){
-  const one={noon:SPR.noon,dom:SPR.domowik,skarb:SPR.skarb,bard:SPR.bard,devil:SPR.boruta}[kind];if(one)return one.img.toDataURL();
+  const one={noon:SPR.noon,dom:SPR.domowik,tale:SPR.domowik,skarb:SPR.skarb,bard:SPR.bard,devil:SPR.boruta}[kind];if(one)return one.img.toDataURL();
   const list=kind==='fate'?SPR.fates:[SPR.perun,SPR.weles],c=document.createElement('canvas');c.width=list.length*14;c.height=16;const g=c.getContext('2d');
   list.forEach((s,i)=>g.drawImage(s.img,i*14-1,0));return c.toDataURL();
 }
 // lines: array of [speaker, text]. opts: [{label, fn, disabled, esc}] — fn returns the reply, or nothing to close.
-function showTalk(lines,opts){
-  state='talk';mouse.down=false;overlay.className='';talkOpts=opts;const k=npc.kind;
+function showTalk(lines,opts,kind){
+  state='talk';mouse.down=false;overlay.className='';talkOpts=opts;const k=kind||npc.kind;
   overlay.innerHTML=`<div class="talk ${k}"><img class="face${k==='fate'||k==='gods'?' wide':''}" src="${portrait(k)}" alt=""><div><h3>${NPC_NAME[k]}</h3>${lines.map(([who,t])=>`<p>${who?`<b>${who}:</b> `:''}${t}</p>`).join('')}</div></div>
     <div class="opts">${opts.map((o,i)=>`<button class="btn alt" data-opt="${i}" ${o.disabled?'disabled':''}><span class="n">${i+1}</span> ${o.label}</button>`).join('')}</div>`;
   (overlay.querySelector('[data-opt]:not([disabled])')||overlay.querySelector('.btn')).focus();
@@ -79,13 +80,13 @@ function showTalk(lines,opts){
 function talkChoice(i){
   if(state!=='talk')return;const o=talkOpts[i];if(!o||o.disabled)return;Sfx.play('select');
   const reply=o.fn&&o.fn();
-  if(reply)showTalk(reply,[{label:'Go on',esc:true}]);else{setState('play');if(npc&&npc.done)vanish()}
+  if(reply)showTalk(reply,[{label:'Go on',esc:true}]);else if(state==='talk'){setState('play');if(npc&&npc.done)vanish()}
 }
 function talkEsc(){const i=talkOpts.findIndex(o=>o.esc);if(i>=0)talkChoice(i)}
 function vanish(){if(!npc)return;burst(npc.x,npc.y,NPC_C[npc.kind],30,200,4);npc=null}
 function talkNpc(){
   if(!npcNear()||state!=='play')return;
-  ({noon:talkNoon,dom:talkDom,fate:talkFate,skarb:talkSkarb,bard:talkBard,gods:talkGods,devil:talkDevil})[npc.kind]();
+  ({tale:talkTale,noon:talkNoon,dom:talkDom,fate:talkFate,skarb:talkSkarb,bard:talkBard,gods:talkGods,devil:talkDevil})[npc.kind]();
 }
 
 // ---------- the Skarbnik: keeper of buried treasure, who rewards a clean fight ----------
@@ -120,7 +121,7 @@ function talkBard(){
 function talkGods(){
   const p=player;Sfx.play('fate');
   showTalk([[null,'Two carved idols stand face to face. Perun of the thunder, gold on his moustache, and Weles of the underworld, horned and green with moss. They have fought since the world began. Only one will take your offering.'],
-    ['Perun','"Strike with me, and the sky strikes with you."'],['Weles','"Serve me, and the dead will serve you."']],[
+    ['Perun','"Strike with me, and the sky strikes with you. When you reach the broken gate, I will seal it."'],['Weles','"Serve me, and the dead will serve you. The gate below is mine. Bring it back to me."']],[
     {label:"Perun: every 5th hit calls down lightning on up to 3 enemies and shocks them",fn:()=>chooseGod('perun')},
     {label:'Weles: slain enemies may rise as souls that hunt their own kind',fn:()=>chooseGod('weles')},
     {label:'Bow to neither',esc:true,fn:()=>{npc.done=true;return[[null,'The idols stare past you. Some other hero will choose.']]}}
@@ -184,7 +185,7 @@ function talkFate(){
   const p=player,nb=nextBoss(),fl=FUSIONS.filter(f=>F(f.id));Sfx.play('fate');
   const past=`"I spun your thread. You came into this cellar as ${p.name}, and ${kills} of its creatures have fallen to you since."`;
   const now=`"I measure it. You live by the ${WEAPONS[favIdx()].name.toLowerCase()} and your ${SI[domStat()].name.toLowerCase()}${fl.length?`, and ${fl[0].name} runs through your blood`:''}."`;
-  const end=`"I hold the shears. On level ${nb.lv}, ${ENAME[nb.id]} waits for you: ${BOSS_INFO[nb.id]}. Choose your thread, and I will see how long it runs."`;
+  const end=`"I hold the shears. On level ${nb.lv}, ${ENAME[nb.id]} waits for you: ${BOSS_INFO[nb.id]}. Choose your thread, and I will see how long it runs.${level<GATE_LEVEL?` At the very bottom, on level ${GATE_LEVEL}, the gate of Nawia stands open. Whether your thread reaches it, even we cannot see.`:''}"`;
   const pool=relicPool();
   showTalk([[null,'Three women sit at a spinning wheel. Their thread glows gold, red and black.'],['The first sister',past],['The second sister',now],['The third sister',end]],[
     {label:'Gold thread: +2 Luck and full fortune',fn:()=>{p.stats.luk+=2;recalc();p.fortune=p.d.fortuneMax;return fate('gold','"Luck follows you like a dog now."')}},
@@ -223,7 +224,7 @@ function drawNpc(){
   }else if(n.kind==='devil'){
     pixGlow(ctx,n.x,n.y,50,'255,60,60',.22+.06*Math.sin(now/150),4,3);shadow(n.x,n.y+20,14);drawSpr(SPR.boruta,n.x,n.y-8+bob,3);
     if(Math.random()<.15)particles.push({x:n.x+rand(-10,10),y:n.y+18,vx:rand(-10,10),vy:-25,life:.6,max:.6,c:'#7a6a6a',size:3});
-  }else if(n.kind==='dom'){
+  }else if(n.kind==='dom'||n.kind==='tale'){
     pixGlow(ctx,n.x,n.y,40,'255,190,120',.25,4,3);shadow(n.x,n.y+14,12);
     drawSpr(SPR.domowik,n.x,n.y-8+bob,3);
   }else{

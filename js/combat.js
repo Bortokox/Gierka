@@ -93,7 +93,7 @@ function kill(e){
   realmKill(e);
   feudKill(e);
   welesSoul(e);
-  if(big){p.bosses++;if(level%5===0)p.realms[level/5]=e.type;p.doom=false;p.bardBoss=false;log(`Slew ${ENAME[e.type]}`);const id=bossRelicFor(e.type);if(id)pickups.push({x:e.x,y:e.y,type:'brelic',id,t:60})}
+  if(big){p.bosses++;if(level%5===0)p.realms[level/5]=e.type;p.doom=false;p.bardBoss=false;log(`Slew ${ENAME[e.type]}`);storyBeat(e);const id=bossRelicFor(e.type);if(id)pickups.push({x:e.x,y:e.y,type:'brelic',id,t:60})}
   if(curse==='volatile'&&!big)blasts.push({x:e.x,y:e.y,t:.8,max:.8});
 }
 function damagePlayer(dmg,from){

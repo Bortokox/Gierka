@@ -2,6 +2,24 @@
 
 A top-down 2D roguelike set in Slavic folklore, running in the browser. Beneath an old village lies a cursed cellar. Fight utopce, strzygi, will-o'-wisps and leshy with a sword, a bow and arcane magic. Chain the weapons into combos, spend your luck as fortune, set off elemental reactions, lure enemies onto traps, and face a boss every fifth level. The dungeon learns how you fight, secrets open only to the right stat, the ghost of your last hero waits for you below, and somewhere in the cellar lies the needle that holds Koschei's death. You have one life, but the village above remembers every hero.
 
+## The story
+
+Long ago, Perun the thunderer struck down Weles, lord of the underworld, and Weles crawled back into the roots of the world tree, where the dead live in **Nawia**. The village was built on top of those roots. One autumn, digging a cellar for the winter turnips, the villagers dug too deep and broke the gate of Nawia. Behind it waited **Marzanna**, goddess of winter and death, whose straw effigy the villages drown every spring to send winter away. Now she holds the gate open, and every creature from the old tales climbs up the cellar stairs.
+
+Your goal is to reach **level 30** and close the gate.
+
+- **The prologue:** on your very first run, the Domowik tells you how it began.
+- **After every boss**, the Domowik climbs out with news from below. Baba Jaga was pushed out of her forest, the dragon was only a watchdog on Weles's gold, the frost creeps up the walls, the roots of the world tree push through the ceiling. He won't open the doors until you've heard him out.
+- **Levels 26–29 are the Fields of Nawia.** Pale and cold, with **upiory** (wraiths) among the enemies. The dead of your house rise and fight beside you: every few seconds, the soul of a hero from your graveyard appears by your name and hunts an enemy.
+- **Level 30 is the Gate of Nawia**, where Marzanna waits (see [Bosses](#bosses)).
+- **The ending depends on the god you chose:**
+  - **Perun** seals the gate with a thunderbolt, as he promised.
+  - **Weles** takes back his gate and his dead, and remembers the gift.
+  - **With no god**, the gate is too heavy to close from this side, so your hero steps through and pushes it shut from the other side.
+- **Winning** gives the village +200 silver on top of the usual reward. The graveyard and the title screen remember that your house closed the gate. With a god's help you can **keep descending** in an endless run below the gate.
+
+The other spirits know the tale too. The Rodzanice foretell the gate, Perun promises to seal it, and Weles asks for it back.
+
 ## How to play
 
 Open `index.html` in any modern browser. Nothing needs to be installed or built. Keep the `css` and `js` folders next to it; to share the game offline, send the whole folder as a zip.
@@ -251,6 +269,7 @@ There is one trap on level 2, and one more every third level, up to five. Boss r
 | Mimic | A chest with teeth | Appears after a lost gamble; lunges at you, drops a relic and fortune |
 | Ghost of a fallen hero | Your previous run | Fights with the weapon the dead hero used most; drops one of their relics |
 | Geese-swans | Baba Jaga's birds | Only in Baba Jaga's Forest. Circle you, honk, then swoop through you |
+| Upiór | A restless wraith | Only in Nawia and at the gate. Floats over traps and lunges at you |
 | Dragon hatchling | The dragon's young | Only in the Dragon's Den. Keep their distance and spit fans of embers |
 
 Enemies get tougher every level. They sometimes drop health and mana potions.
@@ -285,7 +304,7 @@ The dragon of Wawel hill is the boss of level 10. In the legend, the cobbler Sku
 
 ## Bosses
 
-Baba Jaga waits on level 5 and Smok Wawelski on level 10 (unless you hold Koschei's needle by then). From level 15 onward, the boss is chosen to counter your highest stat:
+Baba Jaga waits on level 5 and Smok Wawelski on level 10 (unless you hold Koschei's needle by then). On levels 15, 20 and 25 (and every fifth level after the gate), the boss is chosen to counter your highest stat. Marzanna waits on level 30:
 
 | Boss | Counters | Behaviour |
 | --- | --- | --- |
@@ -294,6 +313,7 @@ Baba Jaga waits on level 5 and Smok Wawelski on level 10 (unless you hold Kosche
 | Olbrzym, the giant | Dexterity | Parries 75% of arrows, stomps out shockwaves and throws boulders |
 | Rusałka | Strength | Fast; blinks away when you get close, dashes at you and fires fans of water bolts |
 | Koszczej the Deathless | Magic (or anyone holding his needle) | Raises wards that reflect projectiles and cut spell damage by 80% (the sword gets through), fires spirals and summons Strzygi |
+| **Marzanna**, goddess of winter and death | Everyone (level 30) | Fans of ice shards that chill you, rings of frost, summons upiory. Below half health **winter falls**: she gets faster and blinks, and her straw effigy appears in the room. Carry it to the river at the bottom and drown it, as the villages do every spring: she loses a quarter of her health and is slowed. Starts wounded if you broke Koschei's needle |
 | Licho | Luck | Rolls a die for each attack: a teleport slam, a ring of bolts, wisps, healing, a spray, or a jinx that takes away your crits and dodges (or it fumbles a coin) |
 
 Every boss drops a **boss relic**. You can take it or leave it: boss relics are strong but each has a drawback.
@@ -377,6 +397,7 @@ js/sprites.js     palette, sprite builder and all pixel-art sprites
 js/render.js      pixel effects, floor, entities and HUD
 js/look.js        one pixel size, darkness and lights, room props, hit feel
 js/realms.js      the realms of the fallen bosses: their looks, props and rules
+js/story.js       the main story: prologue, the Domowik's tale, Nawia, Marzanna and the endings
 js/main.js        game loop and startup
 ```
 

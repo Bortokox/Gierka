@@ -69,7 +69,18 @@ function updateEnemy(e,dt){
         else if(roll===5){for(let i=-4;i<=4;i++)enemyShot(e,e.face+i*.14,260,e.dmg*.5,'#e0a0ff')}
         else if(rng()<.5){player.jinxT=5;addText(player.x,player.y-36,'JINXED','#e0a0ff',16);Sfx.play('lose')}
         else{pickups.push({x:e.x,y:e.y,type:'coin',t:15});addText(e.x,e.y-e.r-14,'fumbles a coin','#ffd45e',13)}}}
-  }else if(e.type==='ghost'){
+  }else if(e.type==='marzanna'){
+    // goddess of winter: fans of ice shards, rings of frost, the dead at her call; below half health, winter falls
+    e.timer-=dt;e.fireCd-=dt*slow;
+    if(!e.p2&&e.hp<e.maxHp*.5)marzannaWinter(e);
+    if(d>300||!e.los)chase();else if(d<180){vx=-dx/d;vy=-dy/d}else{vx=-dy/d*e.strafe*.7;vy=dx/d*e.strafe*.7;if(rng()<dt*.5)e.strafe*=-1}
+    if(d<100)player.chillT=Math.max(player.chillT,.4);
+    if(e.fireCd<=0&&e.los){const n=e.p2?3:2;for(let i=-n;i<=n;i++)enemyShot(e,e.face+i*.16,e.p2?300:260,e.dmg*.45,'#cfe8ff');e.fireCd=e.p2?rand(1,1.3):rand(1.4,1.8);Sfx.play('eshot')}
+    if(e.timer<=0){e.timer=e.p2?rand(3.5,4.5):rand(5,6);e.cycle++;const n=e.p2?24:18,off=rng()*TAU;for(let i=0;i<n;i++)enemyShot(e,off+i*TAU/n,180,e.dmg*.4,'#9fe8ff');ring(e.x,e.y,90,['235,250,255','160,220,255','110,180,240']);Sfx.play('frost');
+      if(e.cycle%2===0&&enemies.length<7)for(let i=0;i<2;i++){const pt=freePoint(150);pending.push({x:pt.x,y:pt.y,type:'upior',t:.9,max:.9})}
+      if(e.p2&&e.cycle%2)blink(e,rand(200,260))}
+    if(e.p2&&Math.random()<.5)particles.push({x:rand(WALL,W-WALL),y:WALL,vx:rand(-30,10),vy:rand(80,140),life:3,max:3,c:'#e8f4ff',size:3});
+  }else if(e.type==='ghost'||e.type==='upior'){
     e.timer-=dt;
     if(e.gw===0){
       if(e.phase==='lunge'){vx=e.dir.x;vy=e.dir.y;spd=430*slow;if(rng()<.6)particles.push({x:e.x,y:e.y,vx:0,vy:0,life:.3,max:.3,c:'#bfe6ff',size:8});if(e.timer<=0){e.phase='chase';e.timer=rand(1.3,2)}}

@@ -31,7 +31,7 @@ function renderTorches(hue){
 }
 const pixRing=(x,y,r,band,block,color,sy=1)=>pix(x,y,r+block,block,(dx,dy)=>{const d=Math.hypot(dx,dy*sy);return d<=r&&d>r-band?color:null});
 // how each enemy type is drawn: sprite, pixel scale, vertical offset of the sprite centre
-const ESPR={grunt:['grunt',3,-8],archer:['archer',3,-8],swarm:['swarm',3,-4],brute:['brute',3,-14],boss:['boss',3,-10],mimic:['mimic',3,-2],ghost:['ghost',3,-8],giant:['giant',3,-14],rusalka:['rusalka',3,-10],koschei:['koschei',3,-12],licho:['licho',3,-8],kchest:['kchest',3,-2],hare:['hare',3,-4],kiki:['kiki',3,-4],boruta:['boruta',3,-8],smok:['smok',3,-10],duck:['duck',3,-12],goose:['goose',3,-10],hatch:['hatch',3,-6],cage:['cage',3,-8]};
+const ESPR={grunt:['grunt',3,-8],archer:['archer',3,-8],swarm:['swarm',3,-4],brute:['brute',3,-14],boss:['boss',3,-10],mimic:['mimic',3,-2],ghost:['ghost',3,-8],giant:['giant',3,-14],rusalka:['rusalka',3,-10],koschei:['koschei',3,-12],licho:['licho',3,-8],kchest:['kchest',3,-2],hare:['hare',3,-4],kiki:['kiki',3,-4],boruta:['boruta',3,-8],smok:['smok',3,-10],duck:['duck',3,-12],goose:['goose',3,-10],hatch:['hatch',3,-6],cage:['cage',3,-8],marzanna:['marzanna',3,-12],upior:['ghost',3,-8]};
 ctx.imageSmoothingEnabled=false;
 function drawSpr(s,x,y,scale,{white=false,flip=false,sy=1,sx=1}={}){
   const w=s.w*scale*sx,h=s.h*scale*sy;
@@ -94,9 +94,9 @@ function drawEnemy(e){
   if(e.type==='koschei'&&e.shieldT>0){pixGlow(ctx,e.x,e.y-6,e.r+34,'190,140,255',.35,4,3);pixRing(e.x,e.y-6,e.r+16+Math.round(Math.sin(now/90)*2)*2,3,3,'rgba(210,170,255,.9)')}
   if(e.type==='swarm')drawSpr(s,e.x,e.y+oy+(frame?-2:0),sc,{white:e.flash>0,sy:frame?.75:1});
   else{
-    const float=e.type==='licho'||e.type==='ghost'?Math.round(Math.sin(now/260+e.seed)*3)*2:0;
+    const float=e.type==='licho'||e.type==='ghost'||e.type==='upior'||e.type==='marzanna'?Math.round(Math.sin(now/260+e.seed)*3)*2:0;
     const bob=wind?Math.round(Math.sin(now/30)*2):(frame?-2:0);
-    if(e.type==='ghost')ctx.globalAlpha=.6+.2*Math.sin(now/200);
+    if(e.type==='ghost'||e.type==='upior')ctx.globalAlpha=.6+.2*Math.sin(now/200);
     const sq=e.sqT?clamp(1-(now-e.sqT)/160,0,1):0;
     drawSpr(s,e.x+(wind?bob:0),e.y+oy+(wind?0:bob)+float+s.h*sc*.11*sq,sc,{white:e.flash>0,flip,sy:1-.22*sq,sx:1+.18*sq});
     ctx.globalAlpha=1;
@@ -181,6 +181,7 @@ function draw(){
   drawRiver();
   drawTraps();
   drawRealm();
+  drawEffigy();
   if(secret)drawSecret();
   if(illuCv&&secret&&secret.kind==='mag'&&secret.fade>0){ctx.globalAlpha=clamp(secret.fade,0,1);ctx.drawImage(illuCv,0,0);ctx.globalAlpha=1;
     if(!secret.open){const r=secret.rect;if(Math.floor(performance.now()/90)%23===0){ctx.fillStyle='rgba(190,150,255,.25)';ctx.fillRect(r.x,r.y,r.w,r.h)}ctx.fillStyle='rgba(200,160,255,.75)';for(let i=0;i<6;i++)if(Math.random()<.5)ctx.fillRect(Math.round(rand(r.x,r.x+r.w-4)/4)*4,Math.round(rand(r.y,r.y+r.h-4)/4)*4,4,4)}}
@@ -237,6 +238,7 @@ function drawHud(){
   if(curse){const t='CURSE: '+CURSES[curse].name.toUpperCase();ctx.fillStyle='#000a';ctx.fillRect(30,120,ctx.measureText(t).width+14,18);ctx.fillStyle='#ff5a6a';ctx.fillText(t,37,133)}
   if(p.jinxT>0){ctx.fillStyle='#e0a0ff';ctx.fillText('JINXED: NO CRITS OR DODGES',36,154)}
   if(p.wardUp){ctx.fillStyle='#e0b070';ctx.fillText("DOMOWIK'S WARD",36,p.jinxT>0?170:154)}
+  if(effigy&&effigy.held&&!effigy.done){ctx.fillStyle='#d8b860';ctx.fillText("CARRYING MARZANNA'S EFFIGY: TO THE RIVER",36,186)}
   if(p.sheep){ctx.fillStyle='#ffd45e';ctx.fillText('CARRYING THE SULFUR SHEEP',36,186)}
   if(realm==='licho'&&dieRoll&&!cleared){ctx.fillStyle=DIE[dieRoll].bad?'#e0a0ff':'#ffd45e';ctx.fillText(`LICHO'S DIE: ${dieRoll} · ${DIE[dieRoll].t.toUpperCase()}`,36,218)}
   if(p.debts.length){ctx.fillStyle='#ff6b5e';ctx.fillText('IN DEBT TO BORUTA: LEVEL '+p.debts.map(d=>d.due).join(', '),36,202)}

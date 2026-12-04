@@ -61,6 +61,10 @@ const SPR={
   goose:sprite(['.kk......kk.','kwwk....kwek','kwwwk..kwwyy','.kwwwkkkwwk.','..kwwwwwwk..','.kwwwwwwwwk.','..kllwwwwk..','...kkkkkk...','....yk.yk...'],{pal:{w:'#f0f0f6',l:'#a8a8c0',e:'#1b1424',y:'#ff9a3c'}}),
   hatch:sprite(['......kk..','.....kffk.','..k.kfefyk','.kFkkffffk','kFFkfffkk.','.kkffffk..','kfkfyyyfk.','kffkyyyfk.','.kkfkkfk..','...kk.kk..'],{pal:{f:'#6ab04a',F:'#3a7a2e',y:'#d8c060',e:'#ff3b3b'}}),
   cage:sprite(['...kkk','..kddd','.kdddd','kddddd','kl.l.h','kl.lsl','kl.lwl','kl.lwl','kl.lwl','kl.l.l','kddddd','.kkkkk'],{mirror:true}),
+  // Marzanna, goddess of winter and death, with a crown of icicles
+  marzanna:sprite(['....c..c','...kckkc','..kwwwww','.kwwwwww','.kwwmsss','.kwwsCss','.kwwssss','.kww.kss','.kwkbbcb','kmkbbbcb','kskbbbbb','.kkbbbbb','..kbbBbb','..kbBbbb','.kbBbbbb','.kkkkkkk'],{mirror:true,pal:{s:'#e8eef8',w:'#f4f8ff',b:'#6a9ad8',B:'#3a5a9a',c:'#c8f0ff',C:'#4ad0ff',m:'#a8b8d0'}}),
+  // her straw effigy, drowned in the river every spring
+  effigy:sprite(['..kyk..','.kyyyk.','..kyk..','krrrrrk','..rrr..','..yyy..','.y.y.y.','.y...y.'],{pal:{y:'#d8b860',r:'#d8443c'}}),
   duck:sprite(['.......kkk..','......kgggk.','......kgekyy','..kk..kgggk.','.knnk.kwwk..','knnnnkknnnk.','knNNnnnnnnk.','.kNNNnnnnk..','..kkkkkkk...'],{pal:{g:'#3a8a4a',n:'#9a7a5a',N:'#6a5040',y:'#ffb347',e:'#1b1424'}}),
   egg:sprite(['..kk','.kww','kwww','kwwx','kwxx','.kxx','..kk'],{mirror:true,pal:{x:'#c8c0b0'}}),
   tomb:sprite(['...kkk','.kkddd','kddddd','kddddl','kddlll','kddddl','kddddl','kddddd','kddddd','kkkkkk','fFfFfF'],{mirror:true,pal:{d:'#6a6a7e',l:'#b8b8c8'}}),

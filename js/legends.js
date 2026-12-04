@@ -41,7 +41,7 @@ function feudKill(e){
 }
 function houseLine(){
   if(!fam.gen)return '';
-  return`<p style="color:#d8c49a">The House of ${fam.house} · generation ${fam.gen+1}${fam.feud?` · <span style="color:#ff8a7a">blood feud with ${ENAME[fam.feud]}</span>`:''}</p>`;
+  return`<p style="color:#d8c49a">The House of ${fam.house} · generation ${fam.gen+1}${fam.sealed?` · <span style="color:#9fe8ff">closed the gate of Nawia${fam.sealed>1?` ${fam.sealed} times`:''}</span>`:''}${fam.feud?` · <span style="color:#ff8a7a">blood feud with ${ENAME[fam.feud]}</span>`:''}</p>`;
 }
 
 // ---------- Boruta's blood pacts ----------
@@ -109,7 +109,7 @@ function startSmok(subs){
   else subs.push('He is at full strength. The legend says a sulfur sheep would have helped');
 }
 function drawRiver(){
-  if(levelBoss!=='smok')return;const y=RIVER_Y(),now=performance.now();
+  if(levelBoss!=='smok'&&levelBoss!=='marzanna')return;const y=RIVER_Y(),now=performance.now();
   for(let x=WALL;x<W-WALL;x+=8){const w=Math.round(Math.sin(x/40+now/400)*2)*2;ctx.fillStyle='#1e4a6a';ctx.fillRect(x,y-6+w,8,26);ctx.fillStyle='#3e7aa8';ctx.fillRect(x,y-6+w,8,4);if((x/8+Math.floor(now/200))%9===0){ctx.fillStyle='#9fd0ff';ctx.fillRect(x,y+4+w,4,2)}}
   if(bait&&!bait.eaten){shadow(bait.x,bait.y+12,12);drawSpr(SPR.sheep,bait.x,bait.y,3);ctx.fillStyle='#ffd45e';if(Math.random()<.3)ctx.fillRect(Math.round(bait.x+rand(-12,12)),Math.round(bait.y+rand(-8,8)),2,2)}
 }

@@ -4,15 +4,16 @@
 function setState(s){state=s;mouse.down=false;
   if(s==='play'){overlay.className='hidden';overlay.innerHTML='';return}
   overlay.className='';
-  if(s==='title')overlay.innerHTML=`<h2>Gierka</h2><p>Beneath the old village lies a cursed cellar. Fight utopce, strzygi, wisps and leshy with sword, bow and magic. After every room, choose an upgrade to Strength, Dexterity, Magic or Luck. A boss waits every fifth level, and later bosses counter your strongest stat.</p>
+  if(s==='title')overlay.innerHTML=`<h2>Gierka</h2><p>The villagers dug their cellar too deep and broke the gate of Nawia, the land of the dead. Marzanna, goddess of winter and death, holds it open, and every creature of the old tales climbs up the stairs. Go down to level ${GATE_LEVEL} and close the gate.</p><p>Fight utopce, strzygi, wisps and leshy with sword, bow and magic. After every room, choose an upgrade to Strength, Dexterity, Magic or Luck. A boss waits every fifth level, and later bosses counter your strongest stat.</p>
     <div class="keys wide"><span>WASD</span><span>Move</span><span>Mouse</span><span>Aim, hold left button to attack</span><span>1 2 3</span><span>Sword, Bow, Arcane blast</span><span>Q E / wheel</span><span>Cycle weapons</span><span>Combos</span><span>Hit, then switch to the next weapon</span><span>Fortune</span><span>Reroll, gamble, cheat death</span><span>Space</span><span>Dash, shaped by your highest stat</span><span>F</span><span>Talk to the spirits, trade with Dziad</span><span>M / N</span><span>Sound / music on or off</span><span>P / Esc</span><span>Pause</span></div>
     ${best?`<p>Best: level ${best}${dailyBest()?` · today's daily best: level ${dailyBest()}`:''}</p>`:''}<div class="fort"><button class="btn" data-act="start">Enter the dungeon</button><button class="btn" data-act="daily">Daily dungeon</button><button class="btn alt" data-act="village">The village${vil.silver?` · ${vil.silver} silver`:''}</button></div>${kupalaNight()?'<p style="color:#ff9ac8">Tonight is Kupala Night. Somewhere in the cellar, the fern flower blooms.</p>':''}${houseLine()}<p>The daily dungeon has the same rooms for everyone today. Records are kept in this browser.</p>${graveyard()}`;
+  else if(s==='won')wonScreen();
   else if(s==='paused')overlay.innerHTML=`<h2>Paused</h2>${proverb()}${statLine()}${comboList()}${fusionList()}${relicList()}<button class="btn" data-act="resume">Resume</button>`;
   else if(s==='dead'){
     Sfx.play('dead');domDeath();
     if(level>best){best=level;try{localStorage.setItem('gierka_best',best)}catch(e){}}
-    const p=player,earned=level*3+p.bosses*15+p.secrets*8+(p.legend?100:0);vil.silver+=earned;saveVil();
-    const graves=loadGraves();graves.unshift({name:heroTitle(),level,killer:killerName(),legend:!!p.legend,gen:p.gen});familyDeath();try{localStorage.setItem('gierka_graves',JSON.stringify(graves.slice(0,6)))}catch(e){}
+    const p=player,earned=p.sealed?Math.max(0,level-GATE_LEVEL)*5:level*3+p.bosses*15+p.secrets*8+(p.legend?100:0);vil.silver+=earned;saveVil();
+    if(!p.sealed){const graves=loadGraves();graves.unshift({name:heroTitle(),level,killer:killerName(),legend:!!p.legend,gen:p.gen});familyDeath();try{localStorage.setItem('gierka_graves',JSON.stringify(graves.slice(0,6)))}catch(e){}}
     let dline='';
     if(daily){const db=Math.max(level,dailyBest());try{localStorage.setItem('gierka_daily_'+dailyKey,db)}catch(e){}dline=`<p style="color:#ffd45e">Daily dungeon ${dailyKey} · your best today: level ${db}</p>`}
     else saveGhost();
@@ -23,12 +24,12 @@ function journal(){
   const p=player,u=p.usage,tot=u[0]+u[1]+u[2],fw=favIdx(),dom=domStat();
   const killer=killerName();
   const ev=runLog.slice(-14).map(x=>`<li><b>Level ${x.lv}</b> · ${x.t}</li>`).join('');
-  return`<div class="scroll"><img class="portrait" src="${heroSprite(p.stats).img.toDataURL()}" alt=""><h3>The tale of this run</h3><p>${heroTitle()}, a hero of ${SI[dom].name.toLowerCase()} (${STATS.map(s=>SI[s].short+' '+p.stats[s]).join(', ')}) went down to level ${level} of the cellar, ${floorName()}, and was slain by ${killer}.</p>
+  return`<div class="scroll"><img class="portrait" src="${heroSprite(p.stats).img.toDataURL()}" alt=""><h3>The tale of this run</h3><p>${heroTitle()}, a hero of ${SI[dom].name.toLowerCase()} (${STATS.map(s=>SI[s].short+' '+p.stats[s]).join(', ')}) went down to level ${level} of the cellar, ${floorName()}, and ${p.sealed&&state==='won'?'closed the gate of Nawia':'was slain by '+killer}.</p>
     <p>${kills} enemies slain · ${p.combos} combos · ${p.reactions} elemental reactions${p.trapKills?` · ${p.trapKills} lured into traps`:''}${p.fus.size?` · fusions: ${FUSIONS.filter(f=>p.fus.has(f.id)).map(f=>f.name).join(', ')}`:''}${tot?` · favourite weapon: ${WEAPONS[fw].name} (${Math.round(u[fw]/tot*100)}% of hits)`:''}.</p>${p.heirOf?`<p>Heir of ${p.heirOf}, generation ${p.gen} of the House of ${p.house}.</p>`:''}${p.legend?'<p><b>Slayer of Koszczej the Deathless.</b></p>':''}${ev?`<ul>${ev}</ul>`:''}</div>`;
 }
 function graveyard(){
   const g=loadGraves();if(!g.length)return'';const img=SPR.tomb.img.toDataURL();
-  return`<p style="color:#ece6d6;font-weight:600;margin-top:4px">The graveyard</p><div class="graves">${g.map(x=>`<div class="grave${x.legend?' legend':''}"><img src="${img}" alt=""><b>${x.name}</b><span>${x.gen?`Gen ${x.gen} · `:''}Level ${x.level} · ${x.legend?'slew Koszczej':'slain by '+x.killer}</span></div>`).join('')}</div>`;
+  return`<p style="color:#ece6d6;font-weight:600;margin-top:4px">The graveyard</p><div class="graves">${g.map(x=>`<div class="grave${x.legend||x.sealed?' legend':''}"><img src="${img}" alt=""><b>${x.name}</b><span>${x.gen?`Gen ${x.gen} · `:''}Level ${x.level} · ${x.sealed?'closed the gate of Nawia':x.legend?'slew Koszczej':'slain by '+x.killer}</span></div>`).join('')}</div>`;
 }
 function openVillage(){state='village';mouse.down=false;overlay.className='';renderVillage()}
 function renderVillage(){
@@ -40,7 +41,7 @@ function renderVillage(){
 }
 // Village perks at the start of a run: the Library's lesson, then the Ancestors' Altar.
 let altarCards=[];
-function runPerks(){if(V('library')&&!player.lesson)openLesson();else if(V('altar')&&!player.altar)openAltar();else setState('play')}
+function runPerks(){if(V('library')&&!player.lesson)openLesson();else if(V('altar')&&!player.altar)openAltar();else{setState('play');prologue()}}
 function openLesson(){
   state='lesson';mouse.down=false;overlay.className='';const n=V('library');
   overlay.innerHTML=`<h2>The Library</h2><p>The village scribe has copied out the deeds of older heroes for you. Study one path before you go down: +${n} to a stat of your choice.</p><div class="cards">${STATS.map((s,i)=>`<button class="card" data-lesson="${i}" style="--c:${SI[s].c}"><span class="k">${i+1}</span><div class="t">${SI[s].name}</div><p>${s==='str'?'Sword damage and health':s==='dex'?'Bow damage, attack speed and movement':s==='mag'?'Spell damage, blast size and mana':'Crits, dodge, drops and fortune'}</p><p style="color:#9df59d">${SI[s].short} ${player.stats[s]} → ${player.stats[s]+n}</p></button>`).join('')}</div>`;

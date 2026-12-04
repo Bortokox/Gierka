@@ -27,7 +27,7 @@ function update(dt){
   pending=pending.filter(s=>s.t>0);
 
   for(const e of enemies)if(!e.dead)updateEnemy(e,dt);
-  updateTraps(dt);updateRealm(dt);
+  updateTraps(dt);updateRealm(dt);updateEffigy();
   for(let i=0;i<enemies.length;i++)for(let j=i+1;j<enemies.length;j++){
     const a=enemies[i],b=enemies[j],dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||.01,ov=a.r+b.r-dist;
     if(ov>0){const ma=a.r*a.r,mb=b.r*b.r,t=ma+mb,nx=dx/dist,ny=dy/dist;a.x-=nx*ov*mb/t;a.y-=ny*ov*mb/t;b.x+=nx*ov*ma/t;b.y+=ny*ov*ma/t}}
@@ -52,7 +52,7 @@ function update(dt){
           if(q.bounce>0){const t=nearestEnemy(q.x,q.y,q.hitSet,260);if(t){q.bounce--;const dd=Math.hypot(t.x-q.x,t.y-q.y)||1;q.vx=(t.x-q.x)/dd*sp;q.vy=(t.y-q.y)/dd*sp;q.life=1.2;burst(q.x,q.y,'#b6f5a0',5,100,2);break}}
           if(q.pierce--<=0){q.dead=true;break}}}
       if(!q.dead&&q.type==='orb'&&q.trav>=q.maxTrav){q.dead=true;explode(q.x,q.y)}
-    }else if(Math.hypot(player.x-q.x,player.y-q.y)<player.r+q.r){q.dead=true;damagePlayer(q.dmg,q.from)}
+    }else if(Math.hypot(player.x-q.x,player.y-q.y)<player.r+q.r){q.dead=true;damagePlayer(q.dmg,q.from);if(q.from==='marzanna'&&state==='play')player.chillT=Math.max(player.chillT,1)}
   }
   projs=projs.filter(q=>!q.dead);enemies=enemies.filter(e=>!e.dead);
 

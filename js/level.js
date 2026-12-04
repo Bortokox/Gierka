@@ -83,7 +83,7 @@ function startLevel(){
   if(!levelBoss&&hunt<3){const h=HUNT[hunt];if(level>=h.min&&(rng()<.45||level>=h.max||level%5===4)){spawnQueue.unshift(h.type);subs.push(h.sub)}}
   if(player.ward>0){player.ward--;player.wardUp=true;subs.push('The Domowik watches over you')}
   if(level===1&&heirLine())subs.push(heirLine());
-  startSmok(subs);placeSheep(subs);borutaDue(subs);
+  startSmok(subs);storyStart(subs);placeSheep(subs);borutaDue(subs);
   realmStart(subs);
   if(npc&&npc.kind==='skarb')subs.push('The Skarbnik is watching. Clear this room without a scratch and his hoard is yours');
   if(!levelBoss&&level>=3&&rng()<.12){spawnQueue.splice(randi(0,Math.min(3,spawnQueue.length)),0,'kiki');subs.push('Something giggles behind the barrels')}
@@ -102,6 +102,6 @@ function makeEnemy(type,x,y){
   if(BOSSES.has(type)&&player.doom){o.hp=o.maxHp=o.hp*1.4}
   if(type==='ghost'&&ghostRec)o.gs=heroSprite(ghostRec.stats,true);
   if(type==='ghost'&&ghostRec){const g=ghostRec.stats,sum=g.str+g.dex+g.mag+g.luk;o.gw=ghostRec.weapon|0;o.hp=o.maxHp=o.hp*(1+sum/16);o.dmg*=1+sum/40}
-  realmEnemy(o);
+  realmEnemy(o);storyEnemy(o);
   return o;
 }

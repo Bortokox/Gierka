@@ -16,7 +16,9 @@ const REALMS={
     line:['Domowik','One-eyed Licho lived here. Behind every door his die rolls again. Pray your luck holds.'],rule:"Every room rolls Licho's die: a blessing or a jinx. Luck softens bad rolls"}
 };
 // The realm of a level is the boss slain at the end of the floor before it. Boss rooms keep the old look.
-const realmOf=lv=>lv%5&&player&&player.realms?player.realms[Math.floor(lv/5)]||null:null;
+const realmOf=lv=>lv>GATE_LEVEL-5&&lv<GATE_LEVEL?'nawia':lv%5&&player&&player.realms?player.realms[Math.floor(lv/5)]||null:null;
+REALMS.nawia={name:'The Fields of Nawia',hue:205,sat:12,amb:.86,root:98,props:['mist','mist','bones','skull','candle','stone'],
+  line:['Domowik','This is Nawia, where the dead wait for spring. Listen: they are calling your name.'],rule:'The dead of your house rise and fight beside you. Upiory walk here'};
 let realm=null,zones=[],rocks=[],rockT=0,poolT=0,dieRoll=0;
 
 // ---------- props ----------
@@ -36,6 +38,7 @@ function realmProp(f,k,x,y,spr,dots){
   if(k==='leaves')dots(x,y,22,['#6a4a20','#8a5a24','#a8702a','#4e3a1a'],.4);
   else if(k==='gold'){dots(x,y,18,['#ffd45e','#c08a2a','#ffe98a','#8a6020'],.85);dots(x,y-4,8,['#fff6c8'],.3)}
   else if(k==='gravel')dots(x,y,22,['#5a5248','#6a6258','#4a443c'],.45);
+  else if(k==='mist')dots(x,y,30,['rgba(200,220,240,.18)','rgba(170,190,220,.14)'],.6);
   else if(k==='salt')dots(x,y,12,['#e8e8f0','#c8c8d8'],.5);
   else if(k==='lily'){dots(x,y,28,['#1e3a52','#24465f','#2e5a78'],.9);for(let i=0;i<3;i++)dots(x+rand(-16,16),y+rand(-10,10),5,['#4e8a3e','#3a6a2e'],1)}
   else if(k==='skullpost'){spr(PROPS.skullpost,x,y);propLights.push({x,y:y-10,r:100})}
@@ -59,7 +62,7 @@ function genZones(){
 }
 const inZone=(x,y)=>zones.some(z=>((x-z.x)/z.rx)**2+((y-z.y)/z.ry)**2<=1);
 // Flying things ignore water and pools.
-const airborne=e=>e.type==='duck'||e.type==='goose'||e.type==='ghost'||e.type==='licho'||e.type==='boss';
+const airborne=e=>e.type==='duck'||e.type==='upior'||e.type==='goose'||e.type==='ghost'||e.type==='licho'||e.type==='boss';
 function drawZones(f){
   for(const z of zones){const water=realm==='rusalka';
     for(let py=-z.ry;py<=z.ry;py+=PX)for(let px=-z.rx;px<=z.rx;px+=PX){const d=(px/z.rx)**2+(py/z.ry)**2;if(d>1)continue;
@@ -82,6 +85,7 @@ function realmStart(subs){
   else if(realm==='rusalka'){spawnQueue=spawnQueue.map(t=>t==='archer'&&rng()<.5?'grunt':t);for(let i=0;i<3;i++)spawnQueue.push('grunt')}
   else if(realm==='koschei'){const n=rng()<.35?2:1;for(let i=0;i<n;i++)spawnQueue.splice(i,0,'cage');subs.push(n>1?'Two prisoners rattle their cages':'A prisoner rattles a cage. Break it before the room is clear')}
   else if(realm==='licho')rollLichoDie(subs);
+  else if(realm==='nawia')for(let i=0;i<3;i++)spawnQueue.splice(randi(0,spawnQueue.length),0,'upior');
 }
 // ---------- the House of Misfortune: Licho's die ----------
 const DIE=[null,
@@ -132,6 +136,7 @@ const blocksClear=e=>e.type!=='cage';
 // ---------- per-frame rules ----------
 function updateRealm(dt){
   if(!realm||cleared)return;const p=player;
+  if(realm==='nawia')updateNawia(dt);
   if(realm==='giant'){
     rockT-=dt;if(rockT<=0){rockT=rand(1.2,2.2)*(enemies.length?1:1.6);
       const near=rng()<.55,x=clamp(near?p.x+rand(-50,50):rand(WALL+40,W-WALL-40),WALL+30,W-WALL-30),y=clamp(near?p.y+rand(-40,40):rand(WALL+40,H-WALL-40),WALL+30,H-WALL-30);

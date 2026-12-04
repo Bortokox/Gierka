@@ -52,4 +52,4 @@ function favIdx(){const u=player.usage;return u[1]>u[0]&&u[1]>=u[2]?1:u[2]>u[0]&
 function adaptFav(){const u=player.usage,t=u[0]+u[1]+u[2];if(t<40)return -1;const f=favIdx();return u[f]/t>.45?f:-1}
 const weaponShare=i=>{const u=player.usage,t=u[0]+u[1]+u[2];return t<20?0:u[i]/t};
 const domStat=()=>STATS.reduce((a,k)=>player.stats[k]>player.stats[a]?k:a,'str');
-function bossFor(n){if(n%5)return null;if(n===5)return'boss';if(n>=10&&hunt===4)return'koschei';if(n===10)return'smok';return COUNTER[domStat()]}
+function bossFor(n){if(n%5)return null;if(n===GATE_LEVEL)return'marzanna';if(n===5)return'boss';if(n>=10&&hunt===4)return'koschei';if(n===10)return'smok';return COUNTER[domStat()]}
