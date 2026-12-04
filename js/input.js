@@ -9,9 +9,11 @@ addEventListener('keydown',e=>{
     if(e.code==='KeyQ')setWeapon((player.weapon+2)%3);
     if(e.code==='KeyE')setWeapon((player.weapon+1)%3);
     if(e.code==='Space')dash();
-    if(e.code==='KeyF'&&merchant&&Math.hypot(player.x-merchant.x,player.y-merchant.y)<70)openShop();
+    if(e.code==='KeyF'&&npcNear())talkNpc();
+    else if(e.code==='KeyF'&&merchant&&Math.hypot(player.x-merchant.x,player.y-merchant.y)<70)openShop();
     if(e.code==='Escape'||e.code==='KeyP')setState('paused');
   }else if(state==='paused'){if(e.code==='Escape'||e.code==='KeyP'||e.code==='Enter')setState('play')}
+  else if(state==='talk'){const i=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(i>=0)talkChoice(i);if(e.code==='Escape')talkEsc()}
   else if(state==='upgrade'){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0)choose(i);if(e.code==='KeyR')reroll('upgrade')}
   else if(state==='shop'){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0)buy(i);if(e.code==='Escape'||e.code==='KeyF')setState('play')}
   else if(state==='village'){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0)build(Object.keys(BUILD)[i]);if(e.code==='Escape')setState('title')}
@@ -30,6 +32,7 @@ addEventListener('pointerup',e=>{if(e.button===0)mouse.down=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{if(state!=='play')return;e.preventDefault();setWeapon((player.weapon+(e.deltaY>0?1:2))%3)},{passive:false});
 overlay.addEventListener('click',e=>{
+  const op=e.target.closest('[data-opt]');if(op)return talkChoice(+op.dataset.opt);
   const c=e.target.closest('[data-card]');if(c)return choose(+c.dataset.card);
   const bd=e.target.closest('[data-build]');if(bd)return build(bd.dataset.build);
   const by=e.target.closest('[data-buy]');if(by)return buy(+by.dataset.buy);

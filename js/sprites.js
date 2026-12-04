@@ -18,7 +18,14 @@ function sprite(rows,{mirror=false,pal={}}={}){
 }
 const HERO_ROWS=['........','.....kkk','....khhh','...khhhh','...khhss','...khsks','...kksss','....kkSS',
     '...krbbb','..ksrbbb','..ksrbbb','...kNNNy','...kbbbb','...kBBk.','...knnk.','...kkkk.'];
+const FATE_ROWS=['........','.....kkk','....krrr','...krrrr','...krrss','...krsks','...krsss','....kkss','...kwwrr','..kswwrr','..kswwww','...kRRRR','...kRRRR','..kRRRRR','..kRRRRR','..kkkkkk'];
 const SPR={
+  // Południca, the Noon Witch: a tall woman in white with pale glowing eyes
+  noon:sprite(['.....kkk','....kyyy','...kyyyy','...kyyss','...kyscs','...kysss','...kkwww','..kywwww','..kywwww','..kywwww','...kwwww','...kwwww','..kwwwww','..kwwwww','..kmmmmm','..kkkkkk'],{mirror:true}),
+  // the Domowik: a small house spirit covered in grey hair
+  domowik:sprite(['........','........','........','.....kkk','....kXXX','...kXXXX','...kXsks','...kXsss','...kxxxx','..kXxxxx','..kXxxxx','..kXXxxx','...kXXXX','...kXXXX','....kNNk','....kkkk'],{mirror:true}),
+  // the Rodzanice: three sisters with gold, red and black threads
+  fates:[sprite(FATE_ROWS,{mirror:true,pal:{r:'#ffd45e',R:'#c08a2a'}}),sprite(FATE_ROWS,{mirror:true}),sprite(FATE_ROWS,{mirror:true,pal:{r:'#5a4a70',R:'#2a2030',w:'#c8c0d0'}})],
   hero:sprite(HERO_ROWS,{mirror:true}),
   ghost:sprite(HERO_ROWS,{mirror:true,pal:{k:'#2a4a6a',h:'#cfe8ff',H:'#9fc8ee',s:'#e0f2ff',S:'#a8d0e8',r:'#7ab0e0',b:'#8ac8ff',B:'#4a7ab0',N:'#4a7ab0',n:'#6a9ac8',y:'#e0f2ff'}}),
   // Dziad: a wandering old beggar who trades relics

@@ -69,7 +69,7 @@ function kill(e){
   if(R('vamp')&&p.hp>0&&!famine){const h=3*R('vamp');p.hp=Math.min(p.d.maxHp,p.hp+h)}
   if(R('siphon'))p.mana=Math.min(p.d.maxMana,p.mana+5*R('siphon'));
   const st=['str','dex','mag'][e.lastSrc];if(st)gainAff(st,big?8:e.type==='brute'||e.type==='ghost'?2:1);
-  const drops=famine?0:big?6:e.type==='brute'?(Math.random()<p.d.drop*2?1:0):(Math.random()<p.d.drop?1:0);
+  const drops=famine?0:big?6:e.type==='brute'?(Math.random()<p.d.drop*2*(p.spite?.5:1)?1:0):(Math.random()<p.d.drop*(p.spite?.5:1)?1:0);
   for(let i=0;i<drops;i++)pickups.push({x:e.x+rand(-20,20),y:e.y+rand(-20,20),type:Math.random()<.55?'hp':'mana',t:12});
   if(e.type==='mimic'){if(relicPool().length)pickups.push({x:e.x,y:e.y,type:'relic',t:30});for(let i=0;i<2;i++)pickups.push({x:e.x+rand(-24,24),y:e.y+rand(-24,24),type:'coin',t:20})}
   else if(e.type==='ghost'){
@@ -83,12 +83,13 @@ function kill(e){
   if(e.type==='hare'){hunt=2;banner={text:'The hare is caught',sub:'A duck bursts out of it and flies away. Find it deeper down',t:2.8,keep:true};log('Caught the hare from the chest')}
   if(e.type==='duck'){hunt=3;pickups.push({x:e.x,y:e.y,type:'egg',t:999});banner={text:'The duck falls',sub:'It drops an egg',t:2.4,keep:true};log('Shot down the duck')}
   if(e.type==='koschei'&&hunt===4){hunt=5;p.legend=true;STATS.forEach(k=>p.stats[k]++);recalc();p.fortune=p.d.fortuneMax;banner={text:'The Deathless is dead',sub:'You broke the needle. +1 to every stat, and your name will be remembered',t:3.4,keep:true};log("Broke Koschei's needle and slew the Deathless")}
-  if(big){p.bosses++;log(`Slew ${ENAME[e.type]}`);const id=bossRelicFor(e.type);if(id)pickups.push({x:e.x,y:e.y,type:'brelic',id,t:60})}
+  if(big){p.bosses++;p.doom=false;log(`Slew ${ENAME[e.type]}`);const id=bossRelicFor(e.type);if(id)pickups.push({x:e.x,y:e.y,type:'brelic',id,t:60})}
   if(curse==='volatile'&&!big)blasts.push({x:e.x,y:e.y,t:.8,max:.8});
 }
 function damagePlayer(dmg,from){
   const p=player;if(p.inv>0||state!=='play')return;
   if(R('shield')&&p.shieldCd<=0){p.shieldCd=8;p.inv=.5;addText(p.x,p.y-20,'Blocked','#ffe08a',15);burst(p.x,p.y,'#ffe08a',16,180,3);Sfx.play('block');return}
+  if(p.wardUp){p.wardUp=false;p.inv=.6;addText(p.x,p.y-20,'Warded','#e0b070',15);burst(p.x,p.y,'#c8a070',18,180,3);Sfx.play('block');return}
   if(p.jinxT<=0&&Math.random()<p.d.dodge){addText(p.x,p.y-20,'Dodge','#ffd45e',15);p.inv=.3;Sfx.play('dodge');return}
   dmg=Math.round(dmg);if(from)p.lastHitBy=from;
   if(R('crown')&&p.mana>=1){const a=Math.min(dmg,Math.floor(p.mana));p.mana-=a;dmg-=a;addText(p.x+16,p.y-34,'-'+a+' mana','#7d9bff',13);if(dmg<=0){p.inv=.6;Sfx.play('block');return}}

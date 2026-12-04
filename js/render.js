@@ -185,6 +185,7 @@ function draw(){
   if(illuCv&&secret&&secret.kind==='mag'&&secret.fade>0){ctx.globalAlpha=clamp(secret.fade,0,1);ctx.drawImage(illuCv,0,0);ctx.globalAlpha=1;
     if(!secret.open){const r=secret.rect;if(Math.floor(performance.now()/90)%23===0){ctx.fillStyle='rgba(190,150,255,.25)';ctx.fillRect(r.x,r.y,r.w,r.h)}ctx.fillStyle='rgba(200,160,255,.75)';for(let i=0;i<6;i++)if(Math.random()<.5)ctx.fillRect(Math.round(rand(r.x,r.x+r.w-4)/4)*4,Math.round(rand(r.y,r.y+r.h-4)/4)*4,4,4)}}
   if(merchant)drawMerchant();
+  if(npc)drawNpc();
   for(const e of enemies)drawEnemy(e);
   if(state!=='dead')drawPlayer();
   if(curse==='dark'&&state!=='title'){if(!darkCv)darkCv=buildDark();ctx.drawImage(darkCv,Math.round(player.x/4)*4-W,Math.round(player.y/4)*4-H)}
@@ -227,6 +228,7 @@ function drawHud(){
   ctx.font='700 10px Silkscreen,monospace';
   if(curse){const t='CURSE: '+CURSES[curse].name.toUpperCase();ctx.fillStyle='#000a';ctx.fillRect(30,120,ctx.measureText(t).width+14,18);ctx.fillStyle='#ff5a6a';ctx.fillText(t,37,133)}
   if(p.jinxT>0){ctx.fillStyle='#e0a0ff';ctx.fillText('JINXED: NO CRITS OR DODGES',36,154)}
+  if(p.wardUp){ctx.fillStyle='#e0b070';ctx.fillText("DOMOWIK'S WARD",36,p.jinxT>0?170:154)}
   ctx.fillStyle='#000a';ctx.fillRect(W-158,76,128,26);['str','dex','mag'].forEach((s,i)=>bar(W-152+i*40,81,36,6,p.aff[s]/affThr(s),SI[s].c,'#2a2a36'));
   ctx.font='700 8px Silkscreen,monospace';ctx.fillStyle='#9a96a8';ctx.textAlign='left';ctx.fillText('WEAPON AFFINITY',W-152,98);
   const fl=FUSIONS.filter(f=>F(f.id));if(fl.length){ctx.fillStyle='#000a';ctx.fillRect(W-158,104,128,8+fl.length*12);fl.forEach((f,i)=>{ctx.fillStyle=f.c;ctx.fillText(f.name.toUpperCase(),W-152,117+i*12)})}

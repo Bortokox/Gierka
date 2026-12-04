@@ -61,6 +61,9 @@ const Sfx={ac:null,out:null,noiseBuf:null,muted:false,last:{},
       case'flame':N(.6,{vol:.22,type:'lowpass',f:700,to:1800});break;
       case'rune':T(1320,.12,{type:'sine',vol:.12});T(1760,.18,{type:'sine',vol:.1,delay:.1});break;
       case'frost':N(.35,{vol:.28,f:4000,to:900,q:2});T(2200,.25,{type:'triangle',vol:.08,to:1100});break;
+      case'noon':T(1760,.5,{type:'sine',vol:.08,to:1650});T(2640,.45,{type:'sine',vol:.05,delay:.1});N(.5,{vol:.06,type:'highpass',f:5000});break;
+      case'domowik':T(140,.12,{type:'square',vol:.1,to:110});T(170,.14,{type:'square',vol:.08,to:120,delay:.13});break;
+      case'fate':[392,466,587,698,587].forEach((f,i)=>T(f,.4,{type:'triangle',vol:.1,delay:i*.12}));break;
       case'parry':T(2000,.08,{type:'square',vol:.12,to:1200});N(.06,{vol:.15,type:'highpass',f:4000});break;
       case'teleport':T(400,.2,{type:'sine',vol:.15,to:1600});T(1600,.15,{type:'sine',vol:.08,to:400,delay:.05});break;
       case'ghost':T(330,.8,{type:'sine',vol:.12,to:220});T(495,.8,{type:'sine',vol:.06,to:330});break;

@@ -16,7 +16,7 @@ All graphics are original pixel art defined in the code as character grids (see 
 | 1 / 2 / 3 | Sword / Bow / Arcane blast |
 | Q / E / mouse wheel | Cycle weapons |
 | Space | Dash (its effect depends on your highest stat, see below) |
-| F | Trade with Dziad the wanderer when he is near |
+| F | Talk to a spirit, or trade with Dziad the wanderer, when one is near |
 | R | Reroll upgrade or relic cards (costs 1 fortune) |
 | G | Gamble in the relic chamber (costs 2 fortune) |
 | M | Mute or unmute sound |
@@ -173,6 +173,19 @@ Village bonuses do not apply in the daily dungeon, so daily runs stay fair. The 
 
 Choose **Daily dungeon** on the title screen to play the same rooms as everyone else today: the room layouts, enemy waves, doors, merchant visits and card offers come from a seed based on the date. Your best level for each day is saved in this browser only. A shared leaderboard would need a server, so it is not included.
 
+## Spirits of the cellar
+
+Folk spirits wait in some cleared rooms. Walk up to one and press **F** to talk; pick an answer with **1–4** or the mouse.
+
+- **Południca, the Noon Witch** (from level 3). In the old tales she stops reapers in the fields at noon and asks them questions. Here she bars the doors until you answer one of her 20 folk riddles. A right answer gives an extra upgrade pick and +1 fortune. A wrong one costs a quarter of your HP, and the next room is cursed. She never asks the same riddle twice in a run.
+- **The Domowik** (level 1, every run). A grumpy little house spirit who **remembers you between runs**. He talks about the last hero in the graveyard and who killed them, counts how many heroes he has seen die, and notices what the village builds. Leave him a fortune coin and he blocks the first hit in each of the next 3 rooms (4 once you have fed him five times). Walk past him three times in a row and he sulks: enemies drop half as many potions until you feed him again.
+- **The Rodzanice** (once per run, levels 6–8). Three sisters who spin, measure and cut the thread of fate. One tells your past, one your build, and one names the next boss and its trick. Choose a thread:
+  - **Gold:** +2 Luck and full fortune
+  - **Red:** +2 Strength, but 15% less max HP
+  - **Black:** a relic now, but the next boss has 40% more health
+
+Spirits replace Dziad in the rooms where they appear.
+
 ## Traps
 
 From level 2, the cellar floor hides traps. They don't care who steps on them: they hurt **you and the enemies alike**, and enemies walk straight over them, so lure them in.
@@ -282,6 +295,7 @@ js/screens.js     overlay screens: title, pause, death, upgrades, relics, shop, 
 js/combat.js      weapons, dash, hits, elemental reactions, kills, player damage
 js/enemies.js     collision and enemy AI, including the bosses
 js/traps.js       floor traps: spike plates, fire vents, frost runes
+js/npcs.js        folklore spirits: Południca's riddles, the Domowik, the Rodzanice
 js/update.js      the per-frame update
 js/sprites.js     palette, sprite builder and all pixel-art sprites
 js/render.js      pixel effects, lighting, floor, entities and HUD

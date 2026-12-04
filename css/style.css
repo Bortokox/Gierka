@@ -56,3 +56,13 @@ footer{color:var(--dim);font-size:13px;padding:8px 16px 16px;text-align:center}
 .grave img{width:30px;height:30px;image-rendering:pixelated;margin-bottom:2px}.grave b{color:var(--ink);font-size:12px}.grave.legend b{color:#ffd45e}
 .keys.wide{grid-template-columns:auto auto auto auto}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
+/* dialogue with the folklore spirits */
+#overlay .talk{display:flex;gap:18px;align-items:flex-start;max-width:640px;text-align:left;background:linear-gradient(#2a2216,#1a1510);border:2px solid #b8955a;border-radius:10px;padding:16px 18px;box-shadow:0 8px 30px #000}
+#overlay .talk .face{width:96px;height:96px;flex:none;image-rendering:pixelated;background:#0005;border:2px solid #b8955a;border-radius:6px}
+#overlay .talk .face.wide{width:150px;height:60px}
+#overlay .talk h3{margin:0 0 6px;font:400 24px/1.1 'Ruslan Display',Cinzel,serif;color:var(--amber)}
+#overlay .talk p{color:#e8dcc0;max-width:none;margin:0 0 6px}
+#overlay .talk p b{color:#ffd45e;font-weight:600}
+#overlay .opts{display:flex;flex-direction:column;gap:8px;min-width:min(420px,90%)}
+#overlay .opts .btn{text-align:left}
+#overlay .opts .n{display:inline-block;min-width:18px;color:var(--dim);border:1px solid #555;border-radius:4px;padding:0 5px;margin-right:6px;font-size:12px;text-align:center}

@@ -71,7 +71,8 @@ function update(dt){
     if(curse){p.extraPick++;p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);setBanner({text:'Curse lifted',sub:'An extra upgrade and +1 fortune',t:2});log(`Survived the cursed room (${CURSES[curse].name})`)}
     if(offer.merchant){let pt=freePoint(90);for(let i=0;i<20&&pt.y<WALL+150;i++)pt=freePoint(90);merchant={x:pt.x,y:pt.y,stock:null,sold:new Set()};banner.sub=(banner.sub?banner.sub+' · ':'')+'Dziad the wanderer has come to trade'}}
   if(cleared&&(pickups.length||delayed.length||blasts.length))clearTimer=Math.max(clearTimer,.3);
-  if(cleared&&!doors){clearTimer-=dt;if(clearTimer<=0&&state==='play')openDoors()}
+  if(cleared&&offer.npc&&!npc){offer.npcT-=dt;if(offer.npcT<=0){const k=offer.npc;offer.npc=null;spawnNpc(k)}}
+  if(cleared&&!doors&&!npcBlocksDoors()){clearTimer-=dt;if(clearTimer<=0&&state==='play')openDoors()}
   if(doors&&state==='play')for(const dr of doors)if(p.y<WALL+p.r+10&&Math.abs(p.x-dr.x)<26){enterDoor(dr);break}
 }
 function updateFx(dt){

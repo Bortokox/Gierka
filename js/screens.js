@@ -5,11 +5,11 @@ function setState(s){state=s;mouse.down=false;
   if(s==='play'){overlay.className='hidden';overlay.innerHTML='';return}
   overlay.className='';
   if(s==='title')overlay.innerHTML=`<h2>Gierka</h2><p>Beneath the old village lies a cursed cellar. Fight utopce, strzygi, wisps and leshy with sword, bow and magic. After every room, choose an upgrade to Strength, Dexterity, Magic or Luck. A boss waits every fifth level, and later bosses counter your strongest stat.</p>
-    <div class="keys wide"><span>WASD</span><span>Move</span><span>Mouse</span><span>Aim, hold left button to attack</span><span>1 2 3</span><span>Sword, Bow, Arcane blast</span><span>Q E / wheel</span><span>Cycle weapons</span><span>Combos</span><span>Hit, then switch to the next weapon</span><span>Fortune</span><span>Reroll, gamble, cheat death</span><span>Space</span><span>Dash, shaped by your highest stat</span><span>F</span><span>Trade with Dziad the wanderer</span><span>M / N</span><span>Sound / music on or off</span><span>P / Esc</span><span>Pause</span></div>
+    <div class="keys wide"><span>WASD</span><span>Move</span><span>Mouse</span><span>Aim, hold left button to attack</span><span>1 2 3</span><span>Sword, Bow, Arcane blast</span><span>Q E / wheel</span><span>Cycle weapons</span><span>Combos</span><span>Hit, then switch to the next weapon</span><span>Fortune</span><span>Reroll, gamble, cheat death</span><span>Space</span><span>Dash, shaped by your highest stat</span><span>F</span><span>Talk to the spirits, trade with Dziad</span><span>M / N</span><span>Sound / music on or off</span><span>P / Esc</span><span>Pause</span></div>
     ${best?`<p>Best: level ${best}${dailyBest()?` · today's daily best: level ${dailyBest()}`:''}</p>`:''}<div class="fort"><button class="btn" data-act="start">Enter the dungeon</button><button class="btn" data-act="daily">Daily dungeon</button><button class="btn alt" data-act="village">The village${vil.silver?` · ${vil.silver} silver`:''}</button></div><p>The daily dungeon has the same rooms for everyone today. Records are kept in this browser.</p>${graveyard()}`;
   else if(s==='paused')overlay.innerHTML=`<h2>Paused</h2>${statLine()}${comboList()}${fusionList()}${relicList()}<button class="btn" data-act="resume">Resume</button>`;
   else if(s==='dead'){
-    Sfx.play('dead');
+    Sfx.play('dead');domDeath();
     if(level>best){best=level;try{localStorage.setItem('gierka_best',best)}catch(e){}}
     const p=player,earned=level*3+p.bosses*15+p.secrets*8+(p.legend?100:0);vil.silver+=earned;saveVil();
     const graves=loadGraves();graves.unshift({name:heroTitle(),level,killer:killerName(),legend:!!p.legend});try{localStorage.setItem('gierka_graves',JSON.stringify(graves.slice(0,6)))}catch(e){}
@@ -102,11 +102,12 @@ function buy(i){
   player.hpMult*=.85;m.sold.add(i);grantRelic(id,false);Sfx.play('shop');log(`Traded part of your life to Dziad for ${RELICS[id].name}`);renderShop();
 }
 function openDoors(){
+  if(player.noonCurse)offer.cursed=null;
   doors=[{x:offer.cursed?W/2-80:W/2,curse:null}];if(offer.cursed)doors.push({x:W/2+80,curse:offer.cursed});
   Sfx.play('door');addText(W/2,WALL+70,offer.cursed?'Two doors open':'A door opens','#ffb347',14);
 }
 function enterDoor(dr){
-  if(state!=='play')return;pendingCurse=dr.curse;doors=null;
+  if(state!=='play')return;pendingCurse=dr.curse||player.noonCurse;player.noonCurse=null;doors=null;
   if(dr.curse){log(`Chose the cursed door (${CURSES[dr.curse].name})`);Sfx.play('curse')}else Sfx.play('door');
   openUpgrade();
 }
