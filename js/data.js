@@ -9,7 +9,7 @@ const ETYPES={
   archer:{hp:22,speed:82,r:12,dmg:9,c:'#b02a3a'},
   swarm:{hp:12,speed:158,r:9,dmg:6,c:'#7af0c8'},
   brute:{hp:115,speed:58,r:22,dmg:22,c:'#7a5a3a',kb:.6},
-  boss:{hp:650,speed:72,r:36,dmg:26,c:'#c0283a',kb:.92},
+  boss:{hp:580,speed:72,r:36,dmg:22,c:'#c0283a',kb:.92},
   mimic:{hp:150,speed:125,r:16,dmg:18,c:'#9a6431',kb:.5},
   ghost:{hp:90,speed:105,r:13,dmg:13,c:'#9fd0ff',kb:.4},
   giant:{hp:750,speed:50,r:40,dmg:30,c:'#a89a80',kb:.97},
@@ -24,7 +24,7 @@ const ETYPES={
   duck:{hp:45,speed:250,r:11,dmg:0,c:'#3a8a4a',kb:.3},
   goose:{hp:30,speed:170,r:12,dmg:12,c:'#e8e8f0',kb:.4},
   hatch:{hp:26,speed:100,r:11,dmg:9,c:'#6ab04a',kb:.3},
-  marzanna:{hp:1000,speed:70,r:22,dmg:26,c:'#cfe8ff',kb:.92},
+  marzanna:{hp:1400,speed:70,r:22,dmg:26,c:'#cfe8ff',kb:.92},
   upior:{hp:55,speed:115,r:13,dmg:14,c:'#a8c0d0',kb:.4},
   cage:{hp:60,speed:0,r:16,dmg:0,c:'#8a8fa0',kb:1}
 };

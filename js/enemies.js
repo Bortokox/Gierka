@@ -23,12 +23,12 @@ function updateEnemy(e,dt){
     e.fireCd-=dt*slow;if(e.fireCd<=0&&e.los&&d<360){enemyShot(e,e.face,270,e.dmg,'#ff4a5a');e.fireCd=rand(1.5,2.2);Sfx.play('eshot')}
   }else if(e.type==='boss'){
     e.timer-=dt;
-    if(e.phase==='chase'){chase();if(e.timer<=0){e.phase='windup';e.timer=.7;e.dir={x:dx/d,y:dy/d};Sfx.play('windup')}}
+    if(e.phase==='chase'){chase();if(e.timer<=0){e.phase='windup';e.timer=.9;e.dir={x:dx/d,y:dy/d};Sfx.play('windup')}}
     else if(e.phase==='windup'){spd=0;if(e.timer<=0){e.phase='charge';e.timer=.6}}
     else if(e.phase==='charge'){vx=e.dir.x;vy=e.dir.y;spd=500*slow;burst(e.x,e.y,'#9dff6a',1,60,3);
       if(e.timer<=0||e.x<=WALL+e.r+1||e.x>=W-WALL-e.r-1||e.y<=WALL+e.r+1||e.y>=H-WALL-e.r-1){
         e.phase='chase';e.timer=rand(2,3);e.cycle++;shake=Math.max(shake,6);Sfx.play('burst');
-        const n=12+Math.min(12,level),off=Math.random()*TAU;for(let i=0;i<n;i++)enemyShot(e,off+i*TAU/n,220,e.dmg*.5,'#9dff6a');
+        const n=10+Math.min(10,level),off=Math.random()*TAU;for(let i=0;i<n;i++)enemyShot(e,off+i*TAU/n,200,e.dmg*.4,'#9dff6a');
         if(e.cycle%2===0)for(let i=0;i<2+Math.floor(level/5);i++){const p=freePoint(120);pending.push({x:p.x,y:p.y,type:'swarm',t:.9,max:.9})}
       }}
   }else if(e.type==='giant'){
@@ -139,5 +139,8 @@ function updateEnemy(e,dt){
   e.x+=vx*spd*dt+e.kvx*dt;e.y+=vy*spd*dt+e.kvy*dt;const decay=Math.max(0,1-dt*8);e.kvx*=decay;e.kvy*=decay;
   if(e.type==='duck'||e.type==='goose'||(e.type==='smok'&&(e.phase==='bait'||e.phase==='thirst'))){e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r)}else resolve(e);
   if((e.type==='boss'||e.type==='rusalka')&&e.phase==='charge'&&Math.hypot(e.x-bx,e.y-by)<spd*dt*.3)e.timer=0;
-  if(e.dmg>0&&e.hitCd<=0&&Math.hypot(player.x-e.x,player.y-e.y)<e.r+player.r){damagePlayer(e.dmg,e.type);e.hitCd=.8}
+  if(e.dmg>0&&e.hitCd<=0&&Math.hypot(player.x-e.x,player.y-e.y)<e.r+player.r){
+    // a boss's body hurts half as much as its charge, and every touch shoves you clear so a sword hero is not pinned
+    const big=isBoss(e),hd=Math.hypot(player.x-e.x,player.y-e.y)||1;damagePlayer(e.dmg*(big&&e.phase!=='charge'?.5:1),e.type);e.hitCd=.8;
+    if(big&&player.dashT<=0){player.x+=(player.x-e.x)/hd*46;player.y+=(player.y-e.y)/hd*46;resolve(player)}}
 }

@@ -16,9 +16,12 @@ const REALMS={
     line:['Domowik','One-eyed Licho lived here. Behind every door his die rolls again. Pray your luck holds.'],rule:"Every room rolls Licho's die: a blessing or a jinx. Luck softens bad rolls"}
 };
 // The realm of a level is the boss slain at the end of the floor before it. Boss rooms keep the old look.
-const realmOf=lv=>lv>GATE_LEVEL-5&&lv<GATE_LEVEL?'nawia':lv%5&&player&&player.realms?player.realms[Math.floor(lv/5)]||null:null;
+const realmOf=lv=>{if(lv>GATE_LEVEL-5&&lv<GATE_LEVEL)return'nawia';const r=lv%5&&player&&player.realms?player.realms[Math.floor(lv/5)]:null;return REALMS[r]?r:null};
 REALMS.nawia={name:'The Fields of Nawia',hue:205,sat:12,amb:.86,root:98,props:['mist','mist','bones','skull','candle','stone'],
   line:['Domowik','This is Nawia, where the dead wait for spring. Listen: they are calling your name.'],rule:'The dead of your house rise and fight beside you. Upiory walk here'};
+// After the gate is closed, the floor below Marzanna thaws.
+REALMS.marzanna={name:'The Thawing Cellar',hue:140,sat:20,amb:.74,root:164.81,props:['moss','moss','puddle','candle','shroom','bones'],
+  line:['Domowik','Listen: dripping. The ice is melting. Spring has come, even down here.'],rule:'The gate is closed. Below it, the old cellar goes on'};
 let realm=null,zones=[],rocks=[],rockT=0,poolT=0,dieRoll=0;
 
 // ---------- props ----------

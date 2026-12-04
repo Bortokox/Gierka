@@ -48,7 +48,8 @@ function freePoint(minD){
 }
 function buildWave(n){
   const list=[];
-  if(n%5===0){list.push(levelBoss);for(let i=0;i<Math.floor(n/5)*3;i++)list.push('swarm');return list}
+  // boss rooms: the boss and a few wisps, capped so they don't bury the fight; Marzanna brings her own dead
+  if(n%5===0){list.push(levelBoss);if(levelBoss!=='marzanna')for(let i=0;i<Math.min(6,2+Math.floor(n/5));i++)list.push('swarm');return list}
   const opts=[['grunt',2,10]];if(n>=2)opts.push(['archer',3,7]);if(n>=3)opts.push(['swarm',3,7]);if(n>=4)opts.push(['brute',5,4]);
   if(adapt>=0)for(const o of opts)o[2]*=ADAPT[adapt][o[0]]||1;
   const total=opts.reduce((s,o)=>s+o[2],0);let budget=6+n*2.4;
@@ -94,7 +95,8 @@ function startLevel(){
   flushFusion();
 }
 function makeEnemy(type,x,y){
-  const t=ETYPES[type],df=D(),hm=1+df.hp*(level-1),dm=(1+df.dmg*(level-1))*df.edm,sm=(1+.012*(level-1))*(df.speed||1);
+  // Enemies grow linearly at first, then faster: the hero's power multiplies through stats, relics and fusions, so a straight line falls behind.
+  const L=level-1,t=ETYPES[type],df=D(),deep=Math.max(0,L-14),hm=(1+df.hp*L+df.hq*L*L+df.hd*deep*deep)*(BOSSES.has(type)&&level>=15?1.5:1),dm=(1+df.dmg*L+df.dq*L*L)*df.edm,sm=(1+.012*(level-1))*(df.speed||1);
   const o={type,x,y,r:t.r,hp:t.hp*hm,maxHp:t.hp*hm,speed:t.speed*sm,dmg:t.dmg*dm,c:t.c,kb:t.kb||0,kvx:0,kvy:0,hitCd:.5,flash:0,fireCd:rand(1,2.2),los:false,losT:0,phase:'chase',timer:2.5,cycle:0,dir:{x:0,y:0},strafe:Math.random()<.5?1:-1,face:0,seed:Math.random()*10,dead:false,slowT:0,burnT:0,burnDps:0,burnTick:0,pinT:0,arrows:0,arrowT:0,shieldT:0,blinkCd:0,spiralA:0,spiralT:0,reactCd:0,shockT:0,lastSrc:-1,gw:0,escT:15,revived:false};
   if(type==='hare'||type==='duck'||type==='kiki')o.timer=0;
   if(type==='boruta'){o.escT=20;o.timer=2}

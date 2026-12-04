@@ -295,7 +295,7 @@ There is one trap on level 2, and one more every third level, up to five. Boss r
 | Upiór | A restless wraith | Only in Nawia and at the gate. Floats over traps and lunges at you |
 | Dragon hatchling | The dragon's young | Only in the Dragon's Den. Keep their distance and spit fans of embers |
 
-Enemies get tougher every level. They sometimes drop health and mana potions.
+Enemies get tougher every level, and faster the deeper you go: their health and damage grow a little more with each level than with the one before, and from level 15 their health climbs harder still, so the last floors before the gate are the hardest part of the run. They sometimes drop health and mana potions.
 
 ## Legends
 
@@ -327,7 +327,10 @@ The dragon of Wawel hill is the boss of level 10. In the legend, the cobbler Sku
 
 ## Bosses
 
-Baba Jaga waits on level 5 and Smok Wawelski on level 10 (unless you hold Koschei's needle by then). On levels 15, 20 and 25 (and every fifth level after the gate), the boss is chosen to counter your highest stat. Marzanna waits on level 30:
+Baba Jaga waits on level 5 and Smok Wawelski on level 10 (unless you hold Koschei's needle by then). On levels 15, 20 and 25 (and every fifth level after the gate), the boss is chosen to counter your highest stat. Marzanna waits on level 30. From level 15 every boss has half again as much health.
+
+Walking into a boss hurts half as much as its real attacks and shoves you away, so a fight is about dodging its moves, not being pinned in a corner. A charge still hits at full strength. Only a few wisps join a boss, however deep you are.
+
 
 | Boss | Counters | Behaviour |
 | --- | --- | --- |
@@ -423,6 +426,18 @@ js/realms.js      the realms of the fallen bosses: their looks, props and rules
 js/story.js       the main story: prologue, the Domowik's tale, Nawia, Marzanna and the endings
 js/meta.js        saving and resuming a run, the Book of the Cellar, settings
 js/main.js        game loop and startup
+tools/bot.js      a bot that plays the game, for balance checks
+tools/balance.js  runs the bot headlessly and prints a level-by-level report
 ```
 
 The scripts are plain scripts, not ES modules, and share one global scope, so they must load in the order listed in `index.html`. This keeps the game working when `index.html` is opened straight from disk (browsers block modules on `file://` pages) without needing a build step or a local server.
+
+### Balance check
+
+`tools/balance.js` lets a bot play whole runs in a headless browser and prints, for each level, how long the room took and how much of the hero's health it cost. Use it after changing enemies, bosses or difficulty. It needs Node and Playwright, and leaves your saves alone.
+
+```
+node tools/balance.js 7 hero
+```
+
+The arguments are the number of runs, the difficulty (`pilgrim`, `hero` or `bogatyr`) and the last level to play (default 34). The bot plays more steadily than most people, so a level it finds easy can still be a fair fight for a person.
