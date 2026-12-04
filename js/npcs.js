@@ -204,7 +204,7 @@ function drawNpc(){
   const n=npc,now=performance.now(),near=npcNear(),bob=Math.floor(now/400)%2?-2:0;
   if(n.kind==='noon'){
     pixGlow(ctx,n.x,n.y-6,60,'255,244,200',.28+.08*Math.sin(now/200),4,4);shadow(n.x,n.y+20,14);
-    drawSpr(SPR.noon,n.x,n.y-10+bob,3.5);
+    drawSpr(SPR.noon,n.x,n.y-10+bob,3);
     // the sickle
     const sx=Math.round(n.x)+22,sy=Math.round(n.y)-14+bob;ctx.fillStyle='#5e3c1c';ctx.fillRect(sx,sy,4,22);
     ctx.fillStyle='#d4dae4';[[0,-4],[4,-8],[8,-8],[12,-4],[14,0],[14,4]].forEach(([dx,dy])=>ctx.fillRect(sx+dx,sy+dy,4,4));ctx.fillStyle='#fff';ctx.fillRect(sx+8,sy-8,2,2);
@@ -218,7 +218,7 @@ function drawNpc(){
     if(Math.random()<.04)addText(n.x+rand(-20,20),n.y-30,'♪','#ffd45e',14);
   }else if(n.kind==='gods'){
     pixGlow(ctx,n.x-26,n.y-8,54,'255,233,138',.22,4,3);pixGlow(ctx,n.x+26,n.y-8,54,'140,224,122',.22,4,3);
-    shadow(n.x-26,n.y+22,12);shadow(n.x+26,n.y+22,12);drawSpr(SPR.perun,n.x-26,n.y-6,3.5);drawSpr(SPR.weles,n.x+26,n.y-6,3.5);
+    shadow(n.x-26,n.y+22,12);shadow(n.x+26,n.y+22,12);drawSpr(SPR.perun,n.x-26,n.y-6,3);drawSpr(SPR.weles,n.x+26,n.y-6,3);
     if(Math.floor(now/90)%37===0){ctx.fillStyle='#ffe98a';ctx.fillRect(Math.round(n.x)-28,Math.round(n.y)-60,4,14)}
   }else if(n.kind==='devil'){
     pixGlow(ctx,n.x,n.y,50,'255,60,60',.22+.06*Math.sin(now/150),4,3);shadow(n.x,n.y+20,14);drawSpr(SPR.boruta,n.x,n.y-8+bob,3);

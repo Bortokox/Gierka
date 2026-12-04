@@ -37,7 +37,7 @@ function hit(e,base,kx,ky,src,pure){
   dmg*=feudMult(e);
   const warded=e.type==='koschei'&&e.shieldT>0&&src!==0&&!pure;if(warded)dmg*=.2;
   dmg=Math.max(1,Math.round(dmg));
-  e.hp-=dmg;e.flash=.1;const k=1-e.kb;e.kvx+=kx*k;e.kvy+=ky*k;
+  e.hp-=dmg;e.flash=.1;e.sqT=performance.now();if(crit)freeze(.035);const k=1-e.kb;e.kvx+=kx*k;e.kvy+=ky*k;
   if(!pure){
     if(R('frost'))e.slowT=1.5;
     if(R('ember')){e.burnDps=Math.max(e.burnT>0?e.burnDps:0,dmg*.25*R('ember')/2);e.burnT=2}
@@ -67,7 +67,7 @@ function burnTick(e,amount,c){
 function kill(e){
   if(e.type==='koschei'&&hunt<4&&!e.revived){e.revived=true;e.hp=e.maxHp*.5;e.shieldT=2;banner={text:'Deathless',sub:'Koszczej cannot die while his needle is hidden',t:2.4};burst(e.x,e.y,'#d2aaff',40,260,4);Sfx.play('revive');return}
   const big=isBoss(e);
-  e.dead=true;kills++;burst(e.x,e.y,e.c,big?70:18,big?320:200,4);shake=Math.max(shake,big?14:3);
+  e.dead=true;kills++;dieFx(e);if(big){freeze(.25);screenFlash('255,255,255',.5)}else if(e.type==='brute'||e.type==='mimic'||e.type==='ghost'||e.type==='boruta')freeze(.06);burst(e.x,e.y,e.c,big?70:18,big?320:200,4);shake=Math.max(shake,big?14:3);
   Sfx.play(big?'boom':'kill');
   const p=player,famine=curse==='noheal';
   if(R('vamp')&&p.hp>0&&!famine){const h=3*R('vamp');p.hp=Math.min(p.d.maxHp,p.hp+h)}
@@ -102,7 +102,7 @@ function damagePlayer(dmg,from){
   if(p.jinxT<=0&&Math.random()<p.d.dodge){addText(p.x,p.y-20,'Dodge','#ffd45e',15);p.inv=.3;Sfx.play('dodge');return}
   dmg=Math.round(dmg);if(from)p.lastHitBy=from;
   if(R('crown')&&p.mana>=1){const a=Math.min(dmg,Math.floor(p.mana));p.mana-=a;dmg-=a;addText(p.x+16,p.y-34,'-'+a+' mana','#7d9bff',13);if(dmg<=0){p.inv=.6;Sfx.play('block');return}}
-  p.hp-=dmg;p.inv=.6;shake=Math.max(shake,7);skarbFail();
+  p.hp-=dmg;p.inv=.6;shake=Math.max(shake,7);skarbFail();freeze(.06);screenFlash('255,40,40',.22);
   addText(p.x,p.y-20,'-'+dmg,'#ff5a5a',16);burst(p.x,p.y,'#ff5a5a',10,160,3);Sfx.play('hurt');
   if(R('thorns')){
     const td=15*R('thorns')+3*p.stats.str;effects.push({type:'thorn',x:p.x,y:p.y,r:100,t:.3,max:.3});Sfx.play('thorns');

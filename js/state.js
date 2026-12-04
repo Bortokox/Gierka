@@ -7,7 +7,7 @@ const loadGraves=()=>{try{return JSON.parse(localStorage.getItem('gierka_graves'
 const dailyBest=()=>{try{return +localStorage.getItem('gierka_daily_'+today())||0}catch(e){return 0}};
 
 // ---------- state ----------
-let state='title',player,level,kills,enemies,projs,effects,pickups,particles,texts,obstacles,pending,spawnQueue,spawnTimer,hazards=[],gambling=false,doors=null,merchant=null,blasts=[],curse=null,pendingCurse=null,offer={},runLog=[],ghostRec=null,ghostLevel=-1,levelBoss=null,adapt=-1,lastAdapt=-1,bonusPick=false,bossOffer=null,daily=false,dailyKey='',seedCount=0,darkCv=null,secret=null,illuCv=null,hunt=0,cleared,clearTimer,shake,flowTimer,banner,cards,relicCards,delayed,floorCv;
+let state='title',player,level,kills,enemies,projs,effects,pickups,particles,texts,obstacles,pending,spawnQueue,spawnTimer,hazards=[],gambling=false,doors=null,merchant=null,blasts=[],curse=null,pendingCurse=null,offer={},runLog=[],ghostRec=null,ghostLevel=-1,levelBoss=null,adapt=-1,lastAdapt=-1,bonusPick=false,bossOffer=null,daily=false,dailyKey='',seedCount=0,secret=null,illuCv=null,hunt=0,cleared,clearTimer,shake,flowTimer,banner,cards,relicCards,delayed,floorCv;
 const blocked=new Uint8Array(GW*GH),flow=new Int16Array(GW*GH),bfsQ=new Int32Array(GW*GH);
 const keys={},mouse={x:W/2,y:H/2,down:false};
 

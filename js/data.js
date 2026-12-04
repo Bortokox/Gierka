@@ -17,7 +17,7 @@ const ETYPES={
   koschei:{hp:650,speed:65,r:24,dmg:22,c:'#d2aaff',kb:.9},
   licho:{hp:620,speed:80,r:26,dmg:22,c:'#b06ad8',kb:.9},
   boruta:{hp:220,speed:150,r:14,dmg:16,c:'#d8443c',kb:.5},
-  smok:{hp:900,speed:75,r:36,dmg:28,c:'#4e9a3e',kb:.95},
+  smok:{hp:900,speed:75,r:30,dmg:28,c:'#4e9a3e',kb:.95},
   kiki:{hp:3,speed:215,r:11,dmg:0,c:'#7a9a6a',kb:.3},
   kchest:{hp:70,speed:0,r:16,dmg:0,c:'#8a8fa0',kb:1},
   hare:{hp:40,speed:230,r:11,dmg:0,c:'#b08a5a',kb:.3},

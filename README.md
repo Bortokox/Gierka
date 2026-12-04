@@ -316,6 +316,13 @@ Relics are items with special effects that last for the rest of the run. You get
 
 Owned relics are shown as icons in the bottom-right corner. The pause screen lists them, and the combos, with their effects.
 
+## Look and feel
+
+- **One pixel size.** The room is drawn at full size, shrunk to 320×214 without smoothing and blown back up 3×, so every pixel on screen is the same size, from the hero to the floor tiles. Text and the HUD are drawn sharp on top.
+- **A dark cellar.** A layer of darkness covers each room, and it gets deeper on lower floors. Torches, candles, your own light, spells, fireballs, fire vents, spirits, doors and treasure light it up. Projectiles glow, so they always stay visible. The Darkness curse snuffs the torches and candles.
+- **Room props.** Every floor has its own clutter: barrels and sacks in the Old Cellar, puddles in the Drowned Halls, roots and mushrooms in Weles's Root Hall, ash in the Fire Vaults, urns and standing stones in the Barrows, and cobwebs in every corner.
+- **Hit feel.** Enemies squash when hit and flatten into a white flash when they die. Crits and heavy kills freeze the action for a split second, boss kills flash the screen white, taking damage flashes it red, damage numbers pop, and your steps kick up dust.
+
 ## Sound and music
 
 All sound effects are generated in the browser with the Web Audio API, so there are no audio files. Toggle sound with the button above the game or the M key; the setting is remembered.
@@ -350,7 +357,8 @@ js/folklore.js    the gods' blessings, the Kikimora, Kupala Night, floor names, 
 js/legends.js     the family line, Boruta's blood pacts, Smok Wawelski and the sulfur sheep
 js/update.js      the per-frame update
 js/sprites.js     palette, sprite builder and all pixel-art sprites
-js/render.js      pixel effects, lighting, floor, entities and HUD
+js/render.js      pixel effects, floor, entities and HUD
+js/look.js        one pixel size, darkness and lights, room props, hit feel
 js/main.js        game loop and startup
 ```
 

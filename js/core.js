@@ -1,7 +1,9 @@
 // Canvas, constants, small helpers and the seedable random number generator.
 'use strict';
 const W=960,H=640,WALL=24,CELL=32,GW=W/CELL,GH=H/CELL;
-const cv=document.getElementById('game'),ctx=cv.getContext('2d'),overlay=document.getElementById('overlay');
+const cv=document.getElementById('game'),overlay=document.getElementById('overlay'),mainCtx=cv.getContext('2d');
+// ctx points at the world layer while the room is drawn, and at the screen for the HUD.
+let ctx=mainCtx;
 let rng=Math.random;
 const rand=(a,b)=>a+rng()*(b-a),randi=(a,b)=>Math.floor(rand(a,b+1));
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,TAU=Math.PI*2;
