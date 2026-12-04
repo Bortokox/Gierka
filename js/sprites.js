@@ -20,6 +20,11 @@ const HERO_ROWS=['........','.....kkk','....khhh','...khhhh','...khhss','...khsk
     '...krbbb','..ksrbbb','..ksrbbb','...kNNNy','...kbbbb','...kBBk.','...knnk.','...kkkk.'];
 const FATE_ROWS=['........','.....kkk','....krrr','...krrrr','...krrss','...krsks','...krsss','....kkss','...kwwrr','..kswwrr','..kswwww','...kRRRR','...kRRRR','..kRRRRR','..kRRRRR','..kkkkkk'];
 const SPR={
+  // Boruta, the devil dressed as a nobleman
+  boruta:sprite(['..k.....','..kk.kkk','...kkhhh','...khhhh','...khsss','...ksess','...kssss','....kssh','..krrrrr','.krrRyrr','.ksrRyrr','..krrrrr','..kRRRRR','..kRRRRR','...kNNk.','...kkkk.'],{mirror:true,pal:{h:'#2a1a1a',e:'#ff3b3b'}}),
+  // Smok Wawelski, the dragon of Wawel hill
+  smok:sprite(['..........','kk........','kFk.......','kFFk...kkk','kFFFk.kfff','kFFFFkfeff','.kFFFkffff','..kFFkfkkk','...kkffwfw','....kffkkk','...kffffff','..kfffffyy','..kffffyyy','..kfkfffyy','..kk.kffff','.....kfkkk','.....kk...'],{mirror:true,pal:{f:'#4e9a3e',F:'#2e5a2e',e:'#ff3b3b',y:'#d8c060'}}),
+  sheep:sprite(['..kkkk...','.kwwwwkk.','kwywwywkk','kwwwwwwsk','.kwwywwk.','..k.k.k..','..k.k.k..']),
   kiki:sprite(['...kkkk...','..kFFFFk..','.kFFffFFk.','.kFsksskF.','.kFssSssk.','..kksskk..','.kRRRRRRk.','kRRRRRRRRk','kskRRRRksk','.kRRRRRRk.','..kk..kk..'],{pal:{F:'#3e5a3a',f:'#6a8a5a',R:'#5a6a4a'}}),
   // the Skarbnik, an old miner who guards buried treasure
   skarb:sprite(['........','........','.....kkk','....kNNN','...kNNNN','..kkkkkk','...kssss','...kssks','...kxxxx','..kDxxxx','..kDDxxx','..kDDDxx','...kDDDD','...kDDDD','...kNNk.','...kkkk.'],{mirror:true}),

@@ -66,6 +66,7 @@ const Sfx={ac:null,out:null,noiseBuf:null,muted:false,last:{},
       case'fate':[392,466,587,698,587].forEach((f,i)=>T(f,.4,{type:'triangle',vol:.1,delay:i*.12}));break;
       case'thunder':N(.6,{vol:.35,type:'lowpass',f:3000,to:120});T(90,.5,{type:'sawtooth',vol:.12,to:40});break;
       case'soul':T(600,.3,{type:'sine',vol:.08,to:1200});T(900,.3,{type:'sine',vol:.05,to:1800,delay:.05});break;
+      case'devil':T(110,.5,{type:'sawtooth',vol:.12,to:55});T(233,.4,{type:'square',vol:.06,to:116,delay:.15});N(.3,{vol:.1,type:'lowpass',f:400,delay:.1});break;
       case'parry':T(2000,.08,{type:'square',vol:.12,to:1200});N(.06,{vol:.15,type:'highpass',f:4000});break;
       case'teleport':T(400,.2,{type:'sine',vol:.15,to:1600});T(1600,.15,{type:'sine',vol:.08,to:400,delay:.05});break;
       case'ghost':T(330,.8,{type:'sine',vol:.12,to:220});T(495,.8,{type:'sine',vol:.06,to:330});break;

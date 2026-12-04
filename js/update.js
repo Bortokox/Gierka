@@ -57,12 +57,13 @@ function update(dt){
   projs=projs.filter(q=>!q.dead);enemies=enemies.filter(e=>!e.dead);
 
   for(const k of pickups){k.t-=dt;const dx=p.x-k.x,dy=p.y-k.y,dist=Math.hypot(dx,dy)||1;
-    if(k.type!=='fern'&&(dist<90||cleared)){const s=cleared?520:300;k.x+=dx/dist*s*dt;k.y+=dy/dist*s*dt}
+    if(k.type!=='fern'&&k.type!=='sheep'&&(dist<90||cleared)){const s=cleared?520:300;k.x+=dx/dist*s*dt;k.y+=dy/dist*s*dt}
     if(dist<p.r+8){k.t=-1;
       if(k.type==='coin'){if(p.fortune<p.d.fortuneMax){p.fortune++;addText(p.x,p.y-22,'+1 fortune','#ffd45e',14)}else addText(p.x,p.y-22,'Fortune full','#ffd45e',12);Sfx.play('coin')}
       else if(k.type==='relic'){const pool=relicPool();if(k.id&&R(k.id)<RELICS[k.id].max)grantRelic(k.id);else if(pool.length)grantRelic(pool[randi(0,pool.length-1)])}
       else if(k.type==='brelic'){if(!R(k.id))offerBossRelic(k.id)}
       else if(k.type==='fern')takeFern();
+      else if(k.type==='sheep')takeSheep();
       else if(k.type==='egg'){hunt=4;banner={text:"Koschei's needle",sub:'Inside the egg lies the needle that holds his death. The next boss is Koszczej, and now he can die',t:3.4,keep:true};log("Found the needle of Koschei's death");Sfx.play('relic');burst(p.x,p.y,'#e8e8ff',30,220,4)}
       else if(k.type==='hp'){const h=Math.round(p.d.maxHp*.15);p.hp=Math.min(p.d.maxHp,p.hp+h);addText(p.x,p.y-22,'+'+h+' HP','#6be07a',14);Sfx.play('pickup')}
       else{const m=Math.round(p.d.maxMana*.3);p.mana=Math.min(p.d.maxMana,p.mana+m);addText(p.x,p.y-22,'+'+m+' mana','#7d9bff',14);Sfx.play('pickup')}}}
@@ -73,7 +74,7 @@ function update(dt){
     if(curse){p.extraPick++;p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);setBanner({text:'Curse lifted',sub:'An extra upgrade and +1 fortune',t:2});log(`Survived the cursed room (${CURSES[curse].name})`)}
     if(npc&&npc.kind==='skarb'&&!npc.done)skarbReward();
     if(offer.merchant){let pt=freePoint(90);for(let i=0;i<20&&pt.y<WALL+150;i++)pt=freePoint(90);merchant={x:pt.x,y:pt.y,stock:null,sold:new Set()};banner.sub=(banner.sub?banner.sub+' · ':'')+'Dziad the wanderer has come to trade'}}
-  if(cleared&&(pickups.some(k=>k.type!=='fern')||delayed.length||blasts.length))clearTimer=Math.max(clearTimer,.3);
+  if(cleared&&(pickups.some(k=>k.type!=='fern'&&k.type!=='sheep')||delayed.length||blasts.length))clearTimer=Math.max(clearTimer,.3);
   if(cleared&&offer.npc&&!npc){offer.npcT-=dt;if(offer.npcT<=0){const k=offer.npc;offer.npc=null;spawnNpc(k)}}
   if(cleared&&!doors&&!npcBlocksDoors()){clearTimer-=dt;if(clearTimer<=0&&state==='play')openDoors()}
   if(doors&&state==='play')for(const dr of doors)if(p.y<WALL+p.r+10&&Math.abs(p.x-dr.x)<26){enterDoor(dr);break}

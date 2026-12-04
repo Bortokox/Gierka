@@ -29,7 +29,7 @@ function renderTorches(hue){
 }
 const pixRing=(x,y,r,band,block,color,sy=1)=>pix(x,y,r+block,block,(dx,dy)=>{const d=Math.hypot(dx,dy*sy);return d<=r&&d>r-band?color:null});
 // how each enemy type is drawn: sprite, pixel scale, vertical offset of the sprite centre
-const ESPR={grunt:['grunt',3,-8],archer:['archer',3,-8],swarm:['swarm',3,-4],brute:['brute',3,-14],boss:['boss',4,-14],mimic:['mimic',3,-2],ghost:['ghost',3,-8],giant:['giant',4,-20],rusalka:['rusalka',3,-10],koschei:['koschei',3,-12],licho:['licho',4,-10],kchest:['kchest',3,-2],hare:['hare',3,-4],kiki:['kiki',3,-4],duck:['duck',3,-12]};
+const ESPR={grunt:['grunt',3,-8],archer:['archer',3,-8],swarm:['swarm',3,-4],brute:['brute',3,-14],boss:['boss',4,-14],mimic:['mimic',3,-2],ghost:['ghost',3,-8],giant:['giant',4,-20],rusalka:['rusalka',3,-10],koschei:['koschei',3,-12],licho:['licho',4,-10],kchest:['kchest',3,-2],hare:['hare',3,-4],kiki:['kiki',3,-4],boruta:['boruta',3,-8],smok:['smok',4,-14],duck:['duck',3,-12]};
 ctx.imageSmoothingEnabled=false;
 function drawSpr(s,x,y,scale,{white=false,flip=false,sy=1}={}){
   const w=s.w*scale,h=s.h*scale*sy;
@@ -84,7 +84,7 @@ function renderFloor(){
 function bar(x,y,w,h,v,c,bg='#000a'){ctx.fillStyle=bg;ctx.fillRect(x,y,w,h);ctx.fillStyle=c;ctx.fillRect(x,y,w*clamp(v,0,1),h)}
 const shadow=(x,y,rx)=>{ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y,rx,rx*.4,0,0,TAU);ctx.fill()};
 function drawEnemy(e){
-  let [sid,sc,oy]=ESPR[e.type],s=SPR[sid];const now=performance.now();
+  let [sid,sc,oy]=ESPR[e.type],s=SPR[sid];const now=performance.now();if(e.swell)sc*=e.swell;
   if(e.type==='ghost'&&e.gs){s=e.gs;oy=-14}
   const frame=Math.floor(now/150+e.seed)%2,flip=e.type==='hare'||e.type==='duck'?e.dir.x<0:Math.cos(e.face)<0,wind=e.phase==='windup'&&isBoss(e);
   shadow(e.x,e.y+e.r*.8,e.r*.9);
@@ -173,13 +173,14 @@ function draw(){
   ctx.save();if(shake>0)ctx.translate(rand(-shake,shake)*.6,rand(-shake,shake)*.6);
   ctx.drawImage(floorCv,0,0);
   if(torchFrames.length)ctx.drawImage(torchFrames[Math.floor(performance.now()/140)%3],0,0);
-  for(const k of pickups){if(k.type==='fern'){drawFern(k);continue}if(k.t<3&&Math.floor(k.t*8)%2)continue;const c=k.type==='hp'?'#6be07a':'#7d9bff',bob=Math.sin(performance.now()/200+k.x)*2;
+  for(const k of pickups){if(k.type==='fern'){drawFern(k);continue}if(k.type==='sheep'){shadow(k.x,k.y+12,12);drawSpr(SPR.sheep,k.x,k.y+Math.round(Math.sin(performance.now()/300)*2),3);continue}if(k.t<3&&Math.floor(k.t*8)%2)continue;const c=k.type==='hp'?'#6be07a':'#7d9bff',bob=Math.sin(performance.now()/200+k.x)*2;
     pixGlow(ctx,k.x,k.y,k.type==='relic'?24:18,k.type==='relic'||k.type==='coin'?'255,212,94':k.type==='hp'?'107,224,122':'125,155,255',.5,2,3);
     if(k.type==='brelic')pixGlow(ctx,k.x,k.y,30,'255,80,90',.55,2,3);
     if(k.type==='egg'){pixGlow(ctx,k.x,k.y,26,'235,235,255',.5,2,3);drawSpr(SPR.egg,k.x,k.y+Math.round(bob),3);continue}
     drawSpr(k.type==='coin'?SPR.coin:k.type==='relic'?SPR.chest:k.type==='brelic'?SPR.bchest:k.type==='hp'?SPR.potionHp:SPR.potionMp,k.x,k.y+Math.round(bob),k.type==='relic'||k.type==='brelic'?3:2.5)}
   for(const s of pending){const t=1-s.t/s.max,r=ETYPES[s.type].r;pixRing(s.x,s.y,r+18*(1-t),4,4,`rgba(185,166,255,${.3+t*.6})`);pix(s.x,s.y,r,4,(dx,dy,ix,iy)=>Math.hypot(dx,dy)<r&&(ix+iy)%2===0?`rgba(120,90,220,${t*.6})`:null)}
   for(const h of hazards){const a=Math.min(1,h.t/.5),fl=Math.floor(performance.now()/90);pix(h.x,h.y,h.r,4,(dx,dy,ix,iy)=>{const d=Math.hypot(dx,dy);if(d>h.r)return null;const n=(ix*7+iy*13+fl)%5;return h.poison?(n===0?`rgba(200,255,150,${a*.8})`:n<3?`rgba(110,200,60,${a*.6})`:d<h.r*.6?`rgba(60,130,40,${a*.5})`:null):n===0?`rgba(255,233,138,${a})`:n<3?`rgba(255,154,60,${a*.85})`:d<h.r*.6?`rgba(224,74,42,${a*.7})`:null})}
+  drawRiver();
   drawTraps();
   if(secret)drawSecret();
   if(illuCv&&secret&&secret.kind==='mag'&&secret.fade>0){ctx.globalAlpha=clamp(secret.fade,0,1);ctx.drawImage(illuCv,0,0);ctx.globalAlpha=1;
@@ -231,6 +232,8 @@ function drawHud(){
   if(curse){const t='CURSE: '+CURSES[curse].name.toUpperCase();ctx.fillStyle='#000a';ctx.fillRect(30,120,ctx.measureText(t).width+14,18);ctx.fillStyle='#ff5a6a';ctx.fillText(t,37,133)}
   if(p.jinxT>0){ctx.fillStyle='#e0a0ff';ctx.fillText('JINXED: NO CRITS OR DODGES',36,154)}
   if(p.wardUp){ctx.fillStyle='#e0b070';ctx.fillText("DOMOWIK'S WARD",36,p.jinxT>0?170:154)}
+  if(p.sheep){ctx.fillStyle='#ffd45e';ctx.fillText('CARRYING THE SULFUR SHEEP',36,186)}
+  if(p.debts.length){ctx.fillStyle='#ff6b5e';ctx.fillText('IN DEBT TO BORUTA: LEVEL '+p.debts.map(d=>d.due).join(', '),36,202)}
   ctx.fillStyle='#000a';ctx.fillRect(W-158,76,128,26);['str','dex','mag'].forEach((s,i)=>bar(W-152+i*40,81,36,6,p.aff[s]/affThr(s),SI[s].c,'#2a2a36'));
   ctx.font='700 8px Silkscreen,monospace';ctx.fillStyle='#9a96a8';ctx.textAlign='left';ctx.fillText('WEAPON AFFINITY',W-152,98);
   const fl=FUSIONS.filter(f=>F(f.id));if(fl.length){ctx.fillStyle='#000a';ctx.fillRect(W-158,104,128,8+fl.length*12);fl.forEach((f,i)=>{ctx.fillStyle=f.c;ctx.fillText(f.name.toUpperCase(),W-152,117+i*12)})}

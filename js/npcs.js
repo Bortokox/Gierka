@@ -39,6 +39,7 @@ function rollNpc(){
   if(levelBoss)return null;
   if(!player.metFate&&level>=6&&(rng()<.5||level>=8)){player.metFate=true;return'fate'}
   if(!player.metGods&&level>=3&&level<=9&&(rng()<.3||level===9)){player.metGods=true;return'gods'}
+  if(level>=4&&player.pacts<2&&rng()<.14)return'devil';
   if(level>=4&&rng()<.12)return'skarb';
   if(level>=2&&rng()<.12)return'bard';
   if(level>=3&&rng()<.2)return'noon';
@@ -53,17 +54,18 @@ function spawnNpc(kind){
   else if(kind==='gods'){setBanner({text:'Perun and Weles',sub:'Two old gods wait for an offering (F)',t:3});Sfx.play('fate')}
   else if(kind==='bard'){setBanner({text:'The Gusłar',sub:'A wandering bard tunes his gusle (F)',t:2.6});Sfx.play('fate')}
   else if(kind==='skarb')Sfx.play('domowik');
+  else if(kind==='devil'){setBanner({text:'A stranger in red',sub:'A well-dressed nobleman waits by the wall, smiling (F)',t:2.6});Sfx.play('devil')}
   else{setBanner({text:'The Domowik',sub:'The house spirit wants a word (F)',t:2.6});Sfx.play('domowik')}
 }
-const NPC_NAME={noon:'Południca',dom:'Domowik',fate:'Rodzanice',skarb:'Skarbnik',bard:'Gusłar',gods:'Perun and Weles'};
-const NPC_C={noon:'#fff6c8',fate:'#ffd45e',dom:'#c8a070',skarb:'#ffb347',bard:'#e0c090',gods:'#9fe0a0'};
+const NPC_NAME={noon:'Południca',dom:'Domowik',fate:'Rodzanice',skarb:'Skarbnik',bard:'Gusłar',gods:'Perun and Weles',devil:'Boruta'};
+const NPC_C={noon:'#fff6c8',fate:'#ffd45e',dom:'#c8a070',skarb:'#ffb347',bard:'#e0c090',gods:'#9fe0a0',devil:'#ff3b3b'};
 const npcNear=()=>npc&&!npc.done&&Math.hypot(player.x-npc.x,player.y-npc.y)<(npc.kind==='fate'||npc.kind==='gods'?90:70);
 // The doors stay shut while Południca waits for an answer.
 const npcBlocksDoors=()=>offer.npc==='noon'||!!(npc&&npc.kind==='noon'&&!npc.done);
 
 // ---------- the dialogue box ----------
 function portrait(kind){
-  const one={noon:SPR.noon,dom:SPR.domowik,skarb:SPR.skarb,bard:SPR.bard}[kind];if(one)return one.img.toDataURL();
+  const one={noon:SPR.noon,dom:SPR.domowik,skarb:SPR.skarb,bard:SPR.bard,devil:SPR.boruta}[kind];if(one)return one.img.toDataURL();
   const list=kind==='fate'?SPR.fates:[SPR.perun,SPR.weles],c=document.createElement('canvas');c.width=list.length*14;c.height=16;const g=c.getContext('2d');
   list.forEach((s,i)=>g.drawImage(s.img,i*14-1,0));return c.toDataURL();
 }
@@ -83,7 +85,7 @@ function talkEsc(){const i=talkOpts.findIndex(o=>o.esc);if(i>=0)talkChoice(i)}
 function vanish(){if(!npc)return;burst(npc.x,npc.y,NPC_C[npc.kind],30,200,4);npc=null}
 function talkNpc(){
   if(!npcNear()||state!=='play')return;
-  ({noon:talkNoon,dom:talkDom,fate:talkFate,skarb:talkSkarb,bard:talkBard,gods:talkGods})[npc.kind]();
+  ({noon:talkNoon,dom:talkDom,fate:talkFate,skarb:talkSkarb,bard:talkBard,gods:talkGods,devil:talkDevil})[npc.kind]();
 }
 
 // ---------- the Skarbnik: keeper of buried treasure, who rewards a clean fight ----------
@@ -177,7 +179,7 @@ function talkDom(){
 }
 
 // ---------- the Rodzanice: three sisters who spin, measure and cut your thread ----------
-function nextBoss(){const nb=level%5?Math.ceil(level/5)*5:level+5;return{lv:nb,id:nb===5?'boss':nb>=10&&hunt===4?'koschei':COUNTER[domStat()]}}
+function nextBoss(){const nb=level%5?Math.ceil(level/5)*5:level+5;return{lv:nb,id:bossFor(nb)}}
 function talkFate(){
   const p=player,nb=nextBoss(),fl=FUSIONS.filter(f=>F(f.id));Sfx.play('fate');
   const past=`"I spun your thread. You came into this cellar as ${p.name}, and ${kills} of its creatures have fallen to you since."`;
@@ -218,6 +220,9 @@ function drawNpc(){
     pixGlow(ctx,n.x-26,n.y-8,54,'255,233,138',.22,4,3);pixGlow(ctx,n.x+26,n.y-8,54,'140,224,122',.22,4,3);
     shadow(n.x-26,n.y+22,12);shadow(n.x+26,n.y+22,12);drawSpr(SPR.perun,n.x-26,n.y-6,3.5);drawSpr(SPR.weles,n.x+26,n.y-6,3.5);
     if(Math.floor(now/90)%37===0){ctx.fillStyle='#ffe98a';ctx.fillRect(Math.round(n.x)-28,Math.round(n.y)-60,4,14)}
+  }else if(n.kind==='devil'){
+    pixGlow(ctx,n.x,n.y,50,'255,60,60',.22+.06*Math.sin(now/150),4,3);shadow(n.x,n.y+20,14);drawSpr(SPR.boruta,n.x,n.y-8+bob,3);
+    if(Math.random()<.15)particles.push({x:n.x+rand(-10,10),y:n.y+18,vx:rand(-10,10),vy:-25,life:.6,max:.6,c:'#7a6a6a',size:3});
   }else if(n.kind==='dom'){
     pixGlow(ctx,n.x,n.y,40,'255,190,120',.25,4,3);shadow(n.x,n.y+14,12);
     drawSpr(SPR.domowik,n.x,n.y-8+bob,3);

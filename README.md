@@ -238,13 +238,42 @@ There is one trap on level 2, and one more every third level, up to five. Boss r
 
 Enemies get tougher every level. They sometimes drop health and mana potions.
 
+## Legends
+
+### The family line
+
+Every hero is the heir of the one who fell before. Your family has a house name (Wilk, Sokół, Dąb, Grom…), and each new hero:
+
+- carries the house name and counts the generation, shown on the title screen and the gravestones
+- inherits **+1 to the dominant stat** of the parent (the Strong, Swift, Wise or Lucky line)
+
+If **three heroes in a row** fall to the same enemy, the house swears a **blood feud**: you deal 30% more damage to that enemy. Avenge the house by slaying the feud's boss, or 20 of a common enemy in one run, for +1 fortune. The daily dungeon leaves the family out.
+
+### Boruta's blood pacts
+
+Boruta, the devil of Polish legend, sometimes waits in a cleared room from level 4, dressed as a nobleman. He offers two of four pacts, each with a strong boon and a clause hidden in the fine print:
+
+| Pact | Boon | Hidden clause |
+| --- | --- | --- |
+| Power | +25% damage | He takes 30% of your max HP for good |
+| A second life | Rise again once with half your HP | He takes two of your relics |
+| Riches | +2 max fortune, and fortune filled | Every stat drops by 1 |
+| Knowledge | +2 to your two lowest stats | Your next three rooms are cursed |
+
+Three levels later, he comes to collect, and the clause is revealed. Like Pan Twardowski, who tricked the devil, you can still get out of it: **kill Boruta before he escapes** (20 seconds) and the contract burns, so you keep the boon and owe nothing. He keeps his distance, throws hellfire and teleports. You can sign at most two pacts per run, and the HUD shows when your debts fall due.
+
+### Smok Wawelski and the sulfur sheep
+
+The dragon of Wawel hill is the boss of level 10. In the legend, the cobbler Skuba killed him with a sheep stuffed with sulfur: the dragon ate it, drank from the Vistula until he burst. On one level from 6 to 9 you find that sheep tied up in a room. Carry it to level 10 and the dragon goes for it first, eats it, flies to the river, drinks and swells, and bursts. That takes about three quarters of his health and leaves him slow and weak. Come without the sheep and you fight him at full strength.
+
 ## Bosses
 
-Baba Jaga waits on level 5. From level 10 onward, the boss is chosen to counter your highest stat:
+Baba Jaga waits on level 5 and Smok Wawelski on level 10 (unless you hold Koschei's needle by then). From level 15 onward, the boss is chosen to counter your highest stat:
 
 | Boss | Counters | Behaviour |
 | --- | --- | --- |
 | Baba Jaga | Everyone (level 5) | Charges at you, fires rings of poison bolts and summons wisps |
+| Smok Wawelski, the dragon of Wawel | Everyone (level 10) | Breathes fans of fire and showers the room with embers. See the sulfur sheep below |
 | Olbrzym, the giant | Dexterity | Parries 75% of arrows, stomps out shockwaves and throws boulders |
 | Rusałka | Strength | Fast; blinks away when you get close, dashes at you and fires fans of water bolts |
 | Koszczej the Deathless | Magic (or anyone holding his needle) | Raises wards that reflect projectiles and cut spell damage by 80% (the sword gets through), fires spirals and summons Strzygi |
@@ -318,6 +347,7 @@ js/enemies.js     collision and enemy AI, including the bosses
 js/traps.js       floor traps: spike plates, fire vents, frost runes
 js/npcs.js        folklore spirits and their dialogue: Południca, Domowik, Rodzanice, Skarbnik, Gusłar, Perun and Weles
 js/folklore.js    the gods' blessings, the Kikimora, Kupala Night, floor names, proverbs
+js/legends.js     the family line, Boruta's blood pacts, Smok Wawelski and the sulfur sheep
 js/update.js      the per-frame update
 js/sprites.js     palette, sprite builder and all pixel-art sprites
 js/render.js      pixel effects, lighting, floor, entities and HUD

@@ -85,12 +85,35 @@ function updateEnemy(e,dt){
     vx=e.dir.x;vy=e.dir.y;if(d>360)spd*=.45;
     if(rng()<dt*6)particles.push({x:e.x,y:e.y+8,vx:0,vy:0,life:.3,max:.3,c:e.type==='duck'?'#d8f0d0':e.type==='kiki'?'#7a9a6a':'#c8a878',size:4});
     if(e.escT<=0){e.dead=true;burst(e.x,e.y,e.c,20,200,3);addText(e.x,e.y-20,'Escaped!',e.c,15);if(e.type==='kiki')kikiEscaped();else banner={text:'It escaped',sub:'It will turn up again deeper in the cellar',t:2};Sfx.play('lose');return}
+  }else if(e.type==='boruta'){
+    // the devil keeps his distance, throws hellfire and blinks around; he escapes with your soul if you are too slow
+    e.escT-=dt;e.timer-=dt;e.fireCd-=dt*slow;
+    if(d<160){vx=-dx/d;vy=-dy/d}else if(d>260)chase();else{vx=-dy/d*e.strafe;vy=dx/d*e.strafe}
+    if(e.fireCd<=0&&e.los){for(let i=-1;i<=1;i++)enemyShot(e,e.face+i*.22,260,e.dmg*.7,'#ff3b3b');e.fireCd=rand(1.1,1.6);Sfx.play('eshot')}
+    if(e.timer<=0){e.timer=rand(2.5,3.5);blink(e,rand(170,240))}
+    if(e.escT<=0){e.dead=true;burst(e.x,e.y,'#ff3b3b',30,220,4);addText(e.x,e.y-24,'Escaped!','#ff6b5e',15);borutaEscaped();return}
+  }else if(e.type==='smok'){
+    e.timer-=dt;
+    if(bait&&!bait.eaten&&e.phase==='chase'){e.phase='bait'}
+    if(e.phase==='bait'){const bx=bait.x-e.x,by=bait.y-e.y,bd=Math.hypot(bx,by)||1;vx=bx/bd;vy=by/bd;spd=e.speed*1.4;if(bd<e.r+10){e.phase='eat';e.timer=1.4;addText(e.x,e.y-e.r-20,'*GULP*','#ffd45e',16);Sfx.play('mimic')}}
+    else if(e.phase==='eat'){spd=0;if(Math.random()<.4)burst(e.x,e.y-10,'#ffd45e',2,80,3);if(e.timer<=0){bait.eaten=true;e.phase='thirst';addText(e.x,e.y-e.r-20,'THIRST!','#ff9a3c',16);Sfx.play('windup')}}
+    else if(e.phase==='thirst'){const ty=H-WALL-e.r,td=ty-e.y;vx=0;vy=td>4?1:0;spd=e.speed*1.6;if(td<=6){e.phase='drink';e.timer=5;banner={text:'He drinks the Vistula',sub:'The sulfur burns inside him. He swells and swells',t:2.4}}}
+    else if(e.phase==='drink'){spd=0;e.swell=1+(1-e.timer/5)*.5;e.tick=(e.tick||0)-dt;
+      if(e.tick<=0){e.tick=.5;const dmg=Math.round(e.maxHp*.05);e.hp-=dmg;e.flash=.08;addText(e.x+rand(-10,10),e.y-e.r,String(dmg),'#9fd0ff',13);particles.push({x:e.x,y:e.y+e.r,vx:rand(-30,30),vy:-60,life:.5,max:.5,c:'#3e7aa8',size:5});if(e.hp<=0){kill(e);return}}
+      if(e.timer<=0){e.swell=0;e.phase='chase';e.timer=3;e.weak=true;e.pinT=2;const dmg=Math.round(e.maxHp*.25);e.hp-=dmg;
+        ring(e.x,e.y,160,['255,240,160','255,170,60','255,110,40']);burst(e.x,e.y,'#ffd45e',60,320,5);burst(e.x,e.y,'#4e9a3e',40,260,4);shake=16;Sfx.last.boom=0;Sfx.play('boom');
+        addText(e.x,e.y-e.r-24,'BURST! -'+dmg,'#ffd45e',20);banner={text:'The dragon bursts',sub:'What is left of him is slow and weak. Finish him',t:2.4};if(e.hp<=0){kill(e);return}}}
+    else if(e.phase==='chase'){chase();if(e.weak)spd*=.6;if(e.timer<=0){e.phase='windup';e.timer=.7;Sfx.play('windup')}}
+    else if(e.phase==='windup'){spd=0;if(e.timer<=0){e.phase='breath';e.timer=.9;e.cycle++;e.fireCd=0}}
+    else if(e.phase==='breath'){spd=0;e.fireCd-=dt;
+      if(e.fireCd<=0){e.fireCd=.18;for(let i=-3;i<=3;i++)enemyShot(e,e.face+i*.13+rand(-.04,.04),300,e.dmg*.45,'#ff7a3c',7);Sfx.play('flame')}
+      if(e.timer<=0){e.phase='chase';e.timer=rand(2,3);if(e.cycle%3===0){const n=18,off=rng()*TAU;for(let i=0;i<n;i++)enemyShot(e,off+i*TAU/n,200,e.dmg*.4,'#ffd45e')}}}
   }else if(e.type==='kchest'){spd=0
   }else if(e.type==='mimic'){chase();if(e.los&&d<200)spd*=1.6}
   else chase();
   const bx=e.x,by=e.y;
   e.x+=vx*spd*dt+e.kvx*dt;e.y+=vy*spd*dt+e.kvy*dt;const decay=Math.max(0,1-dt*8);e.kvx*=decay;e.kvy*=decay;
-  if(e.type==='duck'){e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r)}else resolve(e);
+  if(e.type==='duck'||(e.type==='smok'&&(e.phase==='bait'||e.phase==='thirst'))){e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r)}else resolve(e);
   if((e.type==='boss'||e.type==='rusalka')&&e.phase==='charge'&&Math.hypot(e.x-bx,e.y-by)<spd*dt*.3)e.timer=0;
   if(e.dmg>0&&e.hitCd<=0&&Math.hypot(player.x-e.x,player.y-e.y)<e.r+player.r){damagePlayer(e.dmg,e.type);e.hitCd=.8}
 }

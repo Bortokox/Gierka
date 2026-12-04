@@ -16,16 +16,18 @@ const ETYPES={
   rusalka:{hp:560,speed:140,r:22,dmg:20,c:'#6fd0e0',kb:.85},
   koschei:{hp:650,speed:65,r:24,dmg:22,c:'#d2aaff',kb:.9},
   licho:{hp:620,speed:80,r:26,dmg:22,c:'#b06ad8',kb:.9},
+  boruta:{hp:220,speed:150,r:14,dmg:16,c:'#d8443c',kb:.5},
+  smok:{hp:900,speed:75,r:36,dmg:28,c:'#4e9a3e',kb:.95},
   kiki:{hp:3,speed:215,r:11,dmg:0,c:'#7a9a6a',kb:.3},
   kchest:{hp:70,speed:0,r:16,dmg:0,c:'#8a8fa0',kb:1},
   hare:{hp:40,speed:230,r:11,dmg:0,c:'#b08a5a',kb:.3},
   duck:{hp:45,speed:250,r:11,dmg:0,c:'#3a8a4a',kb:.3}
 };
 // Slavic folklore names for each enemy
-const ENAME={kiki:'Kikimora',kchest:'Iron chest',hare:'Hare',duck:'Duck',grunt:'Utopiec',archer:'Strzyga',swarm:'Błędny ognik',brute:'Leszy',boss:'Baba Jaga',mimic:'Mimic',ghost:'Ghost of a fallen hero',giant:'Olbrzym',rusalka:'Rusałka',koschei:'Koszczej',licho:'Licho'};
+const ENAME={boruta:'Boruta',smok:'Smok Wawelski',kiki:'Kikimora',kchest:'Iron chest',hare:'Hare',duck:'Duck',grunt:'Utopiec',archer:'Strzyga',swarm:'Błędny ognik',brute:'Leszy',boss:'Baba Jaga',mimic:'Mimic',ghost:'Ghost of a fallen hero',giant:'Olbrzym',rusalka:'Rusałka',koschei:'Koszczej',licho:'Licho'};
 // bosses: Baba Jaga on level 5, later bosses counter your strongest stat
-const BOSSES=new Set(['boss','giant','rusalka','koschei','licho']),isBoss=e=>BOSSES.has(e.type);
-const BOSS_INFO={boss:'the witch flies in her mortar',giant:'he swats arrows out of the air',rusalka:'she slips away from your blade',koschei:'his wards turn back spells and arrows',licho:'one eye, and a die for every fate'};
+const BOSSES=new Set(['boss','giant','rusalka','koschei','licho','smok']),isBoss=e=>BOSSES.has(e.type);
+const BOSS_INFO={boss:'the witch flies in her mortar',giant:'he swats arrows out of the air',rusalka:'she slips away from your blade',koschei:'his wards turn back spells and arrows',licho:'one eye, and a die for every fate',smok:'he burns everything, and he is always hungry'};
 const BOSS_RELIC={boss:'witch',giant:'club',rusalka:'comb',koschei:'crown',licho:'eye'};
 const COUNTER={dex:'giant',str:'rusalka',mag:'koschei',luk:'licho'};
 // cursed rooms: an optional door that makes the next room harder, for an extra upgrade
@@ -39,7 +41,7 @@ const CURSE_IDS=Object.keys(CURSES);
 const HUNT=[{type:'kchest',min:2,max:4,sub:'An iron chest hangs on chains here. Something inside it is alive'},
   {type:'hare',min:6,max:9,sub:'The hare from the iron chest is here! Catch it before it escapes'},
   {type:'duck',min:11,max:14,sub:'The duck from the hare is here! Bring it down before it escapes'}];
-const LABEL={kiki:['KIKIMORA','#a8d890'],mimic:['MIMIC','#ffd45e'],ghost:['GHOST','#bfe6ff'],kchest:['IRON CHEST','#c8c8d8'],hare:['HARE','#e0c090'],duck:['DUCK','#9fe0a0']};
+const LABEL={boruta:['BORUTA','#ff6b5e'],kiki:['KIKIMORA','#a8d890'],mimic:['MIMIC','#ffd45e'],ghost:['GHOST','#bfe6ff'],kchest:['IRON CHEST','#c8c8d8'],hare:['HARE','#e0c090'],duck:['DUCK','#9fe0a0']};
 // the graveyard and the village above the cellar
 const NAMES=['Bogdan','Mirosława','Radomir','Wiesława','Dobromir','Ludmiła','Wojsław','Bożena','Świętosław','Dobrawa','Mieszko','Lubomira','Sambor','Radosława','Jarogniew','Zlata'];
 const EPI={str:'the Strong',dex:'the Swift',mag:'the Wise',luk:'the Lucky'};

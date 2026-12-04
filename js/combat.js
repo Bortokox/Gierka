@@ -34,6 +34,7 @@ function hit(e,base,kx,ky,src,pure){
   if(e.shockT>0)dmg*=1+.15*Math.max(1,R('shock'));
   if(e.type==='koschei'&&hunt===4)dmg*=1.5;
   if(p.bardBoss&&isBoss(e))dmg*=1.15;
+  dmg*=feudMult(e);
   const warded=e.type==='koschei'&&e.shieldT>0&&src!==0&&!pure;if(warded)dmg*=.2;
   dmg=Math.max(1,Math.round(dmg));
   e.hp-=dmg;e.flash=.1;const k=1-e.kb;e.kvx+=kx*k;e.kvy+=ky*k;
@@ -87,6 +88,8 @@ function kill(e){
   if(e.type==='duck'){hunt=3;pickups.push({x:e.x,y:e.y,type:'egg',t:999});banner={text:'The duck falls',sub:'It drops an egg',t:2.4,keep:true};log('Shot down the duck')}
   if(e.type==='koschei'&&hunt===4){hunt=5;p.legend=true;STATS.forEach(k=>p.stats[k]++);recalc();p.fortune=p.d.fortuneMax;banner={text:'The Deathless is dead',sub:'You broke the needle. +1 to every stat, and your name will be remembered',t:3.4,keep:true};log("Broke Koschei's needle and slew the Deathless")}
   if(e.type==='kiki')kikiCaught();
+  if(e.type==='boruta')borutaBeaten();
+  feudKill(e);
   welesSoul(e);
   if(big){p.bosses++;p.doom=false;p.bardBoss=false;log(`Slew ${ENAME[e.type]}`);const id=bossRelicFor(e.type);if(id)pickups.push({x:e.x,y:e.y,type:'brelic',id,t:60})}
   if(curse==='volatile'&&!big)blasts.push({x:e.x,y:e.y,t:.8,max:.8});
@@ -106,6 +109,7 @@ function damagePlayer(dmg,from){
     for(const e of enemies){const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy)||1;if(dist<100+e.r)hit(e,td,dx/dist*300,dy/dist*300)}
   }
   if(p.hp<=0){
+    if(p.devilLife){p.devilLife=false;p.hp=Math.round(p.d.maxHp*.5);p.inv=2;shake=12;burst(p.x,p.y,'#ff3b3b',60,300,5);banner={text:'Boruta keeps his word',sub:'You rise again. The devil laughs somewhere in the dark',t:2.4};Sfx.play('devil');log("Rose again by Boruta's pact");projs=projs.filter(q=>q.owner==='p');return}
     if(R('phoenix')){p.relics.phoenix=0;p.usedPhoenix=true;p.hp=Math.round(p.d.maxHp*.5);p.inv=2;shake=12;
       burst(p.x,p.y,'#ff7043',60,300,5);burst(p.x,p.y,'#ffd45e',30,200,4);banner={text:'Reborn',sub:'The Firebird Feather burns away',t:2};Sfx.play('revive');log('Reborn from the Firebird Feather');
       for(const e of enemies){const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy)||1;if(dist<160){e.kvx+=dx/dist*500*(1-e.kb);e.kvy+=dy/dist*500*(1-e.kb)}}

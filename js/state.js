@@ -11,7 +11,7 @@ let state='title',player,level,kills,enemies,projs,effects,pickups,particles,tex
 const blocked=new Uint8Array(GW*GH),flow=new Int16Array(GW*GH),bfsQ=new Int32Array(GW*GH);
 const keys={},mouse={x:W/2,y:H/2,down:false};
 
-function newPlayer(){const stats={str:1,dex:1,mag:1,luk:1},d=derived(stats);d.critMult=2;return{x:W/2,y:H/2,r:13,stats,d,hp:d.maxHp,mana:d.maxMana,weapon:0,cd:0,inv:0,aim:0,swing:0,relics:{},usedPhoenix:false,shieldCd:0,dashT:0,dashCd:0,dashX:0,dashY:0,fortune:1,mimicDebt:false,lastHitW:-1,comboWin:0,combo:-1,comboT:0,hpMult:1,fus:new Set(),swingN:0,arrowN:0,lastAtkW:-1,bosses:0,secrets:0,legend:false,name:'',aff:{str:0,dex:0,mag:0},affN:{str:0,dex:0,mag:0},usage:[0,0,0],extraPick:0,combos:0,reactions:0,lastHitBy:'',jinxT:0,dashHit:new Set(),chillT:0,trapKills:0,ward:0,wardUp:false,spite:false,doom:false,metFate:false,noonCurse:null,riddles:new Set(),stolen:-1,god:null,godN:0,bardBoss:false,fern:false}}
+function newPlayer(){const stats={str:1,dex:1,mag:1,luk:1},d=derived(stats);d.critMult=2;return{x:W/2,y:H/2,r:13,stats,d,hp:d.maxHp,mana:d.maxMana,weapon:0,cd:0,inv:0,aim:0,swing:0,relics:{},usedPhoenix:false,shieldCd:0,dashT:0,dashCd:0,dashX:0,dashY:0,fortune:1,mimicDebt:false,lastHitW:-1,comboWin:0,combo:-1,comboT:0,hpMult:1,fus:new Set(),swingN:0,arrowN:0,lastAtkW:-1,bosses:0,secrets:0,legend:false,name:'',aff:{str:0,dex:0,mag:0},affN:{str:0,dex:0,mag:0},usage:[0,0,0],extraPick:0,combos:0,reactions:0,lastHitBy:'',jinxT:0,dashHit:new Set(),chillT:0,trapKills:0,ward:0,wardUp:false,spite:false,doom:false,metFate:false,noonCurse:null,riddles:new Set(),stolen:-1,god:null,godN:0,bardBoss:false,fern:false,pacts:0,debts:[],devilDmg:1,devilFortune:0,devilLife:false,devilCurses:0,collecting:null,sheep:false,house:'',gen:0,heirOf:null,feud:null,feudKills:0}}
 const R=id=>player.relics[id]||0;
 function recalc(){
   const old=player.d,d=derived(player.stats);
@@ -24,7 +24,7 @@ function recalc(){
   if(R('eye'))d.crit+=.25;
   for(const f of FUSIONS)if(!player.fus.has(f.id)&&fusOk(player.stats,f)){player.fus.add(f.id);fusionNews.push(f);log('Fusion awakened: '+f.name)}
   if(fusionNews.length&&state==='play')flushFusion();
-  d.maxHp+=10*V('herb');d.fortuneMax+=V('shrine');
+  d.maxHp+=10*V('herb');d.fortuneMax+=V('shrine')+(player.devilFortune||0);
   d.maxHp=Math.max(1,Math.round(d.maxHp*player.hpMult));
   d.critMult=R('clover')?2.5:2;
   player.d=d;
@@ -35,11 +35,11 @@ const V=k=>daily?0:vil[k]||0;
 const heroTitle=()=>(player.name||'A nameless hero')+' '+EPI[domStat()];
 const killerName=()=>player.lastHitBy?(ENAME[player.lastHitBy]||player.lastHitBy):'the dark';
 function fusionList(){const fl=FUSIONS.filter(f=>F(f.id));return fl.length?`<div class="rlist">${fl.map(f=>`<div><span><b style="color:${f.c}">${f.name}</b> · ${f.desc}</span></div>`).join('')}</div>`:''}
-const dmgMult=()=>(1+.05*V('smith'))*(R('glass')?1.4:1)*(R('berserk')&&player.hp<player.d.maxHp*.4?1.5:1);
+const dmgMult=()=>(player.devilDmg||1)*(1+.05*V('smith'))*(R('glass')?1.4:1)*(R('berserk')&&player.hp<player.d.maxHp*.4?1.5:1);
 function newGame(d=false){
   daily=d;dailyKey=today();player=newPlayer();level=1;kills=0;runLog=[];lastAdapt=-1;pendingCurse=null;bonusPick=false;hunt=0;
   player.name=NAMES[Math.floor(Math.random()*NAMES.length)];recalc();player.hp=player.d.maxHp;player.fortune=Math.min(player.d.fortuneMax,1+V('shrine'));
-  player.spite=dom.grudge>=3;rollFern();
+  player.spite=dom.grudge>=3;rollFern();rollSheep();startHeir();
   ghostRec=daily?null:loadGhost();ghostLevel=-1;
   if(ghostRec&&ghostRec.level>=3){const c=[];for(let l=2;l<=Math.min(ghostRec.level,14);l++)if(l%5)c.push(l);ghostLevel=c[Math.floor(Math.random()*c.length)]}
   startLevel();runPerks();
@@ -52,4 +52,4 @@ function favIdx(){const u=player.usage;return u[1]>u[0]&&u[1]>=u[2]?1:u[2]>u[0]&
 function adaptFav(){const u=player.usage,t=u[0]+u[1]+u[2];if(t<40)return -1;const f=favIdx();return u[f]/t>.45?f:-1}
 const weaponShare=i=>{const u=player.usage,t=u[0]+u[1]+u[2];return t<20?0:u[i]/t};
 const domStat=()=>STATS.reduce((a,k)=>player.stats[k]>player.stats[a]?k:a,'str');
-function bossFor(n){if(n%5)return null;if(n===5)return'boss';if(n>=10&&hunt===4)return'koschei';return COUNTER[domStat()]}
+function bossFor(n){if(n%5)return null;if(n===5)return'boss';if(n>=10&&hunt===4)return'koschei';if(n===10)return'smok';return COUNTER[domStat()]}
