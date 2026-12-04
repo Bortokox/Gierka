@@ -95,6 +95,7 @@ function damagePlayer(dmg,from){
   const p=player;if(p.inv>0||state!=='play')return;
   if(R('shield')&&p.shieldCd<=0){p.shieldCd=8;p.inv=.5;addText(p.x,p.y-20,'Blocked','#ffe08a',15);burst(p.x,p.y,'#ffe08a',16,180,3);Sfx.play('block');return}
   if(p.wardUp){p.wardUp=false;p.inv=.6;addText(p.x,p.y-20,'Warded','#e0b070',15);burst(p.x,p.y,'#c8a070',18,180,3);Sfx.play('block');return}
+  if(Math.random()<.04*V('armor')){p.inv=.4;addText(p.x,p.y-20,'Armor','#c8d0e0',15);burst(p.x,p.y,'#c8d0e0',12,160,3);Sfx.play('block');return}
   if(p.jinxT<=0&&Math.random()<p.d.dodge){addText(p.x,p.y-20,'Dodge','#ffd45e',15);p.inv=.3;Sfx.play('dodge');return}
   dmg=Math.round(dmg);if(from)p.lastHitBy=from;
   if(R('crown')&&p.mana>=1){const a=Math.min(dmg,Math.floor(p.mana));p.mana-=a;dmg-=a;addText(p.x+16,p.y-34,'-'+a+' mana','#7d9bff',13);if(dmg<=0){p.inv=.6;Sfx.play('block');return}}

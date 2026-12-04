@@ -16,7 +16,8 @@ addEventListener('keydown',e=>{
   else if(state==='talk'){const i=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(i>=0)talkChoice(i);if(e.code==='Escape')talkEsc()}
   else if(state==='upgrade'){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0)choose(i);if(e.code==='KeyR')reroll('upgrade')}
   else if(state==='shop'){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0)buy(i);if(e.code==='Escape'||e.code==='KeyF')setState('play')}
-  else if(state==='village'){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0)build(Object.keys(BUILD)[i]);if(e.code==='Escape')setState('title')}
+  else if(state==='lesson'||state==='altar'){const i=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(i>=0)(state==='lesson'?takeLesson:takeAltar)(i)}
+  else if(state==='village'){const i=['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6'].indexOf(e.code);if(i>=0)build(Object.keys(BUILD)[i]);if(e.code==='Escape')setState('title')}
   else if(state==='bossrelic'){if(e.code==='Digit1'||e.code==='Enter')takeBoss(true);else if(e.code==='Digit2'||e.code==='Escape')takeBoss(false)}
   else if(state==='relic'&&!gambling){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0)chooseRelic(i);if(e.code==='KeyR')reroll('relic');if(e.code==='KeyG')gamble()}
   if(e.code==='KeyN'&&!e.repeat)setMusic(!Music.on);
@@ -34,6 +35,8 @@ cv.addEventListener('wheel',e=>{if(state!=='play')return;e.preventDefault();cycl
 overlay.addEventListener('click',e=>{
   const op=e.target.closest('[data-opt]');if(op)return talkChoice(+op.dataset.opt);
   const c=e.target.closest('[data-card]');if(c)return choose(+c.dataset.card);
+  const ls=e.target.closest('[data-lesson]');if(ls)return takeLesson(+ls.dataset.lesson);
+  const al=e.target.closest('[data-altar]');if(al)return takeAltar(+al.dataset.altar);
   const bd=e.target.closest('[data-build]');if(bd)return build(bd.dataset.build);
   const by=e.target.closest('[data-buy]');if(by)return buy(+by.dataset.buy);
   const rc=e.target.closest('[data-relic]');if(rc&&!gambling)return chooseRelic(+rc.dataset.relic);

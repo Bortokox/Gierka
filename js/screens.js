@@ -38,6 +38,23 @@ function renderVillage(){
     <button class="btn" data-act="title">Back · Esc</button>`;
   (overlay.querySelector('.card:not([disabled])')||overlay.querySelector('.btn')).focus();
 }
+// Village perks at the start of a run: the Library's lesson, then the Ancestors' Altar.
+let altarCards=[];
+function runPerks(){if(V('library')&&!player.lesson)openLesson();else if(V('altar')&&!player.altar)openAltar();else setState('play')}
+function openLesson(){
+  state='lesson';mouse.down=false;overlay.className='';const n=V('library');
+  overlay.innerHTML=`<h2>The Library</h2><p>The village scribe has copied out the deeds of older heroes for you. Study one path before you go down: +${n} to a stat of your choice.</p><div class="cards">${STATS.map((s,i)=>`<button class="card" data-lesson="${i}" style="--c:${SI[s].c}"><span class="k">${i+1}</span><div class="t">${SI[s].name}</div><p>${s==='str'?'Sword damage and health':s==='dex'?'Bow damage, attack speed and movement':s==='mag'?'Spell damage, blast size and mana':'Crits, dodge, drops and fortune'}</p><p style="color:#9df59d">${SI[s].short} ${player.stats[s]} → ${player.stats[s]+n}</p></button>`).join('')}</div>`;
+  overlay.querySelector('.card').focus();
+}
+function takeLesson(i){if(state!=='lesson'||!STATS[i])return;const s=STATS[i];player.stats[s]+=V('library');player.lesson=true;recalc();player.hp=player.d.maxHp;player.mana=player.d.maxMana;Sfx.play('select');log(`Studied the way of ${SI[s].name.toLowerCase()} in the village library`);runPerks()}
+function openAltar(){
+  const pool=shuffle(relicPool()),choose=V('altar')>1;
+  if(!choose){player.altar=true;const id=pool[0];if(id){grantRelic(id,false);log(`The ancestors gave you ${RELICS[id].name}`);setBanner({text:"The ancestors' gift",sub:`${RELICS[id].name}: ${RELICS[id].desc(R(id))}`,t:3,keep:true})}return setState('play')}
+  altarCards=pool.slice(0,3);state='altar';mouse.down=false;overlay.className='';
+  overlay.innerHTML=`<h2>The Ancestors' Altar</h2><p>You light a candle for the dead, as the village does on Dziady night. The ancestors offer you one gift to carry down.</p><div class="cards">${altarCards.map((id,i)=>{const r=RELICS[id];return`<button class="card" data-altar="${i}" style="--c:${r.c}"><span class="k">${i+1}</span><div class="t">${glyph(id)}${r.name}</div><div class="r">Relic</div><p>${r.desc(1)}</p></button>`}).join('')}</div>`;
+  overlay.querySelector('.card').focus();
+}
+function takeAltar(i){if(state!=='altar'||!altarCards[i])return;const id=altarCards[i];player.altar=true;grantRelic(id,false);log(`The ancestors gave you ${RELICS[id].name}`);setState('play')}
 function build(k){const b=BUILD[k];if(!b||state!=='village')return;const l=vil[k]||0;if(l>=b.cost.length||vil.silver<b.cost[l])return;vil.silver-=b.cost[l];vil[k]=l+1;saveVil();Sfx.play('relic');renderVillage()}
 function comboList(){return`<div class="rlist">${COMBOS.map(c=>`<div><span><b style="color:${c.c}">${c.name}</b> · ${c.desc}</span></div>`).join('')}</div>`}
 const fortuneLine=()=>`<p style="color:#ffd45e">Fortune: ${player.fortune} / ${player.d.fortuneMax}</p>`;

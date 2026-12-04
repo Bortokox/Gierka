@@ -42,7 +42,7 @@ function newGame(d=false){
   player.spite=dom.grudge>=3;rollFern();
   ghostRec=daily?null:loadGhost();ghostLevel=-1;
   if(ghostRec&&ghostRec.level>=3){const c=[];for(let l=2;l<=Math.min(ghostRec.level,14);l++)if(l%5)c.push(l);ghostLevel=c[Math.floor(Math.random()*c.length)]}
-  startLevel();setState('play');
+  startLevel();runPerks();
 }
 function reseed(tag){rng=daily?mulberry32(hashStr(dailyKey+'|'+tag+'|'+(seedCount++))):Math.random}
 const log=t=>runLog.push({lv:level,t});

@@ -166,8 +166,11 @@ Each death also brings home **silver**: 3 per level reached, 15 per boss, 8 per 
 | Smithy | 3 | +5% damage with every weapon | 20 / 45 / 80 |
 | Shrine of Mokosh | 2 | +1 max fortune, and start each run with 1 more fortune | 25 / 60 |
 | Herbalist | 3 | +10 max HP | 15 / 35 / 70 |
+| Armorer | 3 | 4% chance to block any hit completely | 30 / 60 / 100 |
+| Library | 2 | Start each run with +1 to a stat you choose | 40 / 90 |
+| Ancestors' Altar | 2 | Start each run with a relic: random at level 1, your pick of three at level 2 | 50 / 120 |
 
-Village bonuses do not apply in the daily dungeon, so daily runs stay fair. The graveyard, village and silver are saved in this browser.
+Building everything costs 840 silver. Village bonuses do not apply in the daily dungeon, so daily runs stay fair. The graveyard, village and silver are saved in this browser.
 
 ## Daily dungeon
 

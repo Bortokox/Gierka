@@ -115,6 +115,9 @@ const SPR={
     needle:sprite(['........y','.......yk','......mk.','.....mk..','....mk...','...mk....','..mk.....','.mk......','m........']),
     smith:sprite(['.........','.........','kkkkkkkk.','kmmmmmmmk','.kmmmmmk.','...kmk...','...kmk...','.kkmmmkk.','.kkkkkkk.']),
     shrine:sprite(['...kyk...','..kyyyk..','..knnnk..','..knenk..','..knnnk..','..kNnNk..','..knnnk..','.kkkkkkk.','kxxxxxxxk'],{pal:{e:'#ffd45e'}}),
+    armor:sprite(['.kkkkkkk.','kmmmmmmmk','kmMmMmMmk','kmmmmmmmk','kmMmMmMmk','.kmmmmmk.','.kmMmMmk.','..kmmmk..','...kkk...']),
+    library:sprite(['.........','.kkkkkkk.','kxxxkxxxk','kxXxkxXxk','kxxxkxxxk','kxXxkxXxk','kxxxkxxxk','.kkkkkkk.','.........']),
+    altar:sprite(['....y....','...yoy...','....w....','....w....','...kwk...','.kkkkkkk.','kDDDDDDDk','kDdDdDdDk','kkkkkkkkk']),
     herb:sprite(['.f..f..f.','..f.f.f..','...fff...','..kkkkk..','.knnnnnk.','.knNnNnk.','.knnnnnk.','..knnnk..','...kkk...']),
     eye:sprite(['.........','..kkkkk..','.kwwwwwk.','kwweeewwk','kwekkkewk','kwweeewwk','.kwwwwwk.','..kkkkk..','.........'],{pal:{e:'#b06ad8'}})
   }

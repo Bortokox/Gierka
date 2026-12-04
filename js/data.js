@@ -45,7 +45,10 @@ const NAMES=['Bogdan','Mirosława','Radomir','Wiesława','Dobromir','Ludmiła','
 const EPI={str:'the Strong',dex:'the Swift',mag:'the Wise',luk:'the Lucky'};
 const BUILD={smith:{name:'Smithy',c:'#ff6b5e',cost:[20,45,80],desc:l=>`+${5*l}% damage with every weapon`},
   shrine:{name:'Shrine of Mokosh',c:'#ffd45e',cost:[25,60],desc:l=>`+${l} max fortune, and you start with ${l} more`},
-  herb:{name:'Herbalist',c:'#6be07a',cost:[15,35,70],desc:l=>`+${10*l} max HP`}};
+  herb:{name:'Herbalist',c:'#6be07a',cost:[15,35,70],desc:l=>`+${10*l} max HP`},
+  armor:{name:'Armorer',c:'#c8d0e0',cost:[30,60,100],desc:l=>`${4*l}% chance to block any hit`},
+  library:{name:'Library',c:'#7ec8ff',cost:[40,90],desc:l=>`start each run with +${l} to a stat of your choice`},
+  altar:{name:"Ancestors' Altar",c:'#e08cff',cost:[50,120],desc:l=>l>1?'start each run with a relic: choose one of three':'start each run with a random relic'}};
 // the dungeon adapts to your favourite weapon
 const ADAPT=[{archer:2.2,swarm:1.4,txt:'your sword: more Strzygi keep their distance'},{swarm:2,brute:1.6,txt:'your bow: more wisps and Leshy'},{archer:1.6,brute:1.8,txt:'your magic: more Leshy and Strzygi'}];
 // Combos: hit an enemy, then switch to the NEXT weapon (Sword → Bow → Arcane → Sword) within the window
