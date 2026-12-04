@@ -131,3 +131,8 @@ body.big #wrap,body.touch.big #wrap{position:fixed;inset:0;width:auto;height:aut
 body.big canvas{object-fit:contain}
 #wrap:fullscreen{width:100%;height:100%}
 #touch [data-t="full"]{top:calc(21% + 54px);right:10px;min-width:44px;min-height:44px;border-radius:8px;font-size:18px}
+/* the full-screen button in the corner of every menu; in a room the touch buttons or the header have it */
+#fsc{position:absolute;top:8px;right:8px;z-index:4;width:44px;height:44px;border-radius:8px;border:2px solid #ffffff50;background:#000a;color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+#fsc:hover,#fsc:focus-visible{border-color:var(--amber);color:var(--amber);outline:none}
+#fsc.on{border-color:var(--amber);color:var(--amber)}
+#overlay.hidden~#fsc{display:none}

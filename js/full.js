@@ -4,7 +4,8 @@
 'use strict';
 const wrapEl=document.getElementById('wrap'),fullBtn=document.getElementById('full');
 const isFull=()=>document.body.classList.contains('big');
-function fullLabel(){fullBtn.textContent=isFull()?'Leave full screen':'Full screen';
+const fscBtn=document.getElementById('fsc');
+function fullLabel(){fullBtn.textContent=isFull()?'Leave full screen':'Full screen';fscBtn.title=isFull()?'Leave full screen':'Full screen';fscBtn.setAttribute('aria-label',fscBtn.title);fscBtn.classList.toggle('on',isFull());
   const b=overlay.querySelector('[data-act="full"]');if(b)b.textContent=isFull()?'Leave full screen':'Full screen'}
 function enterFull(){
   document.body.classList.add('big');fullLabel();
@@ -21,7 +22,7 @@ function toggleFull(){isFull()?leaveFull():enterFull()}
 // Leaving real full screen with the system's back gesture or Esc also leaves the game's full-screen layout.
 const fsChange=()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement&&isFull()&&fsWas)leaveFull();fsWas=!!(document.fullscreenElement||document.webkitFullscreenElement)};
 let fsWas=false;document.addEventListener('fullscreenchange',fsChange);document.addEventListener('webkitfullscreenchange',fsChange);
-fullBtn.addEventListener('click',toggleFull);
+fullBtn.addEventListener('click',toggleFull);fscBtn.addEventListener('click',toggleFull);
 overlay.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='full')return toggleFull();
   // starting a run on a touch screen goes full screen; the tap itself is what lets the browser allow it
