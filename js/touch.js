@@ -1,4 +1,5 @@
-// Touch controls for phones and tablets. They switch on by themselves the first time the screen is touched.
+// Touch controls for phones and tablets. They switch on by themselves on a phone or tablet, or the first time the
+// screen is touched, and Settings can force them on or off.
 // Left thumb: a floating stick to walk. Right thumb: hold to attack the nearest enemy, or drag to aim.
 // Buttons: dash, next weapon, talk (only near someone to talk or trade with) and pause.
 'use strict';
@@ -10,12 +11,22 @@ touchEl.innerHTML=`<div class="stick" data-s="move"><i></i></div><div class="sti
   <button type="button" data-t="dash">Dash</button>
   <button type="button" data-t="talk" hidden>Talk</button>`;
 const STICK_R=52,DEAD=10;
-function touchOn(){
-  if(touch.on)return;touch.on=true;document.body.classList.add('touch');
-  if(state==='title')setState('title');
+// Several signs, because browsers disagree: some phones report a fine pointer, especially inside a frame.
+function touchLikely(){
+  try{const mq=q=>matchMedia(q).matches,n=navigator;
+    return mq('(pointer:coarse)')||mq('(any-pointer:coarse)')||/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(n.userAgent)||n.platform==='MacIntel'&&n.maxTouchPoints>1}
+  catch(e){return false}
 }
-if(matchMedia('(pointer:coarse)').matches)touch.on=true,document.body.classList.add('touch');
-addEventListener('touchstart',touchOn,{passive:true});
+function setTouch(on){
+  touch.on=on;document.body.classList.toggle('touch',on);if(!on)stickUp();
+  // swap only the controls list, so a button being tapped on the title screen is not replaced under the finger
+  const k=overlay.querySelector('.keys');if(k&&state==='title')k.outerHTML=controlsHtml();
+}
+function touchOn(){if(!touch.on&&SET.touch!=='off')setTouch(true)}
+setTouch(SET.touch==='on'||SET.touch!=='off'&&touchLikely());
+addEventListener('touchstart',touchOn,{passive:true,capture:true});
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touchOn()},{capture:true});
+overlay.addEventListener('click',e=>{const b=e.target.closest('[data-touchset]');if(!b)return;SET.touch=b.dataset.touchset;saveSet();setTouch(SET.touch==='on'||SET.touch==='auto'&&touchLikely());openSettings()});
 
 function stickEl(k){return touchEl.querySelector(`[data-s="${k}"]`)}
 function showStick(k,s){const el=stickEl(k),r=touchEl.getBoundingClientRect();

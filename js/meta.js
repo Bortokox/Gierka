@@ -2,7 +2,7 @@
 'use strict';
 
 // ---------- settings ----------
-const SET={music:60,sfx:100,shake:true,flash:true,warn:false,cb:false,speed:1};
+const SET={music:60,sfx:100,shake:true,flash:true,warn:false,cb:false,speed:1,touch:'auto'};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('gierka_settings')||'{}'))}catch(e){}
 const saveSet=()=>{try{localStorage.setItem('gierka_settings',JSON.stringify(SET))}catch(e){}};
 // Colour-blind-safe stat and weapon colours (after the Okabe-Ito palette).
@@ -25,6 +25,7 @@ function openSettings(){
     ${tog('shake','Screen shake','The screen shakes on big hits and explosions')}${tog('flash','Screen flashes','White and red flashes when you hit hard or get hurt')}
     ${tog('warn','Attack warnings','A red ring around enemies that are about to attack')}${tog('cb','Colour-blind-safe colours','Orange, sky blue, pink and yellow for the four stats and weapons')}
     <div class="set"><span><b>Game speed</b>Slower gives you more time to react</span><div class="fort">${[1,.85,.75].map(v=>`<button class="btn alt${SET.speed===v?' on':''}" data-speed="${v}">${Math.round(v*100)}%</button>`).join('')}</div></div>
+    <div class="set"><span><b>Touch controls</b>On-screen sticks and buttons. Auto shows them on phones and tablets, or once you touch the screen</span><div class="fort">${['auto','on','off'].map(v=>`<button class="btn alt${SET.touch===v?' on':''}" data-touchset="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div></div>
     <div class="set"><span><b>The first lesson</b>The Domowik teaches the basics in the first room of a new player's first run</span><div class="fort"><button class="btn alt" data-tutset="1">${tutDone()?'Show it on my next run':'It will show on your next run'}</button></div></div></div>
     <button class="btn" data-act="meta-back">Back · Esc</button>`;
   overlay.querySelector('.btn').focus();
@@ -127,7 +128,6 @@ function openBook(){
     ${BOOK.map(([title,list])=>`<h3 class="bookh">${title}</h3><div class="book">${list.map(([id,name,lore,tip])=>{const seen=book[id],[img,dark]=bookImg(id);
       return seen?`<div class="page"><img src="${img}" alt=""><div><b>${name}</b><p>${lore}</p><p class="tip">${tip}</p></div></div>`
         :`<div class="page locked"><img src="${dark}" alt=""><div><b>???</b><p>Not met yet.</p></div></div>`}).join('')}</div>`).join('')}
-    <div class="set"><span><b>The first lesson</b>The Domowik teaches the basics in the first room of a new player's first run</span><div class="fort"><button class="btn alt" data-tutset="1">${tutDone()?'Show it on my next run':'It will show on your next run'}</button></div></div></div>
     <button class="btn" data-act="meta-back">Back · Esc</button>`;
   overlay.querySelector('.btn').focus();overlay.scrollTop=0;
 }

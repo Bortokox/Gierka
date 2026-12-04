@@ -44,7 +44,7 @@ All graphics are original pixel art defined in the code as character grids (see 
 
 After you clear a room, walk through a door in the top wall to go on. You then choose your upgrade.
 
-**On a phone or tablet**, touch controls switch on by themselves the first time you touch the screen. Turn the phone sideways for the biggest view.
+**On a phone or tablet**, touch controls switch on by themselves. If they do not, touch the screen once, or set **Touch controls** to **On** in Settings (where **Off** hides them on a touch-screen laptop). Turn the phone sideways for the biggest view.
 
 | Touch | Action |
 | --- | --- |
