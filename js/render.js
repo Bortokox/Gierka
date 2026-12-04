@@ -180,6 +180,7 @@ function draw(){
     drawSpr(k.type==='coin'?SPR.coin:k.type==='relic'?SPR.chest:k.type==='brelic'?SPR.bchest:k.type==='hp'?SPR.potionHp:SPR.potionMp,k.x,k.y+Math.round(bob),k.type==='relic'||k.type==='brelic'?3:2.5)}
   for(const s of pending){const t=1-s.t/s.max,r=ETYPES[s.type].r;pixRing(s.x,s.y,r+18*(1-t),4,4,`rgba(185,166,255,${.3+t*.6})`);pix(s.x,s.y,r,4,(dx,dy,ix,iy)=>Math.hypot(dx,dy)<r&&(ix+iy)%2===0?`rgba(120,90,220,${t*.6})`:null)}
   for(const h of hazards){const a=Math.min(1,h.t/.5),fl=Math.floor(performance.now()/90);pix(h.x,h.y,h.r,4,(dx,dy,ix,iy)=>{const d=Math.hypot(dx,dy);if(d>h.r)return null;const n=(ix*7+iy*13+fl)%5;return h.poison?(n===0?`rgba(200,255,150,${a*.8})`:n<3?`rgba(110,200,60,${a*.6})`:d<h.r*.6?`rgba(60,130,40,${a*.5})`:null):n===0?`rgba(255,233,138,${a})`:n<3?`rgba(255,154,60,${a*.85})`:d<h.r*.6?`rgba(224,74,42,${a*.7})`:null})}
+  drawTraps();
   if(secret)drawSecret();
   if(illuCv&&secret&&secret.kind==='mag'&&secret.fade>0){ctx.globalAlpha=clamp(secret.fade,0,1);ctx.drawImage(illuCv,0,0);ctx.globalAlpha=1;
     if(!secret.open){const r=secret.rect;if(Math.floor(performance.now()/90)%23===0){ctx.fillStyle='rgba(190,150,255,.25)';ctx.fillRect(r.x,r.y,r.w,r.h)}ctx.fillStyle='rgba(200,160,255,.75)';for(let i=0;i<6;i++)if(Math.random()<.5)ctx.fillRect(Math.round(rand(r.x,r.x+r.w-4)/4)*4,Math.round(rand(r.y,r.y+r.h-4)/4)*4,4,4)}}

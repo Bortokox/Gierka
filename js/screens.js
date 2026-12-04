@@ -24,7 +24,7 @@ function journal(){
   const killer=killerName();
   const ev=runLog.slice(-14).map(x=>`<li><b>Level ${x.lv}</b> · ${x.t}</li>`).join('');
   return`<div class="scroll"><img class="portrait" src="${heroSprite(p.stats).img.toDataURL()}" alt=""><h3>The tale of this run</h3><p>${heroTitle()}, a hero of ${SI[dom].name.toLowerCase()} (${STATS.map(s=>SI[s].short+' '+p.stats[s]).join(', ')}) went down to level ${level} of the cellar and was slain by ${killer}.</p>
-    <p>${kills} enemies slain · ${p.combos} combos · ${p.reactions} elemental reactions${p.fus.size?` · fusions: ${FUSIONS.filter(f=>p.fus.has(f.id)).map(f=>f.name).join(', ')}`:''}${tot?` · favourite weapon: ${WEAPONS[fw].name} (${Math.round(u[fw]/tot*100)}% of hits)`:''}.</p>${p.legend?'<p><b>Slayer of Koszczej the Deathless.</b></p>':''}${ev?`<ul>${ev}</ul>`:''}</div>`;
+    <p>${kills} enemies slain · ${p.combos} combos · ${p.reactions} elemental reactions${p.trapKills?` · ${p.trapKills} lured into traps`:''}${p.fus.size?` · fusions: ${FUSIONS.filter(f=>p.fus.has(f.id)).map(f=>f.name).join(', ')}`:''}${tot?` · favourite weapon: ${WEAPONS[fw].name} (${Math.round(u[fw]/tot*100)}% of hits)`:''}.</p>${p.legend?'<p><b>Slayer of Koszczej the Deathless.</b></p>':''}${ev?`<ul>${ev}</ul>`:''}</div>`;
 }
 function graveyard(){
   const g=loadGraves();if(!g.length)return'';const img=SPR.tomb.img.toDataURL();

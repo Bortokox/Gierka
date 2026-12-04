@@ -31,7 +31,8 @@ const COUNTER={dex:'giant',str:'rusalka',mag:'koschei',luk:'licho'};
 const CURSES={dark:{name:'Darkness',desc:'the torches die and you see only a small circle around you'},
   noheal:{name:'Famine',desc:'no potions drop and nothing heals you'},
   volatile:{name:'Volatile dead',desc:'slain enemies explode after a moment'},
-  frenzy:{name:'Frenzy',desc:'enemies move and attack 35% faster'}};
+  frenzy:{name:'Frenzy',desc:'enemies move and attack 35% faster'},
+  snares:{name:'Snares',desc:'the floor is riddled with extra traps'}};
 const CURSE_IDS=Object.keys(CURSES);
 // the hunt for Koschei's death: the needle is in an egg, in a duck, in a hare, in an iron chest
 const HUNT=[{type:'kchest',min:2,max:4,sub:'An iron chest hangs on chains here. Something inside it is alive'},

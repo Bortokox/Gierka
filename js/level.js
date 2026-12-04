@@ -62,7 +62,7 @@ function startLevel(){
   adapt=level>=3&&!levelBoss?adaptFav():-1;
   obstacles=genObstacles();secret=null;
   if(!levelBoss&&level>=2&&rng()<.5){let k=STATS[randi(0,3)];if(k==='mag'&&!obstacles.length)k='luk';secret=makeSecret(k)}
-  buildGrid();renderFloor();
+  genTraps();buildGrid();renderFloor();
   player.x=W/2;player.y=H/2;player.cd=.3;player.inv=1;
   enemies=[];projs=[];effects=[];pickups=[];particles=[];texts=[];pending=[];delayed=[];blasts=[];doors=null;merchant=null;
   spawnQueue=buildWave(level);spawnTimer=1;cleared=false;clearTimer=0;shake=0;flowTimer=0;player.dashT=0;
@@ -77,6 +77,7 @@ function startLevel(){
   if(level===ghostLevel&&ghostRec){spawnQueue.unshift('ghost');subs.push(`The ghost of ${ghostRec.name||'a fallen hero'} haunts this room`);Sfx.play('ghost')}
   if(!levelBoss&&hunt<3){const h=HUNT[hunt];if(level>=h.min&&(rng()<.45||level>=h.max||level%5===4)){spawnQueue.unshift(h.type);subs.push(h.sub)}}
   if(secret)subs.push('You sense a secret in this room');
+  if(traps.length&&level===2)subs.push('Beware the traps. They hurt enemies too');
   banner.sub=subs.join(' · ');
   flushFusion();
 }

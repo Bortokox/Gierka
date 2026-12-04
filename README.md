@@ -1,6 +1,6 @@
 # Gierka
 
-A top-down 2D roguelike set in Slavic folklore, running in the browser. Beneath an old village lies a cursed cellar. Fight utopce, strzygi, will-o'-wisps and leshy with a sword, a bow and arcane magic. Chain the weapons into combos, spend your luck as fortune, set off elemental reactions, and face a boss every fifth level. The dungeon learns how you fight, secrets open only to the right stat, the ghost of your last hero waits for you below, and somewhere in the cellar lies the needle that holds Koschei's death. You have one life, but the village above remembers every hero.
+A top-down 2D roguelike set in Slavic folklore, running in the browser. Beneath an old village lies a cursed cellar. Fight utopce, strzygi, will-o'-wisps and leshy with a sword, a bow and arcane magic. Chain the weapons into combos, spend your luck as fortune, set off elemental reactions, lure enemies onto traps, and face a boss every fifth level. The dungeon learns how you fight, secrets open only to the right stat, the ghost of your last hero waits for you below, and somewhere in the cellar lies the needle that holds Koschei's death. You have one life, but the village above remembers every hero.
 
 ## How to play
 
@@ -119,6 +119,7 @@ When a room is cleared, a door opens in the top wall. Sometimes a second, **curs
 | Famine | No potions drop and nothing heals you |
 | Volatile dead | Slain enemies explode after a short warning |
 | Frenzy | Enemies move and attack 35% faster |
+| Snares | The floor is riddled with three extra traps |
 
 Clear a cursed room and you get an extra upgrade pick and +1 fortune.
 
@@ -171,6 +172,24 @@ Village bonuses do not apply in the daily dungeon, so daily runs stay fair. The 
 ## Daily dungeon
 
 Choose **Daily dungeon** on the title screen to play the same rooms as everyone else today: the room layouts, enemy waves, doors, merchant visits and card offers come from a seed based on the date. Your best level for each day is saved in this browser only. A shared leaderboard would need a server, so it is not included.
+
+## Traps
+
+From level 2, the cellar floor hides traps. They don't care who steps on them: they hurt **you and the enemies alike**, and enemies walk straight over them, so lure them in.
+
+| Trap | From level | What it does |
+| --- | --- | --- |
+| Spike plate | 2 | Rattles for a moment, then spikes shoot up. Takes 40% of an enemy's health |
+| Fire vent | 3 | Glows, then blasts a column of flame. Sets enemies burning |
+| Frost rune | 4 | A sun wheel carved into the floor. Step on it (or let an enemy step on it) and it bursts after half a second, slowing everyone caught and chilling you (40% slower for 2 seconds). Recharges after 7 seconds |
+
+- Traps set off **elemental reactions**: a frost rune next to a fire vent makes steam, and a shocked enemy on a frost rune shatters.
+- Bosses take only a small share of trap damage. The duck flies over every trap, and ghosts float over spikes and runes.
+- A dash makes you invulnerable, so you can dash over a trap as it fires.
+- Traps go quiet once the room is cleared.
+- The run journal counts the enemies you lured into traps.
+
+There is one trap on level 2, and one more every third level, up to five. Boss rooms have two.
 
 ## Enemies
 
@@ -262,6 +281,7 @@ js/input.js       keyboard and mouse
 js/screens.js     overlay screens: title, pause, death, upgrades, relics, shop, village
 js/combat.js      weapons, dash, hits, elemental reactions, kills, player damage
 js/enemies.js     collision and enemy AI, including the bosses
+js/traps.js       floor traps: spike plates, fire vents, frost runes
 js/update.js      the per-frame update
 js/sprites.js     palette, sprite builder and all pixel-art sprites
 js/render.js      pixel effects, lighting, floor, entities and HUD
