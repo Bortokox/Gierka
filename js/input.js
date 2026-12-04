@@ -1,0 +1,39 @@
+// Keyboard and mouse input.
+'use strict';
+// ---------- input ----------
+addEventListener('keydown',e=>{
+  keys[e.code]=true;
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+  if(state==='play'){
+    if(e.code==='Digit1'||e.code==='Digit2'||e.code==='Digit3')setWeapon(+e.code.slice(5)-1);
+    if(e.code==='KeyQ')setWeapon((player.weapon+2)%3);
+    if(e.code==='KeyE')setWeapon((player.weapon+1)%3);
+    if(e.code==='Space')dash();
+    if(e.code==='KeyF'&&merchant&&Math.hypot(player.x-merchant.x,player.y-merchant.y)<70)openShop();
+    if(e.code==='Escape'||e.code==='KeyP')setState('paused');
+  }else if(state==='paused'){if(e.code==='Escape'||e.code==='KeyP'||e.code==='Enter')setState('play')}
+  else if(state==='upgrade'){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0)choose(i);if(e.code==='KeyR')reroll('upgrade')}
+  else if(state==='shop'){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0)buy(i);if(e.code==='Escape'||e.code==='KeyF')setState('play')}
+  else if(state==='village'){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0)build(Object.keys(BUILD)[i]);if(e.code==='Escape')setState('title')}
+  else if(state==='bossrelic'){if(e.code==='Digit1'||e.code==='Enter')takeBoss(true);else if(e.code==='Digit2'||e.code==='Escape')takeBoss(false)}
+  else if(state==='relic'&&!gambling){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0)chooseRelic(i);if(e.code==='KeyR')reroll('relic');if(e.code==='KeyG')gamble()}
+  if(e.code==='KeyN'&&!e.repeat)setMusic(!Music.on);
+  if(e.code==='KeyM'&&!e.repeat)setMuted(!Sfx.muted);
+  else if((state==='title'||state==='dead')&&(e.code==='Enter'||e.code==='Space'))newGame(state==='dead'&&daily);
+});
+addEventListener('keyup',e=>{keys[e.code]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouse.down=false;if(state==='play')setState('paused')});
+function setMouse(e){const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height}
+cv.addEventListener('pointermove',setMouse);
+cv.addEventListener('pointerdown',e=>{setMouse(e);if(e.button===0)mouse.down=true});
+addEventListener('pointerup',e=>{if(e.button===0)mouse.down=false});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('wheel',e=>{if(state!=='play')return;e.preventDefault();setWeapon((player.weapon+(e.deltaY>0?1:2))%3)},{passive:false});
+overlay.addEventListener('click',e=>{
+  const c=e.target.closest('[data-card]');if(c)return choose(+c.dataset.card);
+  const bd=e.target.closest('[data-build]');if(bd)return build(bd.dataset.build);
+  const by=e.target.closest('[data-buy]');if(by)return buy(+by.dataset.buy);
+  const rc=e.target.closest('[data-relic]');if(rc&&!gambling)return chooseRelic(+rc.dataset.relic);
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const act=b.dataset.act;if(act==='village')openVillage();else if(act==='title')setState('title');else if(act==='start')newGame(false);else if(act==='daily')newGame(true);else if(act==='again')newGame(daily);else if(act==='leave')setState('play');else if(act==='take-boss')takeBoss(true);else if(act==='leave-boss')takeBoss(false);else if(act==='resume')setState('play');else if(act==='reroll-upgrade')reroll('upgrade');else if(act==='reroll-relic')reroll('relic');else if(act==='gamble')gamble();else if(act==='next')nextLevel();
+});

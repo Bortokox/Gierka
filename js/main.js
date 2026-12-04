@@ -1,0 +1,13 @@
+// Game loop and startup.
+'use strict';
+// ---------- loop ----------
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(state==='play'){update(dt);updateFx(dt)}else if(state==='dead')updateFx(dt);
+  Music.tick();
+  if(player)draw();else{ctx.fillStyle='#0d0e14';ctx.fillRect(0,0,W,H)}
+  requestAnimationFrame(frame);
+}
+player=newPlayer();level=1;kills=0;startLevel();banner=null;setState('title');
+requestAnimationFrame(frame);

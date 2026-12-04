@@ -4,7 +4,7 @@ A top-down 2D roguelike set in Slavic folklore, running in the browser. Beneath 
 
 ## How to play
 
-Open `index.html` in any modern browser. Nothing needs to be installed or built.
+Open `index.html` in any modern browser. Nothing needs to be installed or built. Keep the `css` and `js` folders next to it; to share the game offline, send the whole folder as a zip.
 
 All graphics are original pixel art defined in the code as character grids (see the `SPR` table in `index.html`), so there are no image files to load. Each character is a colour from the `PAL` palette; front-facing sprites are written as their left half and mirrored. Effects such as explosions, sword slashes, thorn bursts, spawn portals and status rings are drawn as chunky blocks on a fixed 4-pixel grid by the `pix` helper, and floating damage numbers use the Silkscreen pixel font. Lighting is pixel art too: the `pixGlow` helper draws light in a few hard bands with a 4x4 Bayer dither between them, used for the torches (animated, three flicker frames), the edge vignette, and the glow of potions, chests, the arcane orb and the staff.
 
@@ -246,3 +246,26 @@ The music is generated live too. A buzzing drone (like a gusle or hurdy-gurdy) h
 - **Cursed rooms** switch to a darker mode, and each floor of five levels has its own key.
 
 Toggle the music with its button or the N key.
+
+## Project structure
+
+```
+index.html        page markup; loads the stylesheet and the scripts in order
+css/style.css     page and overlay styles
+js/core.js        canvas, constants, helpers, seedable random numbers
+js/data.js        stats, enemies, bosses, curses, Koschei hunt, village, combos, relics
+js/audio.js       sound effects and procedural folk music (Web Audio)
+js/state.js       saved progress, run state, the player, derived stats, new runs
+js/progression.js secrets, fusions, stat-shaped hero looks, weapon affinity
+js/level.js       room layout, pathfinding, enemy waves, level start
+js/input.js       keyboard and mouse
+js/screens.js     overlay screens: title, pause, death, upgrades, relics, shop, village
+js/combat.js      weapons, dash, hits, elemental reactions, kills, player damage
+js/enemies.js     collision and enemy AI, including the bosses
+js/update.js      the per-frame update
+js/sprites.js     palette, sprite builder and all pixel-art sprites
+js/render.js      pixel effects, lighting, floor, entities and HUD
+js/main.js        game loop and startup
+```
+
+The scripts are plain scripts, not ES modules, and share one global scope, so they must load in the order listed in `index.html`. This keeps the game working when `index.html` is opened straight from disk (browsers block modules on `file://` pages) without needing a build step or a local server.

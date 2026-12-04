@@ -1,0 +1,164 @@
+// Player actions and combat: weapons, dash, hits, reactions, kills and damage.
+'use strict';
+function setWeapon(i){
+  const p=player;if(i===p.weapon)return;const prev=p.weapon;p.weapon=i;
+  if(p.comboWin>0&&p.lastHitW===prev&&i===(prev+1)%3){p.combo=i;p.comboT=COMBO_ARMED;const c=COMBOS[i];
+    addText(p.x,p.y-34,c.name+'!',c.c,15);burst(p.x,p.y,c.c,14,160,3);Sfx.play('combo')}
+  else if(p.combo!==i)p.combo=-1;
+}
+function dash(){
+  const p=player,s=p.stats;if(p.dashCd>0||p.dashT>0)return;
+  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+  if(!mx&&!my){mx=Math.cos(p.aim);my=Math.sin(p.aim)}const l=Math.hypot(mx,my);
+  p.dashX=mx/l;p.dashY=my/l;p.dashCd=p.d.dashCd;
+  if(s.mag>Math.max(s.str,s.dex,s.luk)){
+    // Magic: blink through obstacles
+    const max=140+s.mag*5;let tx=p.x,ty=p.y;burst(p.x,p.y,'#7d9bff',16,160,3);
+    for(let t=8;t<=max;t+=8){const x=p.x+p.dashX*t,y=p.y+p.dashY*t;if(x<WALL+p.r||x>W-WALL-p.r||y<WALL+p.r||y>H-WALL-p.r)break;if(!inObstacle(x,y,p.r)){tx=x;ty=y}}
+    p.x=tx;p.y=ty;p.inv=Math.max(p.inv,.3);burst(p.x,p.y,'#c9b6ff',20,180,3);Sfx.play('teleport');
+  }else{
+    // Dexterity: longer and safer. Strength: bash enemies you pass through.
+    const dur=.14+Math.min(.12,s.dex*.008);p.dashT=dur;p.dashHit=new Set();p.inv=Math.max(p.inv,dur+.08+Math.min(.2,s.dex*.01));Sfx.play('dash');
+  }
+  if(rng()<Math.min(.4,s.luk*.04)){p.dashCd=0;addText(p.x,p.y-30,'Lucky!','#ffd45e',13)}
+}
+
+// ---------- combat ----------
+function addText(x,y,text,c,size=14){texts.push({x,y,text,c,size,life:.8,max:.8})}
+function burst(x,y,c,n,spd=160,size=3){for(let i=0;i<n;i++){const a=Math.random()*TAU,s=Math.random()*spd,l=rand(.3,.7);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:l,max:l,c,size:rand(size*.5,size)})}}
+function hit(e,base,kx,ky,src,pure){
+  if(e.dead)return;const p=player;
+  if(src!=null){if(R('eye')&&rng()<.12){addText(e.x+rand(-6,6),e.y-e.r,'miss','#aaa',12);return}p.lastHitW=src;p.comboWin=COMBO_WINDOW;p.usage[src]++;e.lastSrc=src}
+  let dmg=base*dmgMult()*rand(.9,1.1);const crit=p.jinxT<=0&&rng()<p.d.crit;if(crit)dmg*=p.d.critMult;
+  if(e.shockT>0)dmg*=1+.15*Math.max(1,R('shock'));
+  if(e.type==='koschei'&&hunt===4)dmg*=1.5;
+  const warded=e.type==='koschei'&&e.shieldT>0&&src!==0&&!pure;if(warded)dmg*=.2;
+  dmg=Math.max(1,Math.round(dmg));
+  e.hp-=dmg;e.flash=.1;const k=1-e.kb;e.kvx+=kx*k;e.kvy+=ky*k;
+  if(!pure){
+    if(R('frost'))e.slowT=1.5;
+    if(R('ember')){e.burnDps=Math.max(e.burnT>0?e.burnDps:0,dmg*.25*R('ember')/2);e.burnT=2}
+    if(R('shock'))e.shockT=2;
+  }
+  addText(e.x+rand(-6,6),e.y-e.r,warded?'warded':crit?dmg+'!':String(dmg),warded?'#d2aaff':crit?'#ffd45e':'#fff',crit?19:14);burst(e.x,e.y,e.c,4,120,3);
+  Sfx.play(crit?'crit':'hit');
+  if(e.hp<=0)kill(e);else if(!pure)react(e);
+  return crit;
+}
+const ring=(x,y,r,cs)=>effects.push({type:'boom',x,y,r,t:.35,max:.35,cs});
+// elemental reactions: frost + fire = steam, fire + shock = overload, frost + shock = shatter
+function react(e){
+  if(e.reactCd>0||e.dead)return;const p=player,f=e.burnT>0,i=e.slowT>0,s=e.shockT>0;let name=null,c;
+  const area=(r,dmg,kb,fn)=>{for(const o of enemies){if(o.dead)continue;const dx=o.x-e.x,dy=o.y-e.y,d=Math.hypot(dx,dy)||1;if(d<=r+o.r){hit(o,dmg,dx/d*kb,dy/d*kb,null,true);if(fn)fn(o)}}};
+  if(i&&f){name='Steam burst';c='#e8f4ff';e.burnT=0;ring(e.x,e.y,80,['255,255,255','220,232,245','200,214,230']);burst(e.x,e.y,'#e8f4ff',24,200,5);area(80,8+p.stats.mag*3,120,o=>o.slowT=2.5)}
+  else if(f&&s){name='Overload';c='#ffb347';e.burnT=0;e.shockT=0;ring(e.x,e.y,90,['255,240,160','255,170,60','255,110,40']);burst(e.x,e.y,'#ffd45e',30,260,4);area(90,12+(p.stats.str+p.stats.mag)*3,320);shake=Math.max(shake,8)}
+  else if(i&&s){name='Shatter';c='#9fe8ff';e.slowT=0;e.shockT=0;burst(e.x,e.y,'#c8f7ff',22,240,4);hit(e,e.maxHp*(isBoss(e)?.05:.2)/dmgMult(),0,0,null,true)}
+  if(name){e.reactCd=2;p.reactions++;addText(e.x,e.y-e.r-20,name.toUpperCase(),c,15);Sfx.last.react=0;Sfx.play('react')}
+}
+function burnTick(e,amount,c){
+  if(e.dead)return;const dmg=Math.max(1,Math.round(amount));e.hp-=dmg;c=c||'#ff9a3c';
+  addText(e.x+rand(-8,8),e.y-e.r,String(dmg),c,12);burst(e.x,e.y,c,3,60,3);
+  if(e.hp<=0)kill(e);
+}
+function kill(e){
+  if(e.type==='koschei'&&hunt<4&&!e.revived){e.revived=true;e.hp=e.maxHp*.5;e.shieldT=2;banner={text:'Deathless',sub:'Koszczej cannot die while his needle is hidden',t:2.4};burst(e.x,e.y,'#d2aaff',40,260,4);Sfx.play('revive');return}
+  const big=isBoss(e);
+  e.dead=true;kills++;burst(e.x,e.y,e.c,big?70:18,big?320:200,4);shake=Math.max(shake,big?14:3);
+  Sfx.play(big?'boom':'kill');
+  const p=player,famine=curse==='noheal';
+  if(R('vamp')&&p.hp>0&&!famine){const h=3*R('vamp');p.hp=Math.min(p.d.maxHp,p.hp+h)}
+  if(R('siphon'))p.mana=Math.min(p.d.maxMana,p.mana+5*R('siphon'));
+  const st=['str','dex','mag'][e.lastSrc];if(st)gainAff(st,big?8:e.type==='brute'||e.type==='ghost'?2:1);
+  const drops=famine?0:big?6:e.type==='brute'?(Math.random()<p.d.drop*2?1:0):(Math.random()<p.d.drop?1:0);
+  for(let i=0;i<drops;i++)pickups.push({x:e.x+rand(-20,20),y:e.y+rand(-20,20),type:Math.random()<.55?'hp':'mana',t:12});
+  if(e.type==='mimic'){if(relicPool().length)pickups.push({x:e.x,y:e.y,type:'relic',t:30});for(let i=0;i<2;i++)pickups.push({x:e.x+rand(-24,24),y:e.y+rand(-24,24),type:'coin',t:20})}
+  else if(e.type==='ghost'){
+    const own=((ghostRec&&ghostRec.relics)||[]).filter(id=>RELICS[id]&&R(id)<RELICS[id].max&&!(id==='phoenix'&&p.usedPhoenix));
+    const id=own.length?own[Math.floor(Math.random()*own.length)]:null;if(id||relicPool().length)pickups.push({x:e.x,y:e.y,type:'relic',id,t:40});
+    try{localStorage.removeItem('gierka_ghost')}catch(_){}const gn=(ghostRec&&ghostRec.name)||'a fallen hero';ghostRec=null;banner={text:'Laid to rest',sub:`The ghost of ${gn} leaves a relic behind`,t:2};log(`Laid the ghost of ${gn} to rest`);Sfx.play('ghost');
+  }
+  else if(!big&&relicPool().length&&Math.random()<.008+p.stats.luk*.003)pickups.push({x:e.x,y:e.y,type:'relic',t:20});
+  if(e.type!=='mimic'&&Math.random()<(big?1:.02+p.stats.luk*.004))pickups.push({x:e.x+rand(-10,10),y:e.y+rand(-10,10),type:'coin',t:15});
+  if(e.type==='kchest'){hunt=1;banner={text:'The iron chest breaks',sub:'A hare leaps out and vanishes. Hunt it deeper in the cellar',t:2.8,keep:true};log("Broke open Koschei's iron chest");Sfx.play('crack')}
+  if(e.type==='hare'){hunt=2;banner={text:'The hare is caught',sub:'A duck bursts out of it and flies away. Find it deeper down',t:2.8,keep:true};log('Caught the hare from the chest')}
+  if(e.type==='duck'){hunt=3;pickups.push({x:e.x,y:e.y,type:'egg',t:999});banner={text:'The duck falls',sub:'It drops an egg',t:2.4,keep:true};log('Shot down the duck')}
+  if(e.type==='koschei'&&hunt===4){hunt=5;p.legend=true;STATS.forEach(k=>p.stats[k]++);recalc();p.fortune=p.d.fortuneMax;banner={text:'The Deathless is dead',sub:'You broke the needle. +1 to every stat, and your name will be remembered',t:3.4,keep:true};log("Broke Koschei's needle and slew the Deathless")}
+  if(big){p.bosses++;log(`Slew ${ENAME[e.type]}`);const id=bossRelicFor(e.type);if(id)pickups.push({x:e.x,y:e.y,type:'brelic',id,t:60})}
+  if(curse==='volatile'&&!big)blasts.push({x:e.x,y:e.y,t:.8,max:.8});
+}
+function damagePlayer(dmg,from){
+  const p=player;if(p.inv>0||state!=='play')return;
+  if(R('shield')&&p.shieldCd<=0){p.shieldCd=8;p.inv=.5;addText(p.x,p.y-20,'Blocked','#ffe08a',15);burst(p.x,p.y,'#ffe08a',16,180,3);Sfx.play('block');return}
+  if(p.jinxT<=0&&Math.random()<p.d.dodge){addText(p.x,p.y-20,'Dodge','#ffd45e',15);p.inv=.3;Sfx.play('dodge');return}
+  dmg=Math.round(dmg);if(from)p.lastHitBy=from;
+  if(R('crown')&&p.mana>=1){const a=Math.min(dmg,Math.floor(p.mana));p.mana-=a;dmg-=a;addText(p.x+16,p.y-34,'-'+a+' mana','#7d9bff',13);if(dmg<=0){p.inv=.6;Sfx.play('block');return}}
+  p.hp-=dmg;p.inv=.6;shake=Math.max(shake,7);
+  addText(p.x,p.y-20,'-'+dmg,'#ff5a5a',16);burst(p.x,p.y,'#ff5a5a',10,160,3);Sfx.play('hurt');
+  if(R('thorns')){
+    const td=15*R('thorns')+3*p.stats.str;effects.push({type:'thorn',x:p.x,y:p.y,r:100,t:.3,max:.3});Sfx.play('thorns');
+    for(const e of enemies){const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy)||1;if(dist<100+e.r)hit(e,td,dx/dist*300,dy/dist*300)}
+  }
+  if(p.hp<=0){
+    if(R('phoenix')){p.relics.phoenix=0;p.usedPhoenix=true;p.hp=Math.round(p.d.maxHp*.5);p.inv=2;shake=12;
+      burst(p.x,p.y,'#ff7043',60,300,5);burst(p.x,p.y,'#ffd45e',30,200,4);banner={text:'Reborn',sub:'The Firebird Feather burns away',t:2};Sfx.play('revive');log('Reborn from the Firebird Feather');
+      for(const e of enemies){const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy)||1;if(dist<160){e.kvx+=dx/dist*500*(1-e.kb);e.kvy+=dy/dist*500*(1-e.kb)}}
+      projs=projs.filter(q=>q.owner==='p');return}
+    if(p.fortune>=3){p.fortune=0;p.hp=Math.round(p.d.maxHp*.3);p.inv=2;shake=12;burst(p.x,p.y,'#ffd45e',60,300,5);banner={text:'Cheated death',sub:'All your fortune is spent',t:2};Sfx.play('win');log('Cheated death with fortune');
+      projs=projs.filter(q=>q.owner==='p');return}
+    p.hp=0;burst(p.x,p.y,'#ece6d6',50,260,4);setState('dead')}
+}
+function attack(){
+  const p=player,d=p.d,a=p.aim,ca=Math.cos(a),sa=Math.sin(a),combo=p.combo===p.weapon&&p.comboT>0;
+  if(combo){p.combo=-1;p.combos++}
+  const rb=F('rhythm')&&p.weapon<2&&p.lastAtkW>=0&&p.lastAtkW<2&&p.lastAtkW!==p.weapon?1.3:1;p.lastAtkW=p.weapon;if(rb>1)addText(p.x,p.y-30,'RHYTHM','#ffb347',12);
+  if(p.weapon===0){
+    const range=R('club')?90:64,half=.95,blade=combo;p.swing=.18;p.cd=.42/d.atkSpeed;
+    effects.push({type:'slash',x:p.x,y:p.y,a,t:.18,max:.18,range,fire:blade});
+    if(blade){addText(p.x,p.y-34,'SPELLBLADE','#ff9a3c',16);Sfx.play('combohit');for(let i=-2;i<=2;i++){const aa=a+i*.4;hazards.push({x:p.x+Math.cos(aa)*56,y:p.y+Math.sin(aa)*56,r:22,t:3,max:3,tick:0})}}
+    for(const e of enemies){const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy)||1;
+      if(dist-e.r<=range+p.r&&Math.abs(angDiff(Math.atan2(dy,dx),a))<=half+e.r/dist){const cr=hit(e,(d.swordDmg+(blade?d.spellDmg*.6:0))*rb,dx/dist*260,dy/dist*260,0);if(cr&&F('brawler')&&!e.dead){e.pinT=Math.max(e.pinT,isBoss(e)?.3:1);addText(e.x,e.y-e.r-14,'STUN','#ff9a6a',12)}if(blade){e.burnT=3;e.burnDps=Math.max(e.burnDps,4+p.stats.mag*2)}}}
+    for(const q of projs)if(q.owner==='e'){const dx=q.x-p.x,dy=q.y-p.y,dist=Math.hypot(dx,dy);
+      if(dist<=range+p.r+8&&Math.abs(angDiff(Math.atan2(dy,dx),a))<=half+.2){q.dead=true;burst(q.x,q.y,'#ffe9a8',6,140,2);Sfx.play('deflect')}}
+    if(secret&&secret.kind==='str'&&!secret.open&&Math.hypot(secret.x-p.x,secret.y-p.y)<range+p.r+26)trySecret();
+    Sfx.play('swing');
+    p.swingN++;if(F('spellsword')&&p.swingN%3===0)miniBlast(p.x+ca*58,p.y+sa*58,48,d.spellDmg*.6,['240,225,255','190,140,255','150,100,230']);
+    if(R('wave')){projs.push({owner:'p',type:'wave',src:0,x:p.x+ca*24,y:p.y+sa*24,vx:ca*520,vy:sa*520,r:16,dmg:d.swordDmg*.5*R('wave'),pierce:Infinity,bounce:0,hitSet:new Set(),life:.55});Sfx.play('wave')}
+  }else if(p.weapon===1){
+    p.cd=.5/d.atkSpeed;Sfx.play('bow');
+    if(combo){addText(p.x,p.y-34,'PINNING SHOT','#ffd45e',16);Sfx.play('combohit')}
+    p.arrowN++;const arc=F('arcanearrow')&&p.arrowN%4===0,twice=F('trick')&&rng()<.15;if(twice)addText(p.x,p.y-30,'TRICK SHOT','#d0f080',12);
+    const n=(1+2*R('split'))*(twice?2:1);
+    for(let i=0;i<n;i++){const aa=a+(i-(n-1)/2)*.13,c2=Math.cos(aa),s2=Math.sin(aa);
+      projs.push({owner:'p',type:'arrow',src:1,pin:combo,x:p.x+c2*18,y:p.y+s2*18,vx:c2*660,vy:s2*660,r:4,dmg:d.bowDmg*(combo?1.5:1)*rb,arcane:arc&&i===0,pierce:d.pierce,bounce:R('ricochet'),hitSet:new Set(),life:1.5})}
+  }else{
+    if(combo){detonate();}
+    else if(p.mana<MANA_COST){p.cd=.3;addText(p.x,p.y-24,'Not enough mana','#7d9bff',13);Sfx.play('nomana');return}
+    else p.mana-=MANA_COST;p.cd=.6/(1+p.stats.mag*.03);Sfx.play('cast');
+    const tgt=Math.max(40,Math.hypot(mouse.x-p.x,mouse.y-p.y));
+    projs.push({owner:'p',type:'orb',x:p.x+ca*18,y:p.y+sa*18,vx:ca*430,vy:sa*430,r:8,dmg:d.spellDmg,maxTrav:tgt,trav:0,life:3});
+  }
+}
+function explode(x,y,mult=1,echo=false){
+  const rad=player.d.spellRadius*(echo?.85:1);effects.push({type:'boom',x,y,r:rad,t:.35,max:.35,echo});burst(x,y,echo?'#c9b6ff':'#9fb4ff',26,rad*4,4);burst(x,y,'#ffffff',8,rad*2,3);shake=Math.max(shake,4);
+  Sfx.last.boom=0;Sfx.play('boom');
+  for(const e of enemies){const dx=e.x-x,dy=e.y-y,dist=Math.hypot(dx,dy)||1;if(dist<=rad+e.r)hit(e,player.d.spellDmg*mult,dx/dist*200,dy/dist*200,2)}
+  if(!echo&&secret&&secret.kind==='mag'&&!secret.open&&rectCircleDist(secret.rect,x,y)<rad)trySecret();
+  if(!echo&&F('wild')&&rng()<.3){const t=enemies.filter(e=>!e.dead&&Math.hypot(e.x-x,e.y-y)>rad);if(t.length){const e=t[randi(0,t.length-1)];delayed.push({t:.25,x:e.x,y:e.y,mult:1});addText(x,y-30,'WILD MAGIC','#e08cff',13)}}
+  if(!echo){for(let i=1;i<=R('echo');i++)delayed.push({t:.3*i,x,y});if(R('witch'))hazards.push({x,y,r:rad*.7,t:3,max:3,tick:.2,poison:true})}
+}
+function detonate(){
+  const p=player;let n=0;addText(p.x,p.y-34,'DETONATION','#9fb4ff',16);Sfx.play('combohit');
+  for(const e of enemies){if(e.dead||e.arrows<=0)continue;n++;const k=e.arrows;e.arrows=0;
+    effects.push({type:'boom',x:e.x,y:e.y,r:40+k*6,t:.35,max:.35,echo:true});burst(e.x,e.y,'#ffd45e',12+k*4,220,4);
+    for(const o of enemies){const dx=o.x-e.x,dy=o.y-e.y,dist=Math.hypot(dx,dy)||1;if(dist<=40+k*6+o.r)hit(o,p.d.bowDmg*.6*k+p.d.spellDmg*.5,dx/dist*220,dy/dist*220)}}
+  if(n){shake=Math.max(shake,8);Sfx.last.boom=0;Sfx.play('boom')}
+}
+function enemyShot(e,a,spd,dmg,c,r=5){projs.push({owner:'e',x:e.x+Math.cos(a)*e.r,y:e.y+Math.sin(a)*e.r,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r,dmg,c,life:4,from:e.type})}
+function blink(e,dist){
+  burst(e.x,e.y,e.c,14,160,3);
+  for(let i=0;i<30;i++){const a=rng()*TAU,x=player.x+Math.cos(a)*dist,y=player.y+Math.sin(a)*dist;if(x>WALL+e.r&&x<W-WALL-e.r&&y>WALL+e.r&&y<H-WALL-e.r&&!inObstacle(x,y,e.r)){e.x=x;e.y=y;break}}
+  burst(e.x,e.y,e.c,14,160,3);Sfx.play('teleport');
+}
+function reflectShot(q,e){const a=Math.atan2(player.y-q.y,player.x-q.x);projs.push({owner:'e',x:q.x,y:q.y,vx:Math.cos(a)*300,vy:Math.sin(a)*300,r:6,dmg:Math.min(30,8+level*1.2),c:'#d2aaff',life:3,from:'koschei'});
+  burst(q.x,q.y,'#d2aaff',8,140,3);addText(e.x,e.y-e.r-12,'REFLECT','#d2aaff',13);Sfx.play('deflect')}
+function nearestEnemy(x,y,skip,maxD){let b=null,bd=maxD;for(const e of enemies){if(e.dead||skip.has(e))continue;const d=Math.hypot(e.x-x,e.y-y);if(d<bd){bd=d;b=e}}return b}
