@@ -1,6 +1,6 @@
 # Gierka
 
-A top-down 2D roguelike set in Slavic folklore, running in the browser. Beneath an old village lies a cursed cellar. Fight utopce, strzygi, will-o'-wisps and leshy with a sword, a bow and arcane magic. Chain the weapons into combos, spend your luck as fortune, set off elemental reactions, and face a boss every fifth level. The dungeon learns how you fight, and the ghost of your last hero waits for you below. You have one life.
+A top-down 2D roguelike set in Slavic folklore, running in the browser. Beneath an old village lies a cursed cellar. Fight utopce, strzygi, will-o'-wisps and leshy with a sword, a bow and arcane magic. Chain the weapons into combos, spend your luck as fortune, set off elemental reactions, and face a boss every fifth level. The dungeon learns how you fight, secrets open only to the right stat, the ghost of your last hero waits for you below, and somewhere in the cellar lies the needle that holds Koschei's death. You have one life, but the village above remembers every hero.
 
 ## How to play
 
@@ -103,6 +103,44 @@ Sometimes **Dziad the wanderer**, an old beggar, appears in a cleared room. Pres
 - **Your last hero returns.** When you die on level 3 or deeper, your hero is remembered in this browser. In your next run, their ghost haunts one of the early rooms and fights with their favourite weapon. Defeat it to lay it to rest and take one of the relics it carried.
 - **Run journal.** When you fall, a scroll tells the story of the run: who killed you, your favourite weapon, combos and reactions, and the key moments (bosses slain, curses survived, gambles, trades).
 
+## Secrets
+
+About half the rooms from level 2 onward hide a secret (the room's banner tells you when). Each kind can be opened only with enough of one stat. The amount needed is 2 + one per 3 levels; if yours is too low, a hint tells you what it needs.
+
+| Secret | Stat | How to open it |
+| --- | --- | --- |
+| Cracked wall | Strength | A lighter, cracked patch in a side wall. Hit it 3 times with the sword or dash into it |
+| Rune target | Dexterity | A glowing ring on the top or bottom wall. Shoot it with an arrow |
+| Illusory wall | Magic | One block shimmers with purple sparks. Hit it with an arcane blast and it fades away |
+| Hidden chest | Luck | Sparkles on the floor when your Luck is high enough (only a faint glint otherwise). Walk over it |
+
+A secret is either a forgotten shrine (+1 to that stat) or a treasure cache (a relic chest, 2 fortune coins and a health potion).
+
+## The hunt for Koschei's death
+
+In the tale, Koschei the Deathless hid his death in a needle, inside an egg, inside a duck, inside a hare, inside an iron chest. The hunt runs across the whole run:
+
+1. **Levels 2–4:** an iron chest hangs on chains in one room. Break it, and a hare leaps out and flees deeper into the cellar.
+2. **Levels 6–9:** the hare shows up in a room. It runs from you and escapes after 15 seconds. Catch it, and a duck bursts out and flies away.
+3. **Levels 11–14:** the duck shows up. It flies over obstacles and also escapes after 15 seconds. Shoot it down and it drops the egg.
+4. **The needle:** pick up the egg and the next boss is always Koszczej, now **mortal**. He takes 50% more damage. Slay him for +1 to every stat, full fortune, a place among the legends in the graveyard, and 100 silver.
+
+If something escapes, it turns up again in a later room. The bottom-left panel shows your progress. Without the needle, Koszczej is **Deathless**: the first time he falls, he rises again with half his HP.
+
+## The village and the graveyard
+
+Every hero gets a random Slavic name (Bogdan, Mirosława, Radomir…) and, at death, an epithet from their highest stat: the Strong, the Swift, the Wise or the Lucky. The title screen shows the graveyard of your last six heroes, with how far each one got and what killed them. The ghost of your last hero carries the same name.
+
+Each death also brings home **silver**: 3 per level reached, 15 per boss, 8 per secret, and 100 for slaying the mortal Koszczej. Spend it in **the village** (from the title or death screen):
+
+| Building | Levels | Bonus per level | Cost |
+| --- | --- | --- | --- |
+| Smithy | 3 | +5% damage with every weapon | 20 / 45 / 80 |
+| Shrine of Mokosh | 2 | +1 max fortune, and start each run with 1 more fortune | 25 / 60 |
+| Herbalist | 3 | +10 max HP | 15 / 35 / 70 |
+
+Village bonuses do not apply in the daily dungeon, so daily runs stay fair. The graveyard, village and silver are saved in this browser.
+
 ## Daily dungeon
 
 Choose **Daily dungeon** on the title screen to play the same rooms as everyone else today: the room layouts, enemy waves, doors, merchant visits and card offers come from a seed based on the date. Your best level for each day is saved in this browser only. A shared leaderboard would need a server, so it is not included.
@@ -129,7 +167,7 @@ Baba Jaga waits on level 5. From level 10 onward, the boss is chosen to counter 
 | Baba Jaga | Everyone (level 5) | Charges at you, fires rings of poison bolts and summons wisps |
 | Olbrzym, the giant | Dexterity | Parries 75% of arrows, stomps out shockwaves and throws boulders |
 | Rusałka | Strength | Fast; blinks away when you get close, dashes at you and fires fans of water bolts |
-| Koszczej the Deathless | Magic | Raises wards that reflect projectiles and cut spell damage by 80% (the sword gets through), fires spirals and summons Strzygi |
+| Koszczej the Deathless | Magic (or anyone holding his needle) | Raises wards that reflect projectiles and cut spell damage by 80% (the sword gets through), fires spirals and summons Strzygi |
 | Licho | Luck | Rolls a die for each attack: a teleport slam, a ring of bolts, wisps, healing, a spray, or a jinx that takes away your crits and dodges (or it fumbles a coin) |
 
 Every boss drops a **boss relic**. You can take it or leave it: boss relics are strong but each has a drawback.
@@ -162,7 +200,7 @@ Relics are items with special effects that last for the rest of the run. You get
 | Domovoi Charm | Blocks one hit every 8 s (gold ring around you when ready) | 1 |
 | Stribog's Boots | Dash cooldown 40% shorter; +10% move speed | 1 |
 | Bear Totem | +50% damage while below 40% HP | 1 |
-| Koschei's Needle | +40% damage, but 25% less max HP | 1 |
+| Żmij's Heart | +40% damage, but 25% less max HP | 1 |
 | Fern Flower | +2 Luck; critical hits deal 2.5x instead of 2x | 1 |
 | Firebird Feather | Once per run, revive with 50% HP when you would die | 1 |
 | Perun's Spark | Hits shock enemies for 2 s; shocked enemies take 15% more damage per stack | 2 |
