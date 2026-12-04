@@ -47,7 +47,7 @@ function rollNpc(){
 }
 function spawnNpc(kind){
   let pt=freePoint(110);for(let i=0;i<30&&(pt.y<WALL+150||traps.some(t=>Math.hypot(t.x-pt.x,t.y-pt.y)<60));i++)pt=freePoint(110);
-  npc={kind,x:pt.x,y:pt.y,done:false,t:0};
+  npc={kind,x:pt.x,y:pt.y,done:false,t:0};bookSee(kind==='tale'?'dom':kind);
   burst(pt.x,pt.y,NPC_C[kind],26,200,4);
   if(kind==='noon'){setBanner({text:'Południca',sub:'The Noon Witch bars the doors. Answer her riddle (F)',t:3,keep:true});Sfx.play('noon')}
   else if(kind==='fate'){setBanner({text:'The Rodzanice',sub:'Three sisters spin the thread of your fate (F)',t:3});Sfx.play('fate')}

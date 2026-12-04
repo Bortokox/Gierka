@@ -102,6 +102,6 @@ function makeEnemy(type,x,y){
   if(BOSSES.has(type)&&player.doom){o.hp=o.maxHp=o.hp*1.4}
   if(type==='ghost'&&ghostRec)o.gs=heroSprite(ghostRec.stats,true);
   if(type==='ghost'&&ghostRec){const g=ghostRec.stats,sum=g.str+g.dex+g.mag+g.luk;o.gw=ghostRec.weapon|0;o.hp=o.maxHp=o.hp*(1+sum/16);o.dmg*=1+sum/40}
-  realmEnemy(o);storyEnemy(o);
+  realmEnemy(o);storyEnemy(o);bookSee(type);
   return o;
 }

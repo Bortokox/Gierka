@@ -74,7 +74,7 @@ function drawZones(f){
 // ---------- starting a level ----------
 // Called from startLevel, after the room is laid out and before the floor is painted.
 function realmSetup(){
-  realm=realmOf(level);if(player.jinxT>100)player.jinxT=0;rocks=[];rockT=2;poolT=0;dieRoll=0;genZones();
+  realm=realmOf(level);if(realm)bookSee('r_'+realm);if(player.jinxT>100)player.jinxT=0;rocks=[];rockT=2;poolT=0;dieRoll=0;genZones();
 }
 // Called from startLevel once the wave is built: realm enemies, the spirit's greeting and Licho's die.
 function realmStart(subs){

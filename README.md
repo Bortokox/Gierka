@@ -44,6 +44,20 @@ All graphics are original pixel art defined in the code as character grids (see 
 
 After you clear a room, walk through a door in the top wall to go on. You then choose your upgrade.
 
+## Saving, the Book and settings
+
+- **Your run is saved** every time you step through a door. Close the tab and come back later: the title screen offers **Continue**, and Enter resumes. You restart the room you were about to enter, with everything you had. The save is deleted when the hero dies or closes the gate. Daily dungeon runs are not saved: they are one try a day.
+- **The Book of the Cellar** (on the title and pause screens) has a page for every creature, boss, spirit and realm: 36 in all. A page fills in the first time you meet what it describes, with its real legend, its sprite and a short tip. Pages stay unlocked between runs.
+- **Settings** (on the title and pause screens):
+  - music and sound effects volume
+  - screen shake on or off
+  - screen flashes on or off
+  - **attack warnings**: a red ring around enemies about to attack, such as a boss winding up, a goose about to swoop or a shooter about to fire
+  - **colour-blind-safe colours**: orange, sky blue, pink and yellow for the four stats and weapons
+  - **game speed**: 100%, 85% or 75%
+
+  Settings are kept in the browser.
+
 ## Stats
 
 | Stat | Effect |
@@ -398,6 +412,7 @@ js/render.js      pixel effects, floor, entities and HUD
 js/look.js        one pixel size, darkness and lights, room props, hit feel
 js/realms.js      the realms of the fallen bosses: their looks, props and rules
 js/story.js       the main story: prologue, the Domowik's tale, Nawia, Marzanna and the endings
+js/meta.js        saving and resuming a run, the Book of the Cellar, settings
 js/main.js        game loop and startup
 ```
 

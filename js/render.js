@@ -90,7 +90,7 @@ function drawEnemy(e){
   let [sid,sc,oy]=ESPR[e.type],s=SPR[sid];const now=performance.now();if(e.swell)sc*=e.swell;
   if(e.type==='ghost'&&e.gs){s=e.gs;oy=-14}
   const frame=Math.floor(now/150+e.seed)%2,flip=e.type==='hare'||e.type==='duck'||e.type==='goose'?e.dir.x<0:Math.cos(e.face)<0,wind=e.phase==='windup'&&isBoss(e);
-  if(e.type==='goose')shadow(e.x,e.y+e.r+18,e.r*.7);else shadow(e.x,e.y+e.r*.8,e.r*.9);drawUndying(e);
+  if(e.type==='goose')shadow(e.x,e.y+e.r+18,e.r*.7);else shadow(e.x,e.y+e.r*.8,e.r*.9);drawUndying(e);if(SET.warn&&telegraph(e))pixRing(e.x,e.y,e.r+10,4,PX,'rgba(255,60,60,.85)');
   if(e.type==='koschei'&&e.shieldT>0){pixGlow(ctx,e.x,e.y-6,e.r+34,'190,140,255',.35,4,3);pixRing(e.x,e.y-6,e.r+16+Math.round(Math.sin(now/90)*2)*2,3,3,'rgba(210,170,255,.9)')}
   if(e.type==='swarm')drawSpr(s,e.x,e.y+oy+(frame?-2:0),sc,{white:e.flash>0,sy:frame?.75:1});
   else{
@@ -168,7 +168,7 @@ function drawPlayer(){
 }
 function draw(){
   ctx=wctx;textQ.length=0;lateBars.length=0;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#07060a';ctx.fillRect(0,0,W,worldCv.height);
-  ctx.save();if(shake>0)ctx.translate(rand(-shake,shake)*.6,rand(-shake,shake)*.6);
+  ctx.save();if(shake>0&&SET.shake)ctx.translate(rand(-shake,shake)*.6,rand(-shake,shake)*.6);
   ctx.drawImage(floorCv,0,0);
   if(torchFrames.length)ctx.drawImage(torchFrames[Math.floor(performance.now()/140)%3],0,0);
   for(const k of pickups){if(k.type==='fern'){drawFern(k);continue}if(k.type==='sheep'){shadow(k.x,k.y+12,12);drawSpr(SPR.sheep,k.x,k.y+Math.round(Math.sin(performance.now()/300)*2),3);continue}if(k.t<3&&Math.floor(k.t*8)%2)continue;const c=k.type==='hp'?'#6be07a':'#7d9bff',bob=Math.sin(performance.now()/200+k.x)*2;

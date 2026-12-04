@@ -102,7 +102,7 @@ function renderProps(f){
 // ---------- hit feel ----------
 let hitStop=0,flashA=0,flashC='255,255,255';
 const freeze=t=>{hitStop=Math.max(hitStop,t)};
-const screenFlash=(c,a)=>{flashC=c;flashA=Math.max(flashA,a)};
+const screenFlash=(c,a)=>{if(!SET.flash)return;flashC=c;flashA=Math.max(flashA,a)};
 function drawFlash(dt){if(flashA<=0)return;mainCtx.fillStyle=`rgba(${flashC},${flashA.toFixed(3)})`;mainCtx.fillRect(0,0,W,H);flashA-=dt*2.5}
 // A slain enemy flashes white, squashes flat and is gone.
 function dieFx(e){const es=ESPR[e.type];if(!es)return;effects.push({type:'die',s:e.type==='ghost'&&e.gs?e.gs:SPR[es[0]],sc:es[1],x:e.x,y:e.y+es[2],flip:Math.cos(e.face)<0,t:.3,max:.3})}

@@ -67,3 +67,15 @@ footer{color:var(--dim);font-size:13px;padding:8px 16px 16px;text-align:center}
 #overlay .opts .btn{text-align:left}
 #overlay .opts .n{display:inline-block;min-width:18px;color:var(--dim);border:1px solid #555;border-radius:4px;padding:0 5px;margin-right:6px;font-size:12px;text-align:center}
 #overlay p.proverb{font:italic 600 15px Cinzel,serif;color:#d8c49a}
+
+.sets{display:flex;flex-direction:column;gap:10px;width:min(100%,520px);text-align:left}
+.set{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 14px;background:#1b1d27;border:1px solid var(--edge);border-radius:8px;cursor:pointer}
+.set span{display:flex;flex-direction:column;font-size:13px;color:var(--dim)}.set b{color:var(--ink);font-size:15px}
+.set output{color:var(--amber);font-weight:600}.set input[type=checkbox]{width:22px;height:22px;accent-color:var(--amber);order:2}
+.set input[type=range]{width:200px;accent-color:var(--amber)}.btn.alt.on{background:#4a3c14;color:#fff}
+.bookh{font:400 22px 'Ruslan Display',Cinzel,serif;color:var(--amber);margin:6px 0 0}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;width:min(100%,900px);text-align:left}
+.page{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:#1b1d27;border:1px solid var(--edge);border-radius:8px}
+.page img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated;flex:none}
+.page b{color:#e8d090;font-size:15px}.page p{font-size:13px;color:var(--ink);margin:2px 0 0}.page p.tip{color:#9df59d}
+.page.locked{opacity:.55}.page.locked img{filter:brightness(.12)}.page.locked b{color:var(--dim)}

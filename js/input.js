@@ -12,7 +12,8 @@ addEventListener('keydown',e=>{
     if(e.code==='KeyF'&&npcNear())talkNpc();
     else if(e.code==='KeyF'&&merchant&&Math.hypot(player.x-merchant.x,player.y-merchant.y)<70)openShop();
     if(e.code==='Escape'||e.code==='KeyP')setState('paused');
-  }else if(state==='paused'){if(e.code==='Escape'||e.code==='KeyP'||e.code==='Enter')setState('play')}
+  }else if(state==='book'||state==='settings'){if(e.code==='Escape')metaBack()}
+  else if(state==='paused'){if(e.code==='Escape'||e.code==='KeyP'||e.code==='Enter')setState('play')}
   else if(state==='talk'){const i=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(i>=0)talkChoice(i);if(e.code==='Escape')talkEsc()}
   else if(state==='upgrade'){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0)choose(i);if(e.code==='KeyR')reroll('upgrade')}
   else if(state==='shop'){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0)buy(i);if(e.code==='Escape'||e.code==='KeyF')setState('play')}
@@ -22,6 +23,7 @@ addEventListener('keydown',e=>{
   else if(state==='relic'&&!gambling){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0)chooseRelic(i);if(e.code==='KeyR')reroll('relic');if(e.code==='KeyG')gamble()}
   if(e.code==='KeyN'&&!e.repeat)setMusic(!Music.on);
   if(e.code==='KeyM'&&!e.repeat)setMuted(!Sfx.muted);
+  else if(state==='title'&&savedRunLine()&&(e.code==='Enter'||e.code==='Space'))resumeRun();
   else if((state==='title'||state==='dead')&&(e.code==='Enter'||e.code==='Space'))newGame(state==='dead'&&daily);
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
@@ -41,5 +43,5 @@ overlay.addEventListener('click',e=>{
   const by=e.target.closest('[data-buy]');if(by)return buy(+by.dataset.buy);
   const rc=e.target.closest('[data-relic]');if(rc&&!gambling)return chooseRelic(+rc.dataset.relic);
   const b=e.target.closest('[data-act]');if(!b)return;
-  const act=b.dataset.act;if(act==='village')openVillage();else if(act==='title')setState('title');else if(act==='start')newGame(false);else if(act==='daily')newGame(true);else if(act==='again')newGame(daily);else if(act==='leave')setState('play');else if(act==='take-boss')takeBoss(true);else if(act==='leave-boss')takeBoss(false);else if(act==='resume')setState('play');else if(act==='reroll-upgrade')reroll('upgrade');else if(act==='reroll-relic')reroll('relic');else if(act==='gamble')gamble();else if(act==='next')nextLevel();else if(act==='onward')setState('play');
+  const act=b.dataset.act;if(act==='village')openVillage();else if(act==='title')setState('title');else if(act==='start')newGame(false);else if(act==='daily')newGame(true);else if(act==='again')newGame(daily);else if(act==='leave')setState('play');else if(act==='take-boss')takeBoss(true);else if(act==='leave-boss')takeBoss(false);else if(act==='resume')setState('play');else if(act==='reroll-upgrade')reroll('upgrade');else if(act==='reroll-relic')reroll('relic');else if(act==='gamble')gamble();else if(act==='next')nextLevel();else if(act==='onward')setState('play');else if(act==='continue')resumeRun();else if(act==='book')openBook();else if(act==='settings')openSettings();else if(act==='meta-back')metaBack();
 });

@@ -107,7 +107,7 @@ const Music={on:true,bus:null,dr:null,step:0,next:0,inten:0,vol:-1,lastRoot:0,A:
   },
   tick(){
     const a=Sfx.ac;if(!a||!Sfx.noiseBuf)return;if(!this.bus)this.init();
-    const v=this.on&&!Sfx.muted?.6:0;if(v!==this.vol){this.vol=v;this.bus.gain.setTargetAtTime(v,a.currentTime,.4)}if(!v)return;
+    const v=this.on&&!Sfx.muted?.6*SET.music/100:0;if(v!==this.vol){this.vol=v;this.bus.gain.setTargetAtTime(v,a.currentTime,.4)}if(!v)return;
     const r=this.root();if(r!==this.lastRoot){this.lastRoot=r;this.dr[0].frequency.setTargetAtTime(r/2,a.currentTime,.6);this.dr[1].frequency.setTargetAtTime(r*.75,a.currentTime,.6)}
     this.inten+=(this.target()-this.inten)*.02;
     const spb=60/(92+this.inten*50)/2;if(this.next<a.currentTime)this.next=a.currentTime+.05;
