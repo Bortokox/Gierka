@@ -598,6 +598,27 @@ function pix(x,y,R,block,fn){
   for(let py=y0;py<=y+R;py+=block)for(let px=x0;px<=x+R;px+=block){
     const c=fn(px+block/2-x,py+block/2-y,px/block|0,py/block|0);if(c){ctx.fillStyle=c;ctx.fillRect(px,py,block,block)}}
 }
+// Pixel lighting: light falls off in a few hard bands, with a 4x4 Bayer dither pattern where one band meets the next.
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function pixGlow(g,x,y,R,rgb,amax,block=4,steps=4){
+  const styles=[];for(let i=1;i<=steps;i++)styles[i]=`rgba(${rgb},${(amax*i/steps).toFixed(3)})`;
+  const x0=Math.floor((x-R)/block)*block,y0=Math.floor((y-R)/block)*block;
+  for(let py=y0;py<=y+R;py+=block)for(let px=x0;px<=x+R;px+=block){
+    const d=Math.hypot(px+block/2-x,py+block/2-y)/R;if(d>=1)continue;
+    const lv=(1-d)*steps,ix=px/block&3,iy=py/block&3;let band=Math.floor(lv);if(lv-band>BAYER[ix+iy*4]/16)band++;
+    if(band>0){g.fillStyle=styles[Math.min(band,steps)];g.fillRect(px,py,block,block)}}
+}
+// Torch light is pre-rendered in three flicker frames per level, then swapped each frame.
+let torchFrames=[];
+function renderTorches(hue){
+  torchFrames=[0,1,2].map(fr=>{const c=document.createElement('canvas');c.width=W;c.height=140;const g=c.getContext('2d');
+    for(let x=120;x<W-60;x+=240){
+      pixGlow(g,x,10,84+fr*8,'255,170,80',.24,4,4);
+      g.fillStyle='#5e3c1c';g.fillRect(x-2,8,4,12);g.fillStyle='#2b1a0c';g.fillRect(x-4,18,8,3);
+      const flame=[['..y..','.yoy.','yoroy','.oro.'],['.y...','.yoy.','yoroy','.oro.'],['...y.','.yoy.','yoory','.oro.']][fr];
+      flame.forEach((row,ry)=>[...row].forEach((ch,rx)=>{if(ch==='.')return;g.fillStyle={y:'#ffe98a',o:'#ff9a3c',r:'#e04a2a'}[ch];g.fillRect(x-5+rx*2,ry*2,2,2)}))}
+    return c});
+}
 const pixRing=(x,y,r,band,block,color,sy=1)=>pix(x,y,r+block,block,(dx,dy)=>{const d=Math.hypot(dx,dy*sy);return d<=r&&d>r-band?color:null});
 // how each enemy type is drawn: sprite, pixel scale, vertical offset of the sprite centre
 const ESPR={grunt:['grunt',3,-8],archer:['archer',3,-8],swarm:['swarm',3,-2],brute:['brute',3,-10],boss:['boss',4,-14]};
@@ -630,14 +651,15 @@ function renderFloor(){
   const hue=[225,200,265,15,150][Math.floor((level-1)/5)%5];
   const tiles=[floorTile(hue,0),floorTile(hue,0),floorTile(hue,0),floorTile(hue,1),floorTile(hue,2)];
   for(let y=0;y<H;y+=32)for(let x=0;x<W;x+=32)f.drawImage(tiles[Math.random()<.85?randi(0,2):randi(3,4)],x,y);
-  const g=f.createRadialGradient(W/2,H/2,140,W/2,H/2,620);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');f.fillStyle=g;f.fillRect(0,0,W,H);
+  const vig=[null,'rgba(0,0,0,.14)','rgba(0,0,0,.28)','rgba(0,0,0,.42)','rgba(0,0,0,.56)'];
+  for(let py=0;py<H;py+=4)for(let px=0;px<W;px+=4){const dx=(px+2-W/2)/(W/2),dy=(py+2-H/2)/(H/2),lv=clamp((Math.hypot(dx,dy*.9)-.45)/.75,0,1)*4;
+    let band=Math.floor(lv);if(lv-band>BAYER[(px/4&3)+(py/4&3)*4]/16)band++;if(band>0){f.fillStyle=vig[Math.min(band,4)];f.fillRect(px,py,4,4)}}
   const wallPat=f.createPattern(brickTile(shade(hue,30),shade(hue,40),shade(hue,14)),'repeat');
   f.fillStyle=wallPat;f.fillRect(0,0,W,WALL);f.fillRect(0,H-WALL,W,WALL);f.fillRect(0,0,WALL,H);f.fillRect(W-WALL,0,WALL,H);
   f.fillStyle='rgba(0,0,0,.35)';f.fillRect(WALL,WALL,W-WALL*2,6);f.fillRect(WALL,WALL,6,H-WALL*2);
   f.fillStyle='#120e18';f.fillRect(WALL-2,WALL-2,W-WALL*2+4,2);f.fillRect(WALL-2,H-WALL,W-WALL*2+4,2);f.fillRect(WALL-2,WALL-2,2,H-WALL*2+4);f.fillRect(W-WALL,WALL-2,2,H-WALL*2+4);
   // torches on the top wall
-  for(let x=120;x<W-60;x+=240){f.fillStyle='#5e3c1c';f.fillRect(x-2,6,4,12);f.fillStyle='#ffd45e';f.fillRect(x-3,2,6,6);f.fillStyle='#ff9a3c';f.fillRect(x-2,4,4,4);
-    const tg=f.createRadialGradient(x,8,2,x,8,90);tg.addColorStop(0,'rgba(255,170,80,.22)');tg.addColorStop(1,'rgba(255,170,80,0)');f.fillStyle=tg;f.fillRect(x-90,0,180,100)}
+  renderTorches(hue);
   const blockPat=f.createPattern(brickTile(shade(hue,34),shade(hue,46),shade(hue,18)),'repeat');
   for(const r of obstacles){
     f.fillStyle='rgba(0,0,0,.45)';f.fillRect(r.x+6,r.y+10,r.w,r.h);
@@ -669,8 +691,9 @@ function drawWeapon(p){
   ctx.save();ctx.translate(p.x,p.y-4);ctx.rotate(wa);
   if(p.weapon===0)drawSpr(SPR.sword,p.r+16,0,2.5);
   else if(p.weapon===1)drawSpr(SPR.bow,p.r+5,0,2.5);
-  else{drawSpr(SPR.staff,p.r+14,0,2.5);ctx.fillStyle='rgba(125,155,255,.35)';ctx.beginPath();ctx.arc(p.r+47,0,8+Math.sin(performance.now()/120)*2,0,TAU);ctx.fill()}
+  else drawSpr(SPR.staff,p.r+14,0,2.5);
   ctx.restore();
+  if(p.weapon===2)pixGlow(ctx,p.x+Math.cos(wa)*(p.r+46),p.y-4+Math.sin(wa)*(p.r+46),12+Math.round(Math.sin(performance.now()/120)*2)*2,'125,155,255',.55,2,3);
 }
 function drawPlayer(){
   const p=player;
@@ -686,8 +709,9 @@ function drawPlayer(){
 function draw(){
   ctx.save();if(shake>0)ctx.translate(rand(-shake,shake)*.6,rand(-shake,shake)*.6);
   ctx.drawImage(floorCv,0,0);
+  if(torchFrames.length)ctx.drawImage(torchFrames[Math.floor(performance.now()/140)%3],0,0);
   for(const k of pickups){if(k.t<3&&Math.floor(k.t*8)%2)continue;const c=k.type==='hp'?'#6be07a':'#7d9bff',bob=Math.sin(performance.now()/200+k.x)*2;
-    const glow=ctx.createRadialGradient(k.x,k.y,2,k.x,k.y,18);glow.addColorStop(0,k.type==='relic'?'rgba(255,212,94,.45)':c+'66');glow.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=glow;ctx.fillRect(k.x-18,k.y-18,36,36);
+    pixGlow(ctx,k.x,k.y,k.type==='relic'?24:18,k.type==='relic'?'255,212,94':k.type==='hp'?'107,224,122':'125,155,255',.5,2,3);
     drawSpr(k.type==='relic'?SPR.chest:k.type==='hp'?SPR.potionHp:SPR.potionMp,k.x,k.y+Math.round(bob),k.type==='relic'?3:2.5)}
   for(const s of pending){const t=1-s.t/s.max,r=ETYPES[s.type].r;pixRing(s.x,s.y,r+18*(1-t),4,4,`rgba(185,166,255,${.3+t*.6})`);pix(s.x,s.y,r,4,(dx,dy,ix,iy)=>Math.hypot(dx,dy)<r&&(ix+iy)%2===0?`rgba(120,90,220,${t*.6})`:null)}
   for(const e of enemies)drawEnemy(e);
@@ -695,7 +719,7 @@ function draw(){
   for(const q of projs){
     if(q.type==='arrow'){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(Math.atan2(q.vy,q.vx));drawSpr(SPR.arrow,-4,0,2);ctx.restore()}
     else if(q.type==='wave'){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(Math.atan2(q.vy,q.vx));ctx.globalAlpha=clamp(q.life/.3,0,1);drawSpr(SPR.wave,0,0,3);ctx.globalAlpha=1;ctx.restore()}
-    else if(q.type==='orb'){const g=ctx.createRadialGradient(q.x,q.y,2,q.x,q.y,22);g.addColorStop(0,'rgba(125,155,255,.5)');g.addColorStop(1,'rgba(125,155,255,0)');ctx.fillStyle=g;ctx.fillRect(q.x-22,q.y-22,44,44);const now=performance.now();drawSpr(SPR.orb[Math.floor(now/90)%2],q.x,q.y,2.5);ctx.fillStyle='#fff';for(let i=0;i<2;i++){const a=now/120+i*Math.PI;ctx.fillRect(Math.round((q.x+Math.cos(a)*14)/2)*2-1,Math.round((q.y+Math.sin(a)*14)/2)*2-1,3,3)}}
+    else if(q.type==='orb'){pixGlow(ctx,q.x,q.y,24,'125,155,255',.55,2,3);const now=performance.now();drawSpr(SPR.orb[Math.floor(now/90)%2],q.x,q.y,2.5);ctx.fillStyle='#fff';for(let i=0;i<2;i++){const a=now/120+i*Math.PI;ctx.fillRect(Math.round((q.x+Math.cos(a)*14)/2)*2-1,Math.round((q.y+Math.sin(a)*14)/2)*2-1,3,3)}}
     else{const x=Math.round(q.x),y=Math.round(q.y);ctx.fillStyle=q.c+'55';ctx.fillRect(x-8,y-8,16,16);ctx.fillStyle='#1b1424';ctx.fillRect(x-6,y-4,12,8);ctx.fillRect(x-4,y-6,8,12);ctx.fillStyle=q.c;ctx.fillRect(x-4,y-2,8,4);ctx.fillRect(x-2,y-4,4,8);ctx.fillStyle='#fff';ctx.fillRect(x-2,y-2,2,2)}
   }
   for(const f of effects){const t=f.t/f.max;

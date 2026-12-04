@@ -6,7 +6,7 @@ A top-down 2D roguelike that runs in the browser. Fight through dungeon rooms wi
 
 Open `index.html` in any modern browser. Nothing needs to be installed or built.
 
-All graphics are original pixel art defined in the code as character grids (see the `SPR` table in `index.html`), so there are no image files to load. Each character is a colour from the `PAL` palette; front-facing sprites are written as their left half and mirrored. Effects such as explosions, sword slashes, thorn bursts, spawn portals and status rings are drawn as chunky blocks on a fixed 4-pixel grid by the `pix` helper, and floating damage numbers use the Silkscreen pixel font.
+All graphics are original pixel art defined in the code as character grids (see the `SPR` table in `index.html`), so there are no image files to load. Each character is a colour from the `PAL` palette; front-facing sprites are written as their left half and mirrored. Effects such as explosions, sword slashes, thorn bursts, spawn portals and status rings are drawn as chunky blocks on a fixed 4-pixel grid by the `pix` helper, and floating damage numbers use the Silkscreen pixel font. Lighting is pixel art too: the `pixGlow` helper draws light in a few hard bands with a 4x4 Bayer dither between them, used for the torches (animated, three flicker frames), the edge vignette, and the glow of potions, chests, the arcane orb and the staff.
 
 | Input | Action |
 | --- | --- |
