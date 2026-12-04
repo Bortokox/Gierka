@@ -8,7 +8,7 @@ function setWeapon(i){
 }
 function dash(){
   const p=player,s=p.stats;if(p.dashCd>0||p.dashT>0)return;
-  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+  let[mx,my]=moveAxis();
   if(!mx&&!my){mx=Math.cos(p.aim);my=Math.sin(p.aim)}const l=Math.hypot(mx,my);
   p.dashX=mx/l;p.dashY=my/l;p.dashCd=p.d.dashCd;
   if(s.mag>Math.max(s.str,s.dex,s.luk)){
@@ -37,7 +37,7 @@ function hit(e,base,kx,ky,src,pure){
   dmg*=feudMult(e);
   const warded=e.type==='koschei'&&e.shieldT>0&&src!==0&&!pure;if(warded)dmg*=.2;
   dmg=Math.max(1,Math.round(dmg));
-  e.hp-=dmg;e.flash=.1;e.sqT=performance.now();if(crit)freeze(.035);const k=1-e.kb;e.kvx+=kx*k;e.kvy+=ky*k;
+  recDealt(e,dmg);e.hp-=dmg;e.flash=.1;e.sqT=performance.now();if(crit)freeze(.035);const k=1-e.kb;e.kvx+=kx*k;e.kvy+=ky*k;
   if(!pure){
     if(R('frost'))e.slowT=1.5;
     if(R('ember')){e.burnDps=Math.max(e.burnT>0?e.burnDps:0,dmg*.25*R('ember')/2);e.burnT=2}
@@ -60,7 +60,7 @@ function react(e){
   if(name){e.reactCd=2;p.reactions++;addText(e.x,e.y-e.r-20,name.toUpperCase(),c,15);Sfx.last.react=0;Sfx.play('react')}
 }
 function burnTick(e,amount,c){
-  if(e.dead||e.type==='kiki')return;const dmg=Math.max(1,Math.round(amount));e.hp-=dmg;c=c||'#ff9a3c';
+  if(e.dead||e.type==='kiki')return;const dmg=Math.max(1,Math.round(amount));recDealt(e,dmg);e.hp-=dmg;c=c||'#ff9a3c';
   addText(e.x+rand(-8,8),e.y-e.r,String(dmg),c,12);burst(e.x,e.y,c,3,60,3);
   if(e.hp<=0)kill(e);
 }
@@ -68,7 +68,7 @@ function kill(e){
   if(realmRise(e))return;
   if(e.type==='koschei'&&hunt<4&&!e.revived){e.revived=true;e.hp=e.maxHp*.5;e.shieldT=2;banner={text:'Deathless',sub:'Koszczej cannot die while his needle is hidden',t:2.4};burst(e.x,e.y,'#d2aaff',40,260,4);Sfx.play('revive');return}
   const big=isBoss(e);
-  e.dead=true;kills++;dieFx(e);if(big){freeze(.25);screenFlash('255,255,255',.5)}else if(e.type==='brute'||e.type==='mimic'||e.type==='ghost'||e.type==='boruta')freeze(.06);burst(e.x,e.y,e.c,big?70:18,big?320:200,4);shake=Math.max(shake,big?14:3);
+  e.dead=true;kills++;recKill(e);dieFx(e);if(big){freeze(.25);screenFlash('255,255,255',.5)}else if(e.type==='brute'||e.type==='mimic'||e.type==='ghost'||e.type==='boruta')freeze(.06);burst(e.x,e.y,e.c,big?70:18,big?320:200,4);shake=Math.max(shake,big?14:3);
   Sfx.play(big?'boom':'kill');
   const p=player,famine=curse==='noheal'||saltRoom();
   if(R('vamp')&&p.hp>0&&!famine){const h=3*R('vamp');p.hp=Math.min(p.d.maxHp,p.hp+h)}
@@ -104,7 +104,7 @@ function damagePlayer(dmg,from){
   if(p.jinxT<=0&&Math.random()<p.d.dodge){addText(p.x,p.y-20,'Dodge','#ffd45e',15);p.inv=.3;Sfx.play('dodge');return}
   dmg=Math.round(dmg*D().take);if(from)p.lastHitBy=from;
   if(R('crown')&&p.mana>=1){const a=Math.min(dmg,Math.floor(p.mana));p.mana-=a;dmg-=a;addText(p.x+16,p.y-34,'-'+a+' mana','#7d9bff',13);if(dmg<=0){p.inv=.6;Sfx.play('block');return}}
-  p.hp-=dmg;p.inv=.6;shake=Math.max(shake,7);skarbFail();freeze(.06);screenFlash('255,40,40',.22);
+  recTaken(dmg,from);p.hp-=dmg;p.inv=.6;shake=Math.max(shake,7);skarbFail();freeze(.06);screenFlash('255,40,40',.22);
   addText(p.x,p.y-20,'-'+dmg,'#ff5a5a',16);burst(p.x,p.y,'#ff5a5a',10,160,3);Sfx.play('hurt');
   if(R('thorns')){
     const td=15*R('thorns')+3*p.stats.str;effects.push({type:'thorn',x:p.x,y:p.y,r:100,t:.3,max:.3});Sfx.play('thorns');
@@ -122,7 +122,7 @@ function damagePlayer(dmg,from){
 }
 function attack(){
   const p=player,d=p.d,a=p.aim,ca=Math.cos(a),sa=Math.sin(a),combo=p.combo===p.weapon&&p.comboT>0;
-  if(combo){p.combo=-1;p.combos++}
+  if(combo){p.combo=-1;p.combos++;recCombo(p.weapon)}
   const rb=F('rhythm')&&p.weapon<2&&p.lastAtkW>=0&&p.lastAtkW<2&&p.lastAtkW!==p.weapon?1.3:1;p.lastAtkW=p.weapon;if(rb>1)addText(p.x,p.y-30,'RHYTHM','#ffb347',12);
   if(p.weapon===0){
     const range=R('club')?90:64,half=.95,blade=combo;p.swing=.18;p.cd=.42/d.atkSpeed;

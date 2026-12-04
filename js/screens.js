@@ -5,7 +5,7 @@ function setState(s){state=s;mouse.down=false;
   if(s==='play'){overlay.className='hidden';overlay.innerHTML='';return}
   overlay.className='';
   if(s==='title')overlay.innerHTML=`<h2>Nawia's Gate</h2><p>The villagers dug their cellar too deep and broke the gate of Nawia, the land of the dead. Marzanna, goddess of winter and death, holds it open, and every creature of the old tales climbs up the stairs. Go down to level ${GATE_LEVEL} and close the gate.</p><p>Fight utopce, strzygi, wisps and leshy with sword, bow and magic. After every room, choose an upgrade to Strength, Dexterity, Magic or Luck. A boss waits every fifth level, and later bosses counter your strongest stat.</p>
-    <div class="keys wide"><span>WASD</span><span>Move</span><span>Mouse</span><span>Aim, hold left button to attack</span><span>1 2 3</span><span>Sword, Bow, Arcane blast</span><span>Q E / wheel</span><span>Cycle weapons</span><span>Combos</span><span>Hit, then switch to the next weapon</span><span>Fortune</span><span>Reroll, gamble, cheat death</span><span>Space</span><span>Dash, shaped by your highest stat</span><span>F</span><span>Talk to the spirits, trade with Dziad</span><span>M / N</span><span>Sound / music on or off</span><span>P / Esc</span><span>Pause</span></div>
+    ${controlsHtml()}
     ${best?`<p>Best: level ${best}${dailyBest()?` · today's daily best: level ${dailyBest()}`:''}</p>`:''}${savedRunLine()?`<div class="fort"><button class="btn" data-act="continue">Continue: ${savedRunLine().name}, level ${savedRunLine().level}</button></div>`:''}<div class="fort"><button class="btn${savedRunLine()?' alt':''}" data-act="start">${savedRunLine()?'New run (abandons the saved one)':'Enter the dungeon'}</button><button class="btn" data-act="daily">Daily dungeon</button><button class="btn alt" data-act="village">The village${vil.silver?` · ${vil.silver} silver`:''}</button></div>${kupalaNight()?'<p style="color:#ff9ac8">Tonight is Kupala Night. Somewhere in the cellar, the fern flower blooms.</p>':''}${diffRow()}<div class="fort"><button class="btn alt" data-act="book">The Book of the Cellar · ${bookCount()}/${BOOK_N}</button><button class="btn alt" data-act="settings">Settings</button></div>${houseLine()}<p>The daily dungeon has the same rooms for everyone today. Records are kept in this browser.</p>${graveyard()}`;
   else if(s==='won'){clearRun();wonScreen()}
   else if(s==='paused')overlay.innerHTML=`<h2>Paused</h2>${proverb()}${statLine()}${comboList()}${fusionList()}${relicList()}<div class="fort"><button class="btn" data-act="resume">Resume</button><button class="btn alt" data-act="book">The Book</button><button class="btn alt" data-act="settings">Settings</button></div><p>Your run is saved each time you step through a door.</p>`;
@@ -17,7 +17,7 @@ function setState(s){state=s;mouse.down=false;
     let dline='';
     if(daily){const db=Math.max(level,dailyBest());try{localStorage.setItem('gierka_daily_'+dailyKey,db)}catch(e){}dline=`<p style="color:#ffd45e">Daily dungeon ${dailyKey} · your best today: level ${db}</p>`}
     else saveGhost();
-    overlay.innerHTML=`<h2>You have fallen</h2>${proverb()}${dline}${journal()}<p style="color:#c9c4d6">+${earned} silver for the village (you have ${vil.silver})</p>${relicRow()}<div class="fort"><button class="btn" data-act="again">Try again</button><button class="btn alt" data-act="village">The village</button><button class="btn alt" data-act="start">${daily?'Normal run':'New run'}</button></div><p>Enter to try again${daily?' the daily dungeon':''}</p>`;
+    overlay.innerHTML=`<h2>You have fallen</h2>${proverb()}${dline}${journal()}${runSummary()}<p style="color:#c9c4d6">+${earned} silver for the village (you have ${vil.silver})</p>${relicRow()}<div class="fort"><button class="btn" data-act="again">Try again</button><button class="btn alt" data-act="village">The village</button><button class="btn alt" data-act="start">${daily?'Normal run':'New run'}</button></div><p>Enter to try again${daily?' the daily dungeon':''}</p>`;
   }
 }
 function journal(){
@@ -95,7 +95,7 @@ function choose(i){
   bonusPick=false;
   if(level%3===0||level%5===0)openRelic();else nextLevel();
 }
-function nextLevel(){if(gambling)return;level++;saveRun();startLevel();setState('play')}
+function nextLevel(){if(gambling)return;recLevelEnd();level++;saveRun();startLevel();setState('play')}
 function relicPool(){return RELIC_IDS.filter(id=>!RELICS[id].boss&&R(id)<RELICS[id].max&&!(id==='phoenix'&&player.usedPhoenix))}
 function openRelic(){
   reseed('R'+level);const pool=shuffle(relicPool()).slice(0,3);if(!pool.length)return nextLevel();

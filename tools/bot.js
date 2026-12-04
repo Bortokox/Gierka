@@ -36,7 +36,7 @@ function botControl(){
 }
 // Plays one run to death, the gate or maxLevel. Returns per-level stats.
 window.botRun=function(build,diffK,maxLevel=30){
-  localStorage.setItem('gierka_prologue','1');diff=diffK;BOT.build=build;newGame(false);setState('play');
+  localStorage.setItem('gierka_prologue','1');localStorage.setItem('gierka_tutorial','1');diff=diffK;BOT.build=build;newGame(false);setState('play');
   const out=[];let lv=level,t=0,hp0=player.hp/player.d.maxHp,dmgTaken=0,lastHp=player.hp,maxHp=player.d.maxHp;
   for(let i=0;i<60*60*90&&level<=maxLevel;i++){
     if(botMenus())continue;

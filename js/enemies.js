@@ -110,8 +110,8 @@ function updateEnemy(e,dt){
     else if(e.phase==='eat'){spd=0;if(Math.random()<.4)burst(e.x,e.y-10,'#ffd45e',2,80,3);if(e.timer<=0){bait.eaten=true;e.phase='thirst';addText(e.x,e.y-e.r-20,'THIRST!','#ff9a3c',16);Sfx.play('windup')}}
     else if(e.phase==='thirst'){const ty=H-WALL-e.r,td=ty-e.y;vx=0;vy=td>4?1:0;spd=e.speed*1.6;if(td<=6){e.phase='drink';e.timer=5;banner={text:'He drinks the Vistula',sub:'The sulfur burns inside him. He swells and swells',t:2.4}}}
     else if(e.phase==='drink'){spd=0;e.swell=1+(1-e.timer/5)*.5;e.tick=(e.tick||0)-dt;
-      if(e.tick<=0){e.tick=.5;const dmg=Math.round(e.maxHp*.05);e.hp-=dmg;e.flash=.08;addText(e.x+rand(-10,10),e.y-e.r,String(dmg),'#9fd0ff',13);particles.push({x:e.x,y:e.y+e.r,vx:rand(-30,30),vy:-60,life:.5,max:.5,c:'#3e7aa8',size:5});if(e.hp<=0){kill(e);return}}
-      if(e.timer<=0){e.swell=0;e.phase='chase';e.timer=3;e.weak=true;e.pinT=2;const dmg=Math.round(e.maxHp*.25);e.hp-=dmg;
+      if(e.tick<=0){e.tick=.5;const dmg=Math.round(e.maxHp*.05);recDealt(e,dmg);e.hp-=dmg;e.flash=.08;addText(e.x+rand(-10,10),e.y-e.r,String(dmg),'#9fd0ff',13);particles.push({x:e.x,y:e.y+e.r,vx:rand(-30,30),vy:-60,life:.5,max:.5,c:'#3e7aa8',size:5});if(e.hp<=0){kill(e);return}}
+      if(e.timer<=0){e.swell=0;e.phase='chase';e.timer=3;e.weak=true;e.pinT=2;const dmg=Math.round(e.maxHp*.25);recDealt(e,dmg);e.hp-=dmg;
         ring(e.x,e.y,160,['255,240,160','255,170,60','255,110,40']);burst(e.x,e.y,'#ffd45e',60,320,5);burst(e.x,e.y,'#4e9a3e',40,260,4);shake=16;Sfx.last.boom=0;Sfx.play('boom');
         addText(e.x,e.y-e.r-24,'BURST! -'+dmg,'#ffd45e',20);banner={text:'The dragon bursts',sub:'What is left of him is slow and weak. Finish him',t:2.4};if(e.hp<=0){kill(e);return}}}
     else if(e.phase==='chase'){chase();if(e.weak)spd*=.6;if(e.timer<=0){e.phase='windup';e.timer=.7;Sfx.play('windup')}}

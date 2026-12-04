@@ -44,6 +44,23 @@ All graphics are original pixel art defined in the code as character grids (see 
 
 After you clear a room, walk through a door in the top wall to go on. You then choose your upgrade.
 
+**On a phone or tablet**, touch controls switch on by themselves the first time you touch the screen. Turn the phone sideways for the biggest view.
+
+| Touch | Action |
+| --- | --- |
+| Left thumb, anywhere on the left half | A floating stick: drag to walk |
+| Right thumb, anywhere on the right half | Hold to attack the nearest enemy, drag to aim |
+| Weapon button (shows the next weapon) | Switch to the next weapon, which also sets up combos |
+| Dash | Dash |
+| Talk | Appears near a spirit or Dziad |
+| II | Pause |
+
+Menus and choice screens are tapped like buttons.
+
+**The first lesson.** On a new player's first run, the Domowik teaches the basics in the first room, step by step: walk, strike a half-asleep Utopiec that cannot hurt you, hit with all three weapons, and dash. The rest of level 1 waits until the lesson is over, and it can be skipped at any time. Players who have already reached level 3 never see it. Settings can bring it back for the next run.
+
+**The run summary.** When a run ends, in death or at the gate, the screen shows how it went: damage dealt and taken, the time spent, the enemy that hurt you most, the one you slew most, your favourite combo, and a chart of how low your health fell on each level. Hover a bar for the details, or open the table. One line underneath says where the run turned.
+
 ## Saving, the Book and settings
 
 - **Your run is saved** every time you step through a door. Close the tab and come back later: the title screen offers **Continue**, and Enter resumes. You restart the room you were about to enter, with everything you had. The save is deleted when the hero dies or closes the gate. Daily dungeon runs are not saved: they are one try a day.
@@ -425,6 +442,9 @@ js/look.js        one pixel size, darkness and lights, room props, hit feel
 js/realms.js      the realms of the fallen bosses: their looks, props and rules
 js/story.js       the main story: prologue, the Domowik's tale, Nawia, Marzanna and the endings
 js/meta.js        saving and resuming a run, the Book of the Cellar, settings
+js/touch.js       touch controls for phones and tablets
+js/tutorial.js    the Domowik's first lesson
+js/summary.js     the run summary and the health chart on the death and victory screens
 js/main.js        game loop and startup
 tools/bot.js      a bot that plays the game, for balance checks
 tools/balance.js  runs the bot headlessly and prints a level-by-level report

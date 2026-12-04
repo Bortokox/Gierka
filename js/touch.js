@@ -1,0 +1,67 @@
+// Touch controls for phones and tablets. They switch on by themselves the first time the screen is touched.
+// Left thumb: a floating stick to walk. Right thumb: hold to attack the nearest enemy, or drag to aim.
+// Buttons: dash, next weapon, talk (only near someone to talk or trade with) and pause.
+'use strict';
+const touch={on:false,mx:0,my:0,move:null,aim:null,held:false};
+const touchEl=document.getElementById('touch');
+touchEl.innerHTML=`<div class="stick" data-s="move"><i></i></div><div class="stick" data-s="aim"><i></i></div>
+  <button type="button" data-t="pause" aria-label="Pause">II</button>
+  <button type="button" data-t="swap" aria-label="Next weapon"><span></span></button>
+  <button type="button" data-t="dash">Dash</button>
+  <button type="button" data-t="talk" hidden>Talk</button>`;
+const STICK_R=52,DEAD=10;
+function touchOn(){
+  if(touch.on)return;touch.on=true;document.body.classList.add('touch');
+  if(state==='title')setState('title');
+}
+if(matchMedia('(pointer:coarse)').matches)touch.on=true,document.body.classList.add('touch');
+addEventListener('touchstart',touchOn,{passive:true});
+
+function stickEl(k){return touchEl.querySelector(`[data-s="${k}"]`)}
+function showStick(k,s){const el=stickEl(k),r=touchEl.getBoundingClientRect();
+  if(!s){el.classList.remove('on');return}
+  el.classList.add('on');el.style.left=(s.ox-r.left)+'px';el.style.top=(s.oy-r.top)+'px';
+  const dx=s.x-s.ox,dy=s.y-s.oy,l=Math.hypot(dx,dy),k2=l>STICK_R?STICK_R/l:1;el.firstChild.style.transform=`translate(${dx*k2}px,${dy*k2}px)`;
+}
+touchEl.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button'))return;e.preventDefault();touchOn();
+  const r=touchEl.getBoundingClientRect(),k=e.clientX<r.left+r.width/2?'move':'aim';if(touch[k])return;
+  touch[k]={id:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY};
+  try{touchEl.setPointerCapture(e.pointerId)}catch(_){}showStick(k,touch[k]);stickInput();
+});
+touchEl.addEventListener('pointermove',e=>{
+  for(const k of['move','aim']){const s=touch[k];if(s&&s.id===e.pointerId){s.x=e.clientX;s.y=e.clientY;showStick(k,s)}}stickInput();
+});
+function stickUp(e){for(const k of['move','aim']){const s=touch[k];if(s&&(!e||s.id===e.pointerId)){touch[k]=null;showStick(k,null)}}stickInput()}
+touchEl.addEventListener('pointerup',stickUp);touchEl.addEventListener('pointercancel',stickUp);
+function stickInput(){
+  const m=touch.move;touch.mx=touch.my=0;
+  if(m){const dx=m.x-m.ox,dy=m.y-m.oy;if(Math.hypot(dx,dy)>DEAD){touch.mx=dx;touch.my=dy}}
+}
+touchEl.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('[data-t]');if(!b)return;e.preventDefault();e.stopPropagation();touchOn();
+  const t=b.dataset.t;if(state!=='play')return;
+  if(t==='dash')dash();else if(t==='swap')cycleWeapon(1);else if(t==='pause')setState('paused');
+  else if(t==='talk'){if(npcNear())talkNpc();else if(merchantNear())openShop()}
+});
+const merchantNear=()=>merchant&&Math.hypot(player.x-merchant.x,player.y-merchant.y)<70;
+// Every frame: turn the aim stick into the mouse position and button the rest of the game reads.
+function touchTick(){
+  if(!touch.on)return;const p=player,a=touch.aim;
+  if(a){const dx=a.x-a.ox,dy=a.y-a.oy;
+    if(Math.hypot(dx,dy)>DEAD){const l=Math.hypot(dx,dy);mouse.x=p.x+dx/l*200;mouse.y=p.y+dy/l*200}
+    else{const e=nearestEnemy(p.x,p.y,new Set(),1e9);if(e){mouse.x=e.x;mouse.y=e.y}}
+    mouse.down=true;touch.held=true}
+  else if(touch.held){touch.held=false;mouse.down=false}
+  const talk=touchEl.querySelector('[data-t="talk"]'),near=!!(npcNear()||merchantNear());if(talk.hidden===near)talk.hidden=!near;
+  const sw=touchEl.querySelector('[data-t="swap"] span'),nx=WEAPONS[(p.weapon+1+(p.stolen===(p.weapon+1)%3?1:0))%3];
+  if(sw.textContent!==nx.name){sw.textContent=nx.name;sw.parentNode.style.setProperty('--c',nx.c)}
+}
+// Leaving play drops any held stick, so a menu never opens with the hero still walking.
+const _setState=setState;setState=function(s){if(s!=='play')stickUp();return _setState.apply(this,arguments)};
+
+// The controls list on the title screen, for keys or for touch.
+function controlsHtml(){
+  if(touch.on)return`<div class="keys"><span>Left thumb</span><span>Walk: drag anywhere on the left half</span><span>Right thumb</span><span>Hold to attack the nearest enemy, drag to aim</span><span>Weapon button</span><span>Switch to the next weapon. Combo: hit, then switch</span><span>Dash</span><span>Dash, shaped by your highest stat</span><span>Talk</span><span>Appears near spirits and Dziad</span><span>II</span><span>Pause</span></div>`;
+  return`<div class="keys wide"><span>WASD</span><span>Move</span><span>Mouse</span><span>Aim, hold left button to attack</span><span>1 2 3</span><span>Sword, Bow, Arcane blast</span><span>Q E / wheel</span><span>Cycle weapons</span><span>Combos</span><span>Hit, then switch to the next weapon</span><span>Fortune</span><span>Reroll, gamble, cheat death</span><span>Space</span><span>Dash, shaped by your highest stat</span><span>F</span><span>Talk to the spirits, trade with Dziad</span><span>M / N</span><span>Sound / music on or off</span><span>P / Esc</span><span>Pause</span></div>`;
+}

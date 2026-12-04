@@ -76,7 +76,7 @@ function updateEffigy(){
   if(effigy.held&&p.y>RIVER_Y()-30){
     effigy.done=true;const e=enemies.find(x=>x.type==='marzanna');burst(p.x,RIVER_Y(),'#9fd0ff',40,240,4);burst(p.x,RIVER_Y(),'#d8b860',20,200,3);Sfx.play('wave');
     log("Drowned Marzanna's effigy in the river");
-    if(e&&!e.dead){const dmg=Math.round(e.maxHp*.25);e.hp-=dmg;e.flash=.2;e.pinT=2.5;e.slowT=8;addText(e.x,e.y-e.r-24,'THE SPRING RITE -'+dmg,'#9df59d',18);shake=12;
+    if(e&&!e.dead){const dmg=Math.round(e.maxHp*.25);recDealt(e,dmg);e.hp-=dmg;e.flash=.2;e.pinT=2.5;e.slowT=8;addText(e.x,e.y-e.r-24,'THE SPRING RITE -'+dmg,'#9df59d',18);shake=12;
       banner={text:'The spring rite',sub:'The effigy sinks. Marzanna screams, and for a moment the ice in the walls begins to drip',t:2.8};if(e.hp<=0)kill(e)}
   }
 }
@@ -113,7 +113,7 @@ function wonScreen(){
   else{const db=Math.max(level,dailyBest());try{localStorage.setItem('gierka_daily_'+dailyKey,db)}catch(e){}}
   log('Closed the gate of Nawia');
   const end=p.god==='perun'?"Perun's thunder sealed the gate.":p.god==='weles'?'Weles took back his gate and his dead.':'You closed the gate from the other side.';
-  overlay.innerHTML=`<h2>The gate is closed</h2><p class="proverb">${end} Spring comes to the village${first?' for the first time in a year':' again'}.</p>${journal()}<p style="color:#ffd45e">+${earned} silver for the village (you have ${vil.silver})</p>${relicRow()}
+  overlay.innerHTML=`<h2>The gate is closed</h2><p class="proverb">${end} Spring comes to the village${first?' for the first time in a year':' again'}.</p>${journal()}${runSummary()}<p style="color:#ffd45e">+${earned} silver for the village (you have ${vil.silver})</p>${relicRow()}
     <div class="fort">${p.god?'<button class="btn" data-act="onward">Keep descending</button>':''}<button class="btn alt" data-act="village">The village</button><button class="btn alt" data-act="start">New run</button></div>
     <p>The cellar goes on below the gate. Keep descending for an endless run: your tale is already told.</p>`;
 }

@@ -82,3 +82,44 @@ footer{color:var(--dim);font-size:13px;padding:8px 16px 16px;text-align:center}
 .diff{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}.diff>span{color:var(--dim);font-weight:600}
 .diff .btn.alt{border-color:var(--dc);color:var(--dc)}.diff .btn.alt.on{background:#3a3020;color:#fff;box-shadow:0 0 0 2px var(--dc)}
 #overlay p.diffdesc{font-size:13px;margin-top:-6px}
+/* the run summary on the death and victory screens */
+.summary{width:min(100%,640px);background:linear-gradient(#22242f,#181a23);border:2px solid var(--edge);border-radius:10px;padding:14px 16px;text-align:left}
+.summary h3{font:400 20px/1.1 'Ruslan Display',Cinzel,serif;color:var(--amber);margin:0 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.tile{background:#0006;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:1px}
+.tile span{font-size:12px;color:var(--dim)}.tile b{font:600 17px/1.25 Inter,system-ui,sans-serif;color:var(--ink)}.tile i{font-style:normal;font-size:12px;color:var(--dim)}
+.hpc{margin:12px 0 0}.hpc figcaption{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.hpc svg{display:block;max-width:100%;height:auto;overflow:visible}
+.hpc .grid{stroke:#3a3d4d;stroke-width:1;stroke-dasharray:2 3}.hpc .base{stroke:#6a6d80;stroke-width:1}
+.hpc .ax{fill:var(--dim);font:11px Inter,system-ui,sans-serif}.hpc .note{fill:var(--ink);font:600 11px Inter,system-ui,sans-serif}
+.hpc .bar{fill:#e0574e}.hpc .hit{fill:transparent}
+.hpc .col:hover .bar,.hpc .col:focus .bar{fill:#ff8a80}.hpc .col:focus{outline:none}.hpc .col:hover .hit,.hpc .col:focus .hit{fill:#ffffff10}
+.hpc details{margin-top:6px;font-size:12px;color:var(--dim)}.hpc summary{cursor:pointer}
+.hpc table{border-collapse:collapse;margin-top:4px;width:100%}.hpc td,.hpc th{padding:2px 8px;text-align:left;border-bottom:1px solid #2a2d3b}.hpc th{color:var(--ink);font-weight:600}
+#overlay .verdict{color:var(--ink);font-size:14px;margin:10px 0 0;max-width:none}
+/* the Domowik's first lesson */
+#tip{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(92%,560px);background:linear-gradient(#2a2216ee,#1a1510ee);border:2px solid #b8955a;border-radius:10px;padding:10px 14px 10px;box-shadow:0 6px 24px #000;font-size:14px;z-index:3;text-align:left}
+#tip[hidden]{display:none}
+#tip .who{font:400 15px 'Ruslan Display',Cinzel,serif;color:#ffd45e}#tip p{margin:2px 0 6px;color:var(--ink)}#tip b{color:#ffd45e}
+#tip button{font:600 12px Inter,system-ui,sans-serif;padding:4px 10px;border-radius:6px;border:1px solid #b8955a;background:#0004;color:var(--ink);cursor:pointer}
+#tip .n{float:right;font-size:12px;color:var(--dim);margin-top:4px}
+/* touch controls */
+#touch{display:none;position:absolute;inset:0;z-index:2;touch-action:none;user-select:none;-webkit-user-select:none}
+body.touch #touch{display:block}
+body.touch #overlay:not(.hidden)~#touch{display:none}
+#touch .stick{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid #ffffff40;background:#0003;display:none;pointer-events:none}
+#touch .stick.on{display:block}
+#touch .stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#ffffff50;border:2px solid #ffffff90}
+#touch button{position:absolute;min-width:56px;min-height:56px;border-radius:50%;border:2px solid #ffffff60;background:#0008;color:var(--ink);font:700 13px Inter,system-ui,sans-serif;touch-action:none}
+#touch button:active{background:#ffffff30}
+#touch [data-t="pause"]{top:21%;right:10px;min-width:44px;min-height:44px;border-radius:8px}
+#touch [data-t="dash"]{right:16px;bottom:18%;width:72px;height:72px;border-color:var(--amber);color:var(--amber)}
+#touch [data-t="swap"]{right:100px;bottom:6%;width:64px;height:64px;border-color:var(--c,#ccc);color:var(--c,#ccc);font-size:11px}
+#touch [data-t="talk"]{right:16px;bottom:calc(18% + 86px);width:64px;height:64px;border-color:#ffd45e;color:#ffd45e}
+#touch [data-t="talk"][hidden]{display:none}
+body.touch{touch-action:manipulation}
+body.touch footer{display:none}
+body.touch header{padding:6px 12px 4px}body.touch h1{font-size:22px}body.touch header p{display:none}
+body.touch #wrap{width:min(100vw - 8px,1000px,(100dvh - 52px)*1.5);border-width:3px}
+@media(orientation:landscape){body.touch header{display:none}body.touch #wrap{width:min(100vw - 8px,1000px,(100dvh - 8px)*1.5);margin-top:4px}}
+@media(orientation:portrait){body.touch header::after{content:'Turn your phone sideways for a bigger view';width:100%;font-size:13px;color:var(--dim)}}

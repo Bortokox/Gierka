@@ -1,6 +1,11 @@
 // Keyboard and mouse input.
 'use strict';
 // ---------- input ----------
+// The movement direction from the keys, or from the touch stick when it is held.
+function moveAxis(){
+  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+  if(touch.mx||touch.my){mx=touch.mx;my=touch.my}return[mx,my];
+}
 addEventListener('keydown',e=>{
   keys[e.code]=true;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();

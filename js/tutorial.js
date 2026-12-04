@@ -1,0 +1,48 @@
+// The first room teaches the basics, once. The Domowik talks you through walking, attacking, switching weapons
+// and dashing on half-asleep Utopce that cannot hurt you. The rest of level 1 waits until the lesson is over.
+// It runs on the first normal run of a new player, and again if it is turned back on in Settings.
+'use strict';
+let tut=null;
+const tipEl=document.getElementById('tip');
+// '1' once the lesson is done or skipped, '0' when Settings asks for it again. Players who already reached level 3 skip it.
+const tutDone=()=>{try{const k=localStorage.getItem('gierka_tutorial');return k==='1'||k===null&&best>=3}catch(e){return true}};
+const tutHold=()=>!!tut&&tut.step<4;
+function tutStart(){
+  tut=null;tipEl.hidden=true;
+  if(level!==1||daily||tutDone())return;
+  tut={step:0,t:0,dist:0,x:player.x,y:player.y,shown:-1};
+}
+function tutFinish(){tut=null;tipEl.hidden=true;try{localStorage.setItem('gierka_tutorial','1')}catch(e){}}
+// A Utopiec that walks slowly and does no harm.
+function tutDummy(){
+  const pt=freePoint(220),e=makeEnemy('grunt',pt.x,pt.y);e.dmg=0;e.speed*=.45;e.hp=e.maxHp=Math.round(e.maxHp*.8);e.tut=true;
+  enemies.push(e);burst(pt.x,pt.y,'#b9a6ff',12,120,3);Sfx.play('spawn');return e;
+}
+const TUT=[
+  {k:'Walk around a little. <b>W A S D</b> or the arrow keys.',t:'Walk around a little. <b>Drag your left thumb</b> anywhere on the left half of the screen.'},
+  {k:'A half-asleep Utopiec climbs up. <b>Aim with the mouse</b> and <b>hold the left button</b> to strike it.',t:'A half-asleep Utopiec climbs up. <b>Hold your right thumb</b> on the right half to strike the nearest enemy. Drag it to aim.'},
+  {k:'You carry three weapons: Sword, Bow and Arcane blast. Switch with <b>1 2 3</b>, <b>Q E</b> or the <b>mouse wheel</b> and hit with each one. Hit, then switch to the next weapon, and the next blow is a <b>combo</b>.',t:'You carry three weapons: Sword, Bow and Arcane blast. Tap the <b>weapon button</b> to switch, and hit with each one. Hit, then switch to the next weapon, and the next blow is a <b>combo</b>.'},
+  {k:'Last thing: <b>Space</b> dashes you out of trouble. It is shaped by your strongest stat.',t:'Last thing: the <b>Dash</b> button throws you out of trouble. It is shaped by your strongest stat.'},
+  {k:'That is all I know. The real ones are coming. Clear the room, then walk through the door in the top wall and choose an upgrade.',t:'That is all I know. The real ones are coming. Clear the room, then walk through the door in the top wall and choose an upgrade.'}
+];
+function tutTick(dt){
+  if(!tut)return;const p=player;tut.t+=dt;
+  if(tut.t<2.2){tipEl.hidden=true;return}// let the level banner go first
+  if(tut.step===0){tut.dist+=Math.hypot(p.x-tut.x,p.y-tut.y);if(tut.dist>180)tutNext()}
+  else if(tut.step===1){if(!enemies.some(e=>e.tut&&!e.dead))tutNext()}
+  else if(tut.step===2){if(p.usage.every(n=>n>0))tutNext();else if(!enemies.some(e=>e.tut&&!e.dead)){tutDummy();tutDummy()}}
+  else if(tut.step===3){if(p.dashT>0)tutNext()}
+  else if(tut.step===4&&tut.t-tut.at>7)return tutFinish();
+  tut.x=p.x;tut.y=p.y;
+  if(tut.shown!==tut.step||tipEl.hidden){tut.shown=tut.step;tipEl.hidden=false;
+    tipEl.innerHTML=`<span class="who">Domowik</span><p>${TUT[tut.step][touch.on?'t':'k']}</p>${tut.step<4?'<button type="button" data-tut="skip">Skip the lesson</button>':''}<span class="n">${Math.min(tut.step+1,4)} / 4</span>`}
+}
+function tutNext(){
+  tut.step++;tut.at=tut.t;Sfx.play('select');const p=player;
+  if(tut.step===1)tutDummy();
+  if(tut.step===2){p.usage=[p.usage[0],0,0];tutDummy();tutDummy()}
+  if(tut.step===4){for(const e of enemies)if(e.tut&&!e.dead){e.dead=true;burst(e.x,e.y,'#b9a6ff',12,120,3)}spawnTimer=1.5;try{localStorage.setItem('gierka_tutorial','1')}catch(e){}}
+}
+tipEl.addEventListener('click',e=>{if(e.target.closest('[data-tut="skip"]')){if(tut&&tut.step<4){tut.step=3;tutNext()}tutFinish()}});
+// Hide the tip whenever a menu is open.
+const _setStateT=setState;setState=function(s){const r=_setStateT.apply(this,arguments);if(s!=='play')tipEl.hidden=true;return r};

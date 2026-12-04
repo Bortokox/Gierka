@@ -24,7 +24,8 @@ function openSettings(){
   overlay.innerHTML=`<h2>Settings</h2><div class="sets">${rng2('music','Music volume')}${rng2('sfx','Sound effects volume')}
     ${tog('shake','Screen shake','The screen shakes on big hits and explosions')}${tog('flash','Screen flashes','White and red flashes when you hit hard or get hurt')}
     ${tog('warn','Attack warnings','A red ring around enemies that are about to attack')}${tog('cb','Colour-blind-safe colours','Orange, sky blue, pink and yellow for the four stats and weapons')}
-    <div class="set"><span><b>Game speed</b>Slower gives you more time to react</span><div class="fort">${[1,.85,.75].map(v=>`<button class="btn alt${SET.speed===v?' on':''}" data-speed="${v}">${Math.round(v*100)}%</button>`).join('')}</div></div></div>
+    <div class="set"><span><b>Game speed</b>Slower gives you more time to react</span><div class="fort">${[1,.85,.75].map(v=>`<button class="btn alt${SET.speed===v?' on':''}" data-speed="${v}">${Math.round(v*100)}%</button>`).join('')}</div></div>
+    <div class="set"><span><b>The first lesson</b>The Domowik teaches the basics in the first room of a new player's first run</span><div class="fort"><button class="btn alt" data-tutset="1">${tutDone()?'Show it on my next run':'It will show on your next run'}</button></div></div></div>
     <button class="btn" data-act="meta-back">Back · Esc</button>`;
   overlay.querySelector('.btn').focus();
 }
@@ -33,7 +34,7 @@ overlay.addEventListener('input',e=>{
   if(el.type==='checkbox')SET[k]=el.checked;else{SET[k]=+el.value;const o=el.parentNode.querySelector('output');if(o)o.textContent=SET[k]+'%'}
   saveSet();applySettings();
 });
-overlay.addEventListener('click',e=>{const b=e.target.closest('[data-speed]');if(!b)return;SET.speed=+b.dataset.speed;saveSet();openSettings()});
+overlay.addEventListener('click',e=>{if(e.target.closest('[data-tutset]')){try{localStorage.setItem('gierka_tutorial','0')}catch(_){}return openSettings()}const b=e.target.closest('[data-speed]');if(!b)return;SET.speed=+b.dataset.speed;saveSet();openSettings()});
 function metaBack(){
   if(metaFrom==='paused')setState('paused');else setState('title');
 }
@@ -126,6 +127,7 @@ function openBook(){
     ${BOOK.map(([title,list])=>`<h3 class="bookh">${title}</h3><div class="book">${list.map(([id,name,lore,tip])=>{const seen=book[id],[img,dark]=bookImg(id);
       return seen?`<div class="page"><img src="${img}" alt=""><div><b>${name}</b><p>${lore}</p><p class="tip">${tip}</p></div></div>`
         :`<div class="page locked"><img src="${dark}" alt=""><div><b>???</b><p>Not met yet.</p></div></div>`}).join('')}</div>`).join('')}
+    <div class="set"><span><b>The first lesson</b>The Domowik teaches the basics in the first room of a new player's first run</span><div class="fort"><button class="btn alt" data-tutset="1">${tutDone()?'Show it on my next run':'It will show on your next run'}</button></div></div></div>
     <button class="btn" data-act="meta-back">Back · Esc</button>`;
   overlay.querySelector('.btn').focus();overlay.scrollTop=0;
 }

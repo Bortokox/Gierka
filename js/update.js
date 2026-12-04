@@ -1,8 +1,8 @@
 // The per-frame game update.
 'use strict';
 function update(dt){
-  const p=player,d=p.d;
-  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+  const p=player,d=p.d;recTick(dt);touchTick();tutTick(dt);
+  let[mx,my]=moveAxis();
   const ml=Math.hypot(mx,my)||1;p.moving=!!(mx||my);
   if(p.dashT>0){p.dashT-=dt;p.x+=p.dashX*900*dt;p.y+=p.dashY*900*dt;particles.push({x:p.x,y:p.y,vx:0,vy:0,life:.25,max:.25,c:p.stats.str>=p.stats.dex?'#ffb0a0':'#c8f7ff',size:8});
     if(secret&&secret.kind==='str'&&!secret.open&&!p.dashHit.has(secret)&&Math.hypot(secret.x-p.x,secret.y-p.y)<p.r+30){p.dashHit.add(secret);trySecret()}
@@ -21,7 +21,7 @@ function update(dt){
   flowTimer-=dt;if(flowTimer<=0){updateFlow();flowTimer=.2}
   spawnTimer-=dt;
   const maxAlive=5+Math.floor(level*1.2);
-  if(spawnQueue.length&&spawnTimer<=0&&enemies.length+pending.length<maxAlive){
+  if(spawnQueue.length&&spawnTimer<=0&&!tutHold()&&enemies.length+pending.length<maxAlive){
     const type=spawnQueue.shift(),pt=freePoint(260);pending.push({x:pt.x,y:pt.y,type,t:.9,max:.9});spawnTimer=type==='swarm'?.12:.55;Sfx.play('spawn')}
   for(const s of pending){s.t-=dt;if(s.t<=0){enemies.push(makeEnemy(s.type,s.x,s.y));burst(s.x,s.y,'#b9a6ff',12,120,3)}}
   pending=pending.filter(s=>s.t>0);
