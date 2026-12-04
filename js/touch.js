@@ -7,6 +7,7 @@ const touch={on:false,mx:0,my:0,move:null,aim:null,held:false};
 const touchEl=document.getElementById('touch');
 touchEl.innerHTML=`<div class="stick" data-s="move"><i></i></div><div class="stick" data-s="aim"><i></i></div>
   <button type="button" data-t="pause" aria-label="Pause">II</button>
+  <button type="button" data-t="full" aria-label="Full screen">⛶</button>
   <button type="button" data-t="swap" aria-label="Next weapon"><span></span></button>
   <button type="button" data-t="dash">Dash</button>
   <button type="button" data-t="talk" hidden>Talk</button>`;
@@ -52,7 +53,7 @@ function stickInput(){
 touchEl.addEventListener('pointerdown',e=>{
   const b=e.target.closest('[data-t]');if(!b)return;e.preventDefault();e.stopPropagation();touchOn();
   const t=b.dataset.t;if(state!=='play')return;
-  if(t==='dash')dash();else if(t==='swap')cycleWeapon(1);else if(t==='pause')setState('paused');
+  if(t==='full')return toggleFull();if(t==='dash')dash();else if(t==='swap')cycleWeapon(1);else if(t==='pause')setState('paused');
   else if(t==='talk'){if(npcNear())talkNpc();else if(merchantNear())openShop()}
 });
 const merchantNear=()=>merchant&&Math.hypot(player.x-merchant.x,player.y-merchant.y)<70;

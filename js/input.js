@@ -33,7 +33,8 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouse.down=false;if(state==='play')setState('paused')});
-function setMouse(e){const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height}
+// The canvas keeps its 3:2 shape inside its box (full screen letterboxes it), so map through the drawn area.
+function setMouse(e){const r=cv.getBoundingClientRect(),s=Math.min(r.width/W,r.height/H),ox=r.left+(r.width-W*s)/2,oy=r.top+(r.height-H*s)/2;mouse.x=(e.clientX-ox)/s;mouse.y=(e.clientY-oy)/s}
 cv.addEventListener('pointermove',setMouse);
 cv.addEventListener('pointerdown',e=>{setMouse(e);if(e.button===0)mouse.down=true});
 addEventListener('pointerup',e=>{if(e.button===0)mouse.down=false});

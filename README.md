@@ -57,6 +57,8 @@ After you clear a room, walk through a door in the top wall to go on. You then c
 
 Menus and choice screens are tapped like buttons.
 
+**Full screen.** On a phone or tablet a run starts in full screen, turned sideways where the browser allows it. The ⛶ button in a room, the pause screen, the title screen and the page header turn it on or off, and Settings can stop runs from starting in full screen. The game keeps its shape in the middle of the screen; on a wide phone the touch buttons sit in the dark bands at the sides, off the playing field. Where the browser does not allow real full screen (Safari on an iPhone, or the game shown inside another page), the game still fills the whole browser window. On an iPhone, *Share → Add to Home Screen* gives a real full-screen game.
+
 **The first lesson.** On a new player's first run, the Domowik teaches the basics in the first room, step by step: walk, strike a half-asleep Utopiec that cannot hurt you, hit with all three weapons, and dash. The rest of level 1 waits until the lesson is over, and it can be skipped at any time. Players who have already reached level 3 never see it. Settings can bring it back for the next run.
 
 **The run summary.** When a run ends, in death or at the gate, the screen shows how it went: damage dealt and taken, the time spent, the enemy that hurt you most, the one you slew most, your favourite combo, and a chart of how low your health fell on each level. Hover a bar for the details, or open the table. One line underneath says where the run turned.
@@ -420,6 +422,7 @@ Toggle the music with its button or the N key.
 
 ```
 index.html        page markup; loads the stylesheet and the scripts in order
+manifest.webmanifest  lets a phone add the game to its home screen as a full-screen app
 css/style.css     page and overlay styles
 js/core.js        canvas, constants, helpers, seedable random numbers
 js/data.js        stats, enemies, bosses, curses, Koschei hunt, village, combos, relics
@@ -443,6 +446,7 @@ js/realms.js      the realms of the fallen bosses: their looks, props and rules
 js/story.js       the main story: prologue, the Domowik's tale, Nawia, Marzanna and the endings
 js/meta.js        saving and resuming a run, the Book of the Cellar, settings
 js/touch.js       touch controls for phones and tablets
+js/full.js        full screen
 js/tutorial.js    the Domowik's first lesson
 js/summary.js     the run summary and the health chart on the death and victory screens
 js/main.js        game loop and startup
