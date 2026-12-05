@@ -143,12 +143,12 @@ function attack(){
     p.swingN++;if(F('spellsword')&&p.swingN%3===0)miniBlast(p.x+ca*58,p.y+sa*58,48,d.spellDmg*.6,['240,225,255','190,140,255','150,100,230']);
     if(R('wave')){projs.push({owner:'p',type:'wave',src:0,x:p.x+ca*24,y:p.y+sa*24,vx:ca*520,vy:sa*520,r:16,dmg:d.swordDmg*.5*R('wave'),pierce:Infinity,bounce:0,hitSet:new Set(),life:.55});Sfx.play('wave')}
   }else if(p.weapon===1){
-    const hawk=p.buff&&p.buff.hawk>0;p.cd=.5/d.atkSpeed*(hawk?.75:1);Sfx.play('bow');
+    const hawk=p.buff&&p.buff.hawk>0;p.cd=.5/d.atkSpeed*(hawk?.85:1);Sfx.play('bow');
     if(combo){addText(p.x,p.y-34,tr('PINNING SHOT','PRZYSZPILENIE'),'#ffd45e',16);Sfx.play('combohit')}
     p.arrowN++;const arc=F('arcanearrow')&&p.arrowN%4===0,twice=F('trick')&&rng()<.15;if(twice)addText(p.x,p.y-30,tr('TRICK SHOT','SZTUCZKA'),'#d0f080',12);
     const n=(1+2*R('split'))*(twice?2:1);
     for(let i=0;i<n;i++){const aa=a+(i-(n-1)/2)*.13,c2=Math.cos(aa),s2=Math.sin(aa);
-      projs.push({owner:'p',type:'arrow',src:1,pin:combo,x:p.x+c2*18,y:p.y+s2*18,vx:c2*660,vy:s2*660,r:4,dmg:d.bowDmg*(combo?1.5:1)*rb*(hawk?1.4:1)+(hawk?spellPow()*.25:0),arcane:arc&&i===0,pierce:d.pierce+(hawk?3:0),bounce:R('ricochet'),hitSet:new Set(),life:1.5})}
+      projs.push({owner:'p',type:'arrow',src:1,pin:combo,x:p.x+c2*18,y:p.y+s2*18,vx:c2*660,vy:s2*660,r:4,dmg:d.bowDmg*(combo?1.5:1)*rb*(hawk?1.2:1)+(hawk?spellPow()*.25:0),arcane:arc&&i===0,pierce:d.pierce+(hawk?2:0),bounce:R('ricochet'),hitSet:new Set(),life:1.5})}
   }else if(p.weapon>=3)heavyAttack(p,d,a);
   else{
     if(combo){detonate();}

@@ -64,12 +64,12 @@ Menus and choice screens are tapped like buttons.
 
 **Danger you can feel.** When your health falls below 30%, a heartbeat sounds and the screen edges pulse red, faster below 15%. When a boss drops below half health it is wounded: a sting, a red flash, and it fights 20% faster (Marzanna has her own second phase instead). On Android phones, hits, heartbeats and boss kills give a short vibration; Settings can turn it off. iPhones do not allow vibration from a web page.
 
-**Classes (callings).** On the title screen, under the difficulty, pick the class your next run starts with. A class fights the **whole run with one weapon** and casts **three spells of its own**, with Q, E and R (or 1, 2, 3; three buttons on a phone; LB, Y and B on a gamepad). Each spell costs mana and then needs a few seconds to come back. Magic powers them: spells deal twice the arcane blast's damage per point of Magic, Magic shortens every cooldown (3% per point, down to 40%), and Flame Blade, Hawk Eye and Blood Rage add Magic damage to every weapon hit while they last. Each spell also grows with the class weapon, so both a weapon build and a Magic build work. The first spell is ready from the start, the second opens after the boss of level 5 and the third after the boss of level 10. The bar at the bottom shows the weapon, then each spell with its key, mana cost and cooldown, or the level a locked one opens at.
+**Classes (callings).** On the title screen, under the difficulty, pick the class your next run starts with. A class fights the **whole run with one weapon** and casts **three spells of its own**, with Q, E and R (or 1, 2, 3; three buttons on a phone; LB, Y and B on a gamepad). Each spell costs mana and then needs a few seconds to come back. Magic powers them: spells deal twice the arcane blast's damage per point of Magic, Magic shortens every cooldown (3% per point, down to 40%), Flame Blade, Hawk Eye and Blood Rage add Magic damage to every weapon hit while they last, and each point of Magic also gives the class weapon +2 damage. Each spell also grows with the class weapon, so both a weapon build and a Magic build work. The first spell is ready from the start, the second opens after the boss of level 5 and the third after the boss of level 10. The bar at the bottom shows the weapon, then each spell with its key, mana cost and cooldown, or the level a locked one opens at.
 
 | Class | Weapon | Gift | Spells |
 |---|---|---|---|
 | **Warrior** | sword: a wide, quick swing (Strength) | +1 Strength, 15% more health, 10% more sword damage | **Flame Blade** (6 s: +30% sword damage, swings set enemies on fire), **Thunder Charge** (rush forward through enemies, striking each with lightning), **Ward of Perun** (lightning all around, and a ward blocks the next 2 blows) |
-| **Archer** | bow (Dexterity) | +1 Dexterity, arrows go through one more enemy | **Frost Volley** (seven frost arrows in a fan that slow), **Wisp Trap** (a wisp flies to your aim and bursts, rooting enemies), **Hawk Eye** (6 s: arrows pierce 3 more enemies, +40% damage, faster shots) |
+| **Archer** | bow (Dexterity) | +1 Dexterity, arrows go through one more enemy | **Frost Volley** (seven frost arrows in a fan that slow), **Wisp Trap** (a wisp flies to your aim and bursts, rooting enemies), **Hawk Eye** (6 s: arrows pierce 2 more enemies, +20% damage, faster shots) |
 | **Axeman** | axe: slow, a half-circle sweep, heavy knockback (Strength) | +1 Strength, 30% more health | **Whirlwind** (spin and strike everything around you), **Blood Rage** (6 s: +40% damage and attack speed, axe hits heal), **Earth Slam** (a shockwave that hurts and stuns everything nearby) |
 | **Spearman** | spear: the longest reach, quick and narrow, hits everything in line (Dexterity, a little Strength) | +1 Dexterity, 6 health per Dexterity, 10% more health | **Lightning Thrust** (a bolt along the spear through every enemy in line), **Vault** (leap back out of danger, leaving a burst of lightning), **Spear Wall** (5 s: a ring of spears wounds and pushes back enemies and stops their shots) |
 | **Wanderer** | sword, bow and magic | no spells; combos: hit with one weapon, then switch to the next | none |
@@ -90,7 +90,7 @@ Each calling also has a relic that only it can find, offered like any other reli
 | **Herbalist's Mortar** | Spearman | Healing herbs also fill your mana, and spell kills sometimes leave a herb |
 | **Volkhv's Wax** | Wanderer | Cleared rooms give 2 fortune instead of 1, and you dodge 5% more often |
 
-In bot tests (`node tools/callings.js`, 40 runs per row on Hero), every class on its weapon's build reaches an average level between 26.6 and 31.5 (Axeman 26.6, Archer 26.8, Spearman 28.6, Warrior 31.5), about the same as the Wanderer (25 to 31 by build); the gap is within the bot's run-to-run noise. A Magic build, which leans on spells and leaves the weapon weak, reaches 23.6 to 26.9, a little behind the weapon builds. The bot casts spells when they would help, uses combos as the Wanderer, and picks relics for its own weapon.
+In bot tests (`node tools/callings.js`, 30 to 40 runs per row on Hero), the classes on their weapon's build reach an average level between 18 and 23 (Warrior 18, Archer 22, Axeman 22, Spearman 23), and the Wanderer about 21. The Archer closes the gate most often, about one run in four; the melee classes rarely do. A Magic build, which leans on spells, averages 15 to 23: it is riskier on the Warrior and Axeman, whose health stays low, and about even on the Archer and Spearman. The bot casts spells when they would help, uses combos as the Wanderer, and picks relics for its own weapon.
 
 **The practice yard.** From the village, the practice yard has three straw dummies that never fall and a damage-per-second meter. Your hero has your current calling and +3 to every stat, cannot die, and nothing is saved or recorded. Esc or *Leave the yard* on the pause screen goes back to the village.
 
@@ -126,7 +126,7 @@ In bot tests (`node tools/callings.js`, 40 runs per row on Hero), every class on
   | Hero | The game as designed. Few close the gate on their first try | 100% |
   | Bogatyr | Unlocks once your house has closed the gate of Nawia. Enemies are 10% faster, hit 15% harder, you take 20% more damage, and enemies are stronger from the first room. For masters | 150% |
 
-  The game is meant to be hard on every difficulty: closing the gate in one try should take skill. In bot tests (see *Balance check* below), about two in five Pilgrim runs, one in six Hero runs and one in twenty-five Bogatyr runs close the gate, and the bot plays more steadily than most people.
+  The game is meant to be hard on every difficulty: closing the gate in one try should take skill. In bot tests (see *Balance check* below), Pilgrim runs reach level 26 on average and one in three closes the gate, Hero runs reach level 21 and about one in eight closes it, and Bogatyr runs reach level 13 and almost never close it. The bot plays about as well as a practised player, so a first try on Hero should rarely reach the gate.
 
   The run journal and the gravestones say which difficulty a hero went down on.
 - **Settings** (on the title and pause screens):
@@ -610,4 +610,4 @@ node tools/balance.js 7 hero
 node tools/callings.js 60 hero
 ```
 
-The arguments are the number of runs, the difficulty (`pilgrim`, `hero` or `bogatyr`) and the last level to play (default 34). The bot plays more steadily than most people, so a level it finds easy can still be a fair fight for a person.
+The arguments are the number of runs, the difficulty (`pilgrim`, `hero` or `bogatyr`) and the last level to play (default 34). The bot plays about as well as a practised player, so aim for numbers a little below what you want people to reach.

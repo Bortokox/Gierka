@@ -212,9 +212,9 @@ function openBook(){
 const DIFF={
   // hp/hq/hd: enemy health growth per level, per level squared, and per level squared past level 15.
   // dmg/dq/dd: the same for enemy damage. wave: more enemies per level past level 8. heal: share of max health an upgrade restores past level 10.
-  pilgrim:{name:'Pilgrim',c:'#9df59d',desc:'10% more health, you take 10% less damage, the first floors are gentler. Still a hard road. 75% silver',hp:.18,hq:.011,hd:.22,dmg:.07,dq:.0018,dd:.09,edm:.95,take:.9,silver:.75,maxHp:1.1,wave:.04,heal:.08,elite:.7},
-  hero:{name:'Hero',c:'#ffd45e',desc:'The cellar as it was meant to be. Few close the gate on their first try',hp:.2,hq:.012,hd:.32,dmg:.08,dq:.002,dd:.16,edm:1,take:1,silver:1,maxHp:1,wave:.05,heal:.06},
-  bogatyr:{name:'Bogatyr',c:'#ff6b5e',desc:'Enemies are tougher, faster and hit harder from the first room. For masters. 150% silver',hp:.26,hq:.016,hd:.32,dmg:.1,dq:.0028,dd:.16,edm:1.15,take:1.2,silver:1.5,maxHp:1,speed:1.1,wave:.05,heal:.06,elite:1.4}
+  pilgrim:{name:'Pilgrim',c:'#9df59d',desc:'10% more health, you take 10% less damage, the first floors are gentler. Still a hard road. 75% silver',hp:.3,hq:.02,hd:.4,dmg:.1,dq:.0032,dd:.18,edm:.95,take:.9,silver:.75,maxHp:1.1,wave:.04,heal:.08,elite:.7},
+  hero:{name:'Hero',c:'#ffd45e',desc:'The cellar as it was meant to be. Few close the gate on their first try',hp:.35,hq:.025,hd:.5,dmg:.12,dq:.004,dd:.24,edm:1,take:1,silver:1,maxHp:1,wave:.05,heal:.06},
+  bogatyr:{name:'Bogatyr',c:'#ff6b5e',desc:'Enemies are tougher, faster and hit harder from the first room. For masters. 150% silver',hp:.42,hq:.03,hd:.55,dmg:.14,dq:.005,dd:.26,edm:1.15,take:1.2,silver:1.5,maxHp:1,speed:1.1,wave:.05,heal:.06,elite:1.4}
 };
 if(PL)Object.assign(DIFF.pilgrim,{name:'Pielgrzym',desc:'10% więcej zdrowia, otrzymujesz o 10% mniej obrażeń, pierwsze piętra są łagodniejsze. Wciąż trudna droga. 75% srebra'}),
   Object.assign(DIFF.hero,{name:'Bohater',desc:'Piwnica taka, jaka miała być. Niewielu zamyka bramę za pierwszym razem'}),

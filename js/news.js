@@ -1,7 +1,8 @@
 // What's new: once per version, a short list on the title screen for players who have played before.
 // A brand-new player gets no list (everything is new to them); the version is simply marked as seen.
 'use strict';
-const NEWS_V=11,NEWS=[
+const NEWS_V=12,NEWS=[
+  ['The cellar is harder on every difficulty: enemies grow faster, above all on the deep floors. Hawk Eye is a little weaker, and a class weapon gets +2 damage per point of Magic','Piwnica jest trudniejsza na każdym poziomie trudności: wrogowie rosną szybciej, zwłaszcza na głębokich piętrach. Sokole oko jest trochę słabsze, a broń klasy dostaje +2 obrażeń za każdy punkt Magii'],
   ['Magic powers spells: more spell damage, shorter cooldowns, and Flame Blade, Hawk Eye and Blood Rage add Magic damage to every hit. A Magic build now works','Magia napędza czary: więcej obrażeń od czarów, krótsze odnowienie, a Płonące ostrze, Sokole oko i Krwawy szał dodają obrażenia magiczne do każdego ciosu. Budowa na Magii teraz działa'],
   ['Choose a class for each run: it keeps one weapon the whole way down and casts three spells of its own with Q, E and R','Wybierz klasę na każdą wyprawę: przez całą drogę ma jedną broń i rzuca trzy własne czary klawiszami Q, E i R'],
   ['Two new weapons and classes: the Axeman (slow, wide, heavy axe) and the Spearman (long, quick spear)','Dwie nowe bronie i klasy: Topornik (wolny, szeroki, ciężki topór) i Włócznik (długa, szybka włócznia)'],

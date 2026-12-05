@@ -54,5 +54,7 @@ function callingMods(d){
   else if(k==='archer')d.pierce+=1;
   else if(k==='axeman')d.maxHp*=1.3;
   else if(k==='spearman')d.maxHp=(d.maxHp+player.stats.dex*6)*1.1;
+  // a class's Magic also runs through its weapon: +2 damage per point
+  if(CALLS[k].spells){const m=player.stats.mag*2;d.swordDmg+=m;d.bowDmg+=m;d.axeDmg+=m;d.spearDmg+=m}
   d.maxHp=Math.round(d.maxHp);
 }
