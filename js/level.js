@@ -58,7 +58,7 @@ function buildWave(n){
   return shuffle(list);
 }
 function startLevel(){
-  seedCount=0;reseed('L'+level);levelBoss=bossFor(level);
+  seedCount=0;player.lvHits=0;reseed('L'+level);levelBoss=bossFor(level);
   curse=pendingCurse;pendingCurse=null;
   if(!curse&&!levelBoss&&player.devilCurses>0){player.devilCurses--;curse=CURSE_IDS[randi(0,CURSE_IDS.length-1)]}
   adapt=level>=3&&!levelBoss?adaptFav():-1;

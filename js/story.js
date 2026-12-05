@@ -75,7 +75,7 @@ function updateEffigy(){
   if(!effigy.held&&Math.hypot(p.x-effigy.x,p.y-effigy.y)<p.r+14){effigy.held=true;addText(p.x,p.y-30,'TO THE RIVER!','#ffd45e',14);Sfx.play('pickup')}
   if(effigy.held&&p.y>RIVER_Y()-30){
     effigy.done=true;const e=enemies.find(x=>x.type==='marzanna');burst(p.x,RIVER_Y(),'#9fd0ff',40,240,4);burst(p.x,RIVER_Y(),'#d8b860',20,200,3);Sfx.play('wave');
-    log("Drowned Marzanna's effigy in the river");
+    log("Drowned Marzanna's effigy in the river");achUnlock('rite');
     if(e&&!e.dead){const dmg=Math.round(e.maxHp*.25);recDealt(e,dmg);e.hp-=dmg;e.flash=.2;e.pinT=2.5;e.slowT=8;addText(e.x,e.y-e.r-24,'THE SPRING RITE -'+dmg,'#9df59d',18);shake=12;
       banner={text:'The spring rite',sub:'The effigy sinks. Marzanna screams, and for a moment the ice in the walls begins to drip',t:2.8};if(e.hp<=0)kill(e)}
   }

@@ -2,7 +2,7 @@
 'use strict';
 
 // ---------- settings ----------
-const SET={music:60,sfx:100,shake:true,flash:true,warn:false,cb:false,speed:1,touch:'auto',autoFull:true};
+const SET={music:60,sfx:100,shake:true,flash:true,warn:false,cb:false,speed:1,touch:'auto',autoFull:true,vibe:true,autoAtk:true};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('gierka_settings')||'{}'))}catch(e){}
 const saveSet=()=>{try{localStorage.setItem('gierka_settings',JSON.stringify(SET))}catch(e){}};
 // Colour-blind-safe stat and weapon colours (after the Okabe-Ito palette).
@@ -18,7 +18,7 @@ const SHOOTERS=new Set(['archer','hatch','rusalka','boruta','ghost','marzanna'])
 const telegraph=e=>e.phase==='windup'||(SHOOTERS.has(e.type)&&e.los&&e.fireCd<.35&&e.fireCd>0&&(e.type!=='ghost'||e.gw!==0));
 let metaFrom='title';
 function openSettings(){
-  if(state!=='settings'&&state!=='book')metaFrom=state;state='settings';mouse.down=false;overlay.className='';
+  if(state!=='settings'&&state!=='book'&&state!=='chronicle')metaFrom=state;state='settings';mouse.down=false;overlay.className='';
   const tog=(k,label,desc)=>`<label class="set"><input type="checkbox" data-set="${k}" ${SET[k]?'checked':''}><span><b>${label}</b>${desc}</span></label>`;
   const rng2=(k,label)=>`<label class="set"><span><b>${label}</b><output>${SET[k]}%</output></span><input type="range" min="0" max="100" step="5" value="${SET[k]}" data-set="${k}"></label>`;
   overlay.innerHTML=`<h2>Settings</h2><div class="sets">${rng2('music','Music volume')}${rng2('sfx','Sound effects volume')}
@@ -26,6 +26,8 @@ function openSettings(){
     ${tog('warn','Attack warnings','A red ring around enemies that are about to attack')}${tog('cb','Colour-blind-safe colours','Orange, sky blue, pink and yellow for the four stats and weapons')}
     <div class="set"><span><b>Game speed</b>Slower gives you more time to react</span><div class="fort">${[1,.85,.75].map(v=>`<button class="btn alt${SET.speed===v?' on':''}" data-speed="${v}">${Math.round(v*100)}%</button>`).join('')}</div></div>
     <div class="set"><span><b>Touch controls</b>On-screen sticks and buttons. Auto shows them on phones and tablets, or once you touch the screen</span><div class="fort">${['auto','on','off'].map(v=>`<button class="btn alt${SET.touch===v?' on':''}" data-touchset="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div></div>
+    ${tog('autoAtk','Auto-attack on touch screens','Your hero strikes the nearest enemy by itself. Your right thumb still aims')}
+    ${tog('vibe','Vibration','Short buzzes when you are hit, low on health or slay a boss (Android phones)')}
     ${tog('autoFull','Full screen on touch screens','A run on a phone or tablet starts in full screen')}
     <div class="set"><span><b>The first lesson</b>The Domowik teaches the basics in the first room of a new player's first run</span><div class="fort"><button class="btn alt" data-tutset="1">${tutDone()?'Show it on my next run':'It will show on your next run'}</button></div></div></div>
     <button class="btn" data-act="meta-back">Back · Esc</button>`;
@@ -125,7 +127,7 @@ function bookImg(id){
   return bookImgCache[id]=[s.img.toDataURL(),s.white.toDataURL()];
 }
 function openBook(){
-  if(state!=='settings'&&state!=='book')metaFrom=state;state='book';mouse.down=false;overlay.className='';
+  if(state!=='settings'&&state!=='book'&&state!=='chronicle')metaFrom=state;state='book';mouse.down=false;overlay.className='';
   overlay.innerHTML=`<h2>The Book of the Cellar</h2><p>${bookCount()} of ${BOOK_N} pages. A page fills in the first time you meet what it describes.</p>
     ${BOOK.map(([title,list])=>`<h3 class="bookh">${title}</h3><div class="book">${list.map(([id,name,lore,tip])=>{const seen=book[id],[img,dark]=bookImg(id);
       return seen?`<div class="page"><img src="${img}" alt=""><div><b>${name}</b><p>${lore}</p><p class="tip">${tip}</p></div></div>`

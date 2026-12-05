@@ -1,7 +1,7 @@
 // The per-frame game update.
 'use strict';
 function update(dt){
-  const p=player,d=p.d;recTick(dt);touchTick();tutTick(dt);
+  const p=player,d=p.d;recTick(dt);touchTick();tutTick(dt);dangerTick(dt);bossTick();achTick(dt);
   let[mx,my]=moveAxis();
   const ml=Math.hypot(mx,my)||1;p.moving=!!(mx||my);
   if(p.dashT>0){p.dashT-=dt;p.x+=p.dashX*900*dt;p.y+=p.dashY*900*dt;particles.push({x:p.x,y:p.y,vx:0,vy:0,life:.25,max:.25,c:p.stats.str>=p.stats.dex?'#ffb0a0':'#c8f7ff',size:8});
@@ -69,7 +69,7 @@ function update(dt){
       else{const m=Math.round(p.d.maxMana*.3);p.mana=Math.min(p.d.maxMana,p.mana+m);addText(p.x,p.y-22,'+'+m+' mana','#7d9bff',14);Sfx.play('pickup')}}}
   pickups=pickups.filter(k=>k.t>0);
 
-  if(!cleared&&!spawnQueue.length&&!pending.length&&!enemies.some(blocksClear)){cleared=true;if(p.jinxT>100)p.jinxT=0;clearTimer=1.4;projs=projs.filter(q=>q.owner==='p');
+  if(!cleared&&!spawnQueue.length&&!pending.length&&!enemies.some(blocksClear)){cleared=true;achClear();if(p.jinxT>100)p.jinxT=0;clearTimer=1.4;projs=projs.filter(q=>q.owner==='p');
     setBanner({text:'Room cleared',sub:p.fortune<p.d.fortuneMax?'+1 fortune':'',t:1.6});p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);Sfx.play('clear');
     if(curse){p.extraPick++;p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);setBanner({text:'Curse lifted',sub:'An extra upgrade and +1 fortune',t:2});log(`Survived the cursed room (${CURSES[curse].name})`)}
     if(npc&&npc.kind==='skarb'&&!npc.done)skarbReward();

@@ -25,6 +25,8 @@ const Sfx={ac:null,out:null,noiseBuf:null,muted:false,last:{},
       case'bow':T(700,.12,{type:'triangle',vol:.16,to:220});N(.05,{vol:.08,type:'highpass',f:3000});break;
       case'cast':T(300,.22,{type:'sine',vol:.18,to:950});T(450,.22,{type:'triangle',vol:.06,to:1400});break;
       case'boom':N(.45,{vol:.45,type:'lowpass',f:1400,to:90});T(130,.35,{type:'sine',vol:.3,to:40});break;
+      case'heart':T(62,.13,{type:'sine',vol:.5,to:44});T(58,.13,{type:'sine',vol:.38,to:40,delay:.2});break;
+      case'sting':T(196,.6,{type:'sawtooth',vol:.09,to:185});T(208,.6,{type:'sawtooth',vol:.08,to:196});N(.3,{vol:.12,type:'lowpass',f:600,to:120});break;
       case'hit':T(230,.06,{vol:.08,to:120});break;
       case'crit':T(900,.09,{vol:.1,to:450});T(230,.06,{vol:.08,to:120});break;
       case'kill':N(.16,{vol:.18,f:700,to:200,q:3});T(320,.15,{type:'triangle',vol:.12,to:70});break;

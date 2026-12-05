@@ -61,19 +61,34 @@ const merchantNear=()=>merchant&&Math.hypot(player.x-merchant.x,player.y-merchan
 function touchTick(){
   if(!touch.on)return;const p=player,a=touch.aim;
   if(a){const dx=a.x-a.ox,dy=a.y-a.oy;
-    if(Math.hypot(dx,dy)>DEAD){const l=Math.hypot(dx,dy);mouse.x=p.x+dx/l*200;mouse.y=p.y+dy/l*200}
+    if(Math.hypot(dx,dy)>DEAD){const ang=Math.atan2(dy,dx),e=assistTarget(ang);if(e){mouse.x=e.x;mouse.y=e.y}else{mouse.x=p.x+Math.cos(ang)*200;mouse.y=p.y+Math.sin(ang)*200}}
     else{const e=nearestEnemy(p.x,p.y,new Set(),1e9);if(e){mouse.x=e.x;mouse.y=e.y}}
     mouse.down=true;touch.held=true}
+  else if(SET.autoAtk&&!cleared){const e=autoTarget();
+    if(e){mouse.x=e.x;mouse.y=e.y;mouse.down=true;touch.held=true}else if(touch.held){touch.held=false;mouse.down=false}}
   else if(touch.held){touch.held=false;mouse.down=false}
   const talk=touchEl.querySelector('[data-t="talk"]'),near=!!(npcNear()||merchantNear());if(talk.hidden===near)talk.hidden=!near;
   const sw=touchEl.querySelector('[data-t="swap"] span'),nx=WEAPONS[(p.weapon+1+(p.stolen===(p.weapon+1)%3?1:0))%3];
   if(sw.textContent!==nx.name){sw.textContent=nx.name;sw.parentNode.style.setProperty('--c',nx.c)}
+}
+// Auto-attack: the nearest enemy in reach of the weapon in hand (the bow and magic need a clear line).
+function autoTarget(){
+  const p=player,melee=p.weapon===0;let best=null,bd=1e9;
+  for(const e of enemies){if(e.dead||e.type==='cage'||e.type==='kiki')continue;const d=Math.hypot(e.x-p.x,e.y-p.y);
+    if(d<bd&&(melee?d<e.r+130:d<470&&los(p.x,p.y,e.x,e.y))){bd=d;best=e}}
+  return best;
+}
+// Aim assist: a drag that points close to an enemy (within about 17 degrees) aims right at it.
+function assistTarget(ang){
+  const p=player;let best=null,bd=.3;
+  for(const e of enemies){if(e.dead||e.type==='cage')continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d>520)continue;const off=Math.abs(angDiff(Math.atan2(e.y-p.y,e.x-p.x),ang));if(off<bd){bd=off;best=e}}
+  return best;
 }
 // Leaving play drops any held stick, so a menu never opens with the hero still walking.
 const _setState=setState;setState=function(s){if(s!=='play')stickUp();return _setState.apply(this,arguments)};
 
 // The controls list on the title screen, for keys or for touch.
 function controlsHtml(){
-  if(touch.on)return`<div class="keys"><span>Left thumb</span><span>Walk: drag anywhere on the left half</span><span>Right thumb</span><span>Hold to attack the nearest enemy, drag to aim</span><span>Weapon button</span><span>Switch to the next weapon. Combo: hit, then switch</span><span>Dash</span><span>Dash, shaped by your highest stat</span><span>Talk</span><span>Appears near spirits and Dziad</span><span>II</span><span>Pause</span></div>`;
+  if(touch.on)return`<div class="keys"><span>Left thumb</span><span>Walk: drag anywhere on the left half</span><span>Right thumb</span><span>${SET.autoAtk?'Your hero attacks nearby enemies by itself. Drag to aim, it snaps to enemies':'Hold to attack the nearest enemy, drag to aim'}</span><span>Weapon button</span><span>Switch to the next weapon. Combo: hit, then switch</span><span>Dash</span><span>Dash, shaped by your highest stat</span><span>Talk</span><span>Appears near spirits and Dziad</span><span>II</span><span>Pause</span></div>`;
   return`<div class="keys wide"><span>WASD</span><span>Move</span><span>Mouse</span><span>Aim, hold left button to attack</span><span>1 2 3</span><span>Sword, Bow, Arcane blast</span><span>Q E / wheel</span><span>Cycle weapons</span><span>Combos</span><span>Hit, then switch to the next weapon</span><span>Fortune</span><span>Reroll, gamble, cheat death</span><span>Space</span><span>Dash, shaped by your highest stat</span><span>F</span><span>Talk to the spirits, trade with Dziad</span><span>M / N</span><span>Sound / music on or off</span><span>P / Esc</span><span>Pause</span></div>`;
 }

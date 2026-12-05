@@ -49,13 +49,16 @@ After you clear a room, walk through a door in the top wall to go on. You then c
 | Touch | Action |
 | --- | --- |
 | Left thumb, anywhere on the left half | A floating stick: drag to walk |
-| Right thumb, anywhere on the right half | Hold to attack the nearest enemy, drag to aim |
+| (no thumb needed) | **Auto-attack**: your hero strikes the nearest enemy in reach of the weapon in hand by itself. The bow and magic need a clear line. Settings can turn it off |
+| Right thumb, anywhere on the right half | Drag to aim: the aim snaps to an enemy you point near. Hold without dragging to attack the nearest enemy |
 | Weapon button (shows the next weapon) | Switch to the next weapon, which also sets up combos |
 | Dash | Dash |
 | Talk | Appears near a spirit or Dziad |
 | II | Pause |
 
 Menus and choice screens are tapped like buttons.
+
+**Danger you can feel.** When your health falls below 30%, a heartbeat sounds and the screen edges pulse red, faster below 15%. When a boss drops below half health it is wounded: a sting, a red flash, and it fights 20% faster (Marzanna has her own second phase instead). On Android phones, hits, heartbeats and boss kills give a short vibration; Settings can turn it off. iPhones do not allow vibration from a web page.
 
 **Full screen.** On a phone or tablet a run starts in full screen, turned sideways where the browser allows it. The ⛶ button turns it on or off: it sits in the top corner of the title screen and every menu, with the touch buttons in a room, and in the page header, and Settings can stop runs from starting in full screen. The game keeps its shape in the middle of the screen; on a wide phone the touch buttons sit in the dark bands at the sides, off the playing field. Where the browser does not allow real full screen (Safari on an iPhone, or the game shown inside another page), the game still fills the whole browser window. On an iPhone, *Share → Add to Home Screen* gives a real full-screen game.
 
@@ -64,6 +67,8 @@ Menus and choice screens are tapped like buttons.
 **The first lesson.** On a new player's first run, the Domowik teaches the basics in the first room, step by step: walk, strike a half-asleep Utopiec that cannot hurt you, hit with all three weapons, and dash. The rest of level 1 waits until the lesson is over, and it can be skipped at any time. Players who have already reached level 3 never see it. Settings can bring it back for the next run.
 
 **The run summary.** When a run ends, in death or at the gate, the screen shows how it went: damage dealt and taken, the time spent, the enemy that hurt you most, the one you slew most, your favourite combo, and a chart of how low your health fell on each level. Hover a bar for the details, or open the table. One line underneath says where the run turned.
+
+**The Chronicle** (on the title screen) remembers every run made in this browser: how many runs and closed gates, the deepest level, the time spent in the cellar, a table for each difficulty with its success rate, a chart of what kills you most, and the last eight runs. It also lists the **21 achievements**, such as beating Baba Jaga without being hit on her level, defeating Marzanna without the spring rite, closing the gate carrying no relics, slaying 10 elites in one run or reaching level 40. A small card appears in the corner when you earn one.
 
 ## Saving, the Book and settings
 
@@ -87,6 +92,7 @@ Menus and choice screens are tapped like buttons.
   - **attack warnings**: a red ring around enemies about to attack, such as a boss winding up, a goose about to swoop or a shooter about to fire
   - **colour-blind-safe colours**: orange, sky blue, pink and yellow for the four stats and weapons
   - **game speed**: 100%, 85% or 75%
+  - on touch screens: **auto-attack** and **vibration**, both on by default
 
   Settings are kept in the browser.
 
@@ -467,6 +473,8 @@ js/touch.js       touch controls for phones and tablets
 js/full.js        full screen
 js/tutorial.js    the Domowik's first lesson
 js/summary.js     the run summary and the health chart on the death and victory screens
+js/danger.js      low-health heartbeat and red edges, enraged bosses, vibration
+js/chronicle.js   the Chronicle of past runs and the achievements
 js/main.js        game loop and startup
 tools/bot.js      a bot that plays the game, for balance checks
 tools/balance.js  runs the bot headlessly and prints a level-by-level report
@@ -476,7 +484,7 @@ The scripts are plain scripts, not ES modules, and share one global scope, so th
 
 ### Tests
 
-`npm test` runs the automated tests in `tests/run.js`: 29 end-to-end checks in a headless browser, from the title screen, rooms, bosses, realms and the ending to saving, the Book, settings, difficulty, elites, the first lesson, touch controls, full screen and the offline file list. Any error the page throws fails the test. `npm test -- elite` runs only the tests whose name contains "elite". A GitHub check runs them on every push and pull request (`.github/workflows/test.yml`). First time: `npm install`, then `npx playwright install chromium`.
+`npm test` runs the automated tests in `tests/run.js`: 33 end-to-end checks in a headless browser, from the title screen, rooms, bosses, realms and the ending to saving, the Book, settings, difficulty, elites, the first lesson, the danger signals, auto-attack, the Chronicle and achievements, touch controls, full screen and the offline file list. Any error the page throws fails the test. `npm test -- elite` runs only the tests whose name contains "elite". A GitHub check runs them on every push and pull request (`.github/workflows/test.yml`). First time: `npm install`, then `npx playwright install chromium`.
 
 ### Balance check
 

@@ -90,10 +90,10 @@ function kill(e){
   if(e.type==='koschei'&&hunt===4){hunt=5;p.legend=true;STATS.forEach(k=>p.stats[k]++);recalc();p.fortune=p.d.fortuneMax;banner={text:'The Deathless is dead',sub:'You broke the needle. +1 to every stat, and your name will be remembered',t:3.4,keep:true};log("Broke Koschei's needle and slew the Deathless")}
   if(e.type==='kiki')kikiCaught();
   if(e.type==='boruta')borutaBeaten();
-  realmKill(e);eliteDeath(e);
+  realmKill(e);eliteDeath(e);if(e.elite)p.eliteKills=(p.eliteKills||0)+1;if(big)achBoss(e);
   feudKill(e);
   welesSoul(e);
-  if(big){p.bosses++;if(level%5===0)p.realms[level/5]=e.type;p.doom=false;p.bardBoss=false;log(`Slew ${ENAME[e.type]}`);storyBeat(e);const id=bossRelicFor(e.type);if(id)pickups.push({x:e.x,y:e.y,type:'brelic',id,t:60})}
+  if(big){p.bosses++;buzz([60,40,140]);if(level%5===0)p.realms[level/5]=e.type;p.doom=false;p.bardBoss=false;log(`Slew ${ENAME[e.type]}`);storyBeat(e);const id=bossRelicFor(e.type);if(id)pickups.push({x:e.x,y:e.y,type:'brelic',id,t:60})}
   if(curse==='volatile'&&!big)blasts.push({x:e.x,y:e.y,t:.8,max:.8});
 }
 function damagePlayer(dmg,from){
@@ -104,7 +104,7 @@ function damagePlayer(dmg,from){
   if(p.jinxT<=0&&Math.random()<p.d.dodge){addText(p.x,p.y-20,'Dodge','#ffd45e',15);p.inv=.3;Sfx.play('dodge');return}
   dmg=Math.round(dmg*D().take);if(from)p.lastHitBy=from;
   if(R('crown')&&p.mana>=2){const a=Math.min(Math.ceil(dmg/2),Math.floor(p.mana/2));p.mana-=a*2;dmg-=a;addText(p.x+16,p.y-34,'-'+a*2+' mana','#7d9bff',13);if(dmg<=0){p.inv=.6;Sfx.play('block');return}}
-  recTaken(dmg,from);p.hp-=dmg;p.inv=.6;shake=Math.max(shake,7);skarbFail();freeze(.06);screenFlash('255,40,40',.22);
+  recTaken(dmg,from);buzz(35);p.hp-=dmg;p.inv=.6;shake=Math.max(shake,7);skarbFail();freeze(.06);screenFlash('255,40,40',.22);
   addText(p.x,p.y-20,'-'+dmg,'#ff5a5a',16);burst(p.x,p.y,'#ff5a5a',10,160,3);Sfx.play('hurt');
   if(R('thorns')){
     const td=15*R('thorns')+3*p.stats.str;effects.push({type:'thorn',x:p.x,y:p.y,r:100,t:.3,max:.3});Sfx.play('thorns');

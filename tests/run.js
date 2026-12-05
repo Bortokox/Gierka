@@ -138,7 +138,7 @@ test('settings are saved and colour-blind colours apply',async({go})=>{
 // ---------------------------------------------------------------- first lesson and run summary
 test('the first lesson: walk, strike, weapons, dash, and the level waits for it',async({go})=>{
   const r=await go(()=>{localStorage.setItem('gierka_tutorial','0');newGame(false);setState('play');const steps=[];
-    __step(200);steps.push(tut.step);__step(120,()=>{keys.KeyD=true});keys.KeyD=false;steps.push(tut.step);const held=spawnQueue.length>0;
+    __step(200);steps.push(tut.step);__step(70,()=>{keys.KeyD=true});keys.KeyD=false;__step(70,()=>{keys.KeyA=true});keys.KeyA=false;steps.push(tut.step);const held=spawnQueue.length>0;
     const aim=()=>{const e=enemies.find(x=>x.tut&&!x.dead);mouse.down=!!e;if(e){player.x=e.x-60;player.y=e.y;mouse.x=e.x;mouse.y=e.y}};
     __step(900,aim);steps.push(tut.step);for(const w of[1,2]){setWeapon(w);__step(400,aim)}mouse.down=false;steps.push(tut.step);dash();__step(10);steps.push(tut.step);
     return{steps,held,done:localStorage.getItem('gierka_tutorial')}});
@@ -191,6 +191,42 @@ test('on a phone the title screen shows its buttons before the story',async({go,
   const r=await go(()=>{const y=el=>el.getBoundingClientRect().top;return{start:y(overlay.querySelector('[data-act=start]')),story:y([...overlay.querySelectorAll('p')].find(p=>/dug their cellar/.test(p.textContent)))}});
   ok(r.start<r.story,'Enter the dungeon above the story');
 },{phone:true});
+
+// ---------------------------------------------------------------- danger, auto-attack, the Chronicle
+test('low health beats a heart and reddens the screen; a wounded boss is enraged',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');spawnQueue.length=0;enemies.length=0;let beats=0;const pl=Sfx.play;Sfx.play=k=>{if(k==='heart')beats++;return pl.call(Sfx,k)};
+    player.hp=player.d.maxHp;__step(60);const calm=dangerA;player.hp=player.d.maxHp*.2;__step(120);const red=dangerA,b=beats;
+    const e=makeEnemy('boss',400,300);enemies.push(e);const sp=e.speed;e.hp=e.maxHp*.4;__step(2);Sfx.play=pl;
+    return{calm,red,b,wounded:e.wounded,fast:e.speed/sp}});
+  ok(r.calm<.02,'no red at full health');ok(r.red>.9,'red edges at low health');ok(r.b>=2,'heartbeats '+r.b);
+  ok(r.wounded,'boss wounded');ok(Math.abs(r.fast-1.2)<.01,'boss 20% faster');
+});
+test('touch: auto-attack strikes a nearby enemy without a thumb, and aim assist snaps a drag to an enemy',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');spawnQueue.length=0;enemies.length=0;player.inv=99;player.weapon=0;
+    const far=makeEnemy('grunt',player.x+600,player.y);far.speed=0;enemies.push(far);__step(2);const idle=mouse.down;
+    const near=makeEnemy('grunt',player.x+60,player.y);near.speed=0;near.hp=near.maxHp=1e6;enemies.push(near);__step(2);const atk=mouse.down&&mouse.x===near.x;
+    SET.autoAtk=false;__step(2);const off=mouse.down;SET.autoAtk=true;
+    const e=makeEnemy('grunt',player.x+100,player.y-300);enemies.push(e);const snap=assistTarget(Math.atan2(-300,100)+.15)===e,miss=assistTarget(Math.atan2(-300,100)+1)!==e;
+    return{idle,atk,off,snap,miss}});
+  ok(!r.idle,'no attack with nothing in reach');ok(r.atk,'attacks the enemy in reach');ok(!r.off,'off in Settings stops it');ok(r.snap,'a near drag snaps');ok(r.miss,'a wide drag does not');
+},{phone:true});
+test('the Chronicle records runs and achievements unlock once',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');player.inv=0;player.fortune=0;player.devilLife=false;player.d.dodge=0;kills=7;damagePlayer(1e7,'brute');
+    const one=JSON.parse(localStorage.getItem('gierka_chron'));
+    newGame(false);setState('play');player.bosses=1;achT=0;__step(1);const a1=!!ach.boss1;const n=toastQ.length+(toastEl.hidden?0:1);achUnlock('boss1');
+    setState('title');const btn=!!overlay.querySelector('[data-act=chronicle]');openChronicle();
+    return{runs:one.tot.runs,killer:one.runs[0].killer,kills:one.tot.kills,a1,n,n2:toastQ.length+(toastEl.hidden?0:1),btn,st:state,txt:overlay.innerText}});
+  eq(r.runs,1,'one run recorded');eq(r.killer,'Leszy','killer');eq(r.kills,7,'kills');
+  ok(r.a1,'first boss unlocked');eq(r.n,r.n2,'no second toast for the same achievement');ok(r.btn,'title button');
+  eq(r.st,'chronicle','opens');ok(/Leszy/.test(r.txt)&&/First of many/.test(r.txt),'shows killers and achievements');
+});
+test('achievements: Baba Jaga untouched, the gate on a difficulty, and a hit spoils it',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');level=4;startLevel();spawnQueue.length=0;enemies.length=0;
+    const b=makeEnemy('boss',400,300);enemies.push(b);hit(b,1e7,0,0,0);const clean=!!ach.jaga;
+    delete ach.untouched;level=22;startLevel();player.inv=0;player.d.dodge=0;player.fortune=0;damagePlayer(1,'grunt');achClear();const spoiled=!ach.untouched;
+    player.sealed=true;setState('won');return{clean,spoiled,gate:!!ach.gate_hero,runs:chron.tot.wins}});
+  ok(r.clean,'Baba Jaga without a hit');ok(r.spoiled,'a hit spoils Untouchable');ok(r.gate,'gate on Hero');eq(r.runs,1,'a win counted');
+});
 
 // ---------------------------------------------------------------- runner
 (async()=>{

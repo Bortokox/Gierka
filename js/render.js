@@ -217,7 +217,7 @@ function draw(){
   // floating numbers pop in large and settle
   ctx.textAlign='center';
   for(const t of texts){const pop=1+.45*clamp((t.life-(t.max-.12))/.12,0,1);ctx.globalAlpha=Math.min(1,t.life/t.max*1.6);ctx.font=`700 ${Math.round(t.size*pop)}px Silkscreen,monospace`;ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.strokeText(t.text,t.x,t.y);ctx.fillStyle=t.c;ctx.fillText(t.text,t.x,t.y)}ctx.globalAlpha=1;
-  drawFlash(1/60);
+  drawDanger();drawFlash(1/60);
   drawHud();
 }
 function drawHud(){

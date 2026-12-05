@@ -4,7 +4,7 @@
 const newRec=()=>({dealt:0,taken:0,by:{},kills:{},combo:[0,0,0],lv:[],low:1,t:0,lowAt:''});
 const rec=()=>player.rec||(player.rec=newRec());
 function recDealt(e,dmg){if(!e.tut)rec().dealt+=Math.max(0,Math.min(dmg,e.hp))}
-function recTaken(dmg,from){const r=rec(),d=Math.max(0,Math.min(dmg,player.hp));r.taken+=d;const k=from||'the dark';r.by[k]=(r.by[k]||0)+d}
+function recTaken(dmg,from){player.lvHits=(player.lvHits||0)+1;const r=rec(),d=Math.max(0,Math.min(dmg,player.hp));r.taken+=d;const k=from||'the dark';r.by[k]=(r.by[k]||0)+d}
 function recKill(e){if(e.tut)return;const r=rec();r.kills[e.type]=(r.kills[e.type]||0)+1}
 function recCombo(i){rec().combo[i]++}
 function recTick(dt){const r=rec(),p=player,f=Math.max(0,p.hp)/p.d.maxHp;r.t+=dt;if(f<r.low){r.low=f;r.lowAt=p.lastHitBy||''}}
