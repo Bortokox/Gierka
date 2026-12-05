@@ -34,10 +34,11 @@ function hit(e,base,kx,ky,src,pure){
   if(e.shockT>0)dmg*=1+.15*Math.max(1,R('shock'));
   if(e.type==='koschei'&&hunt===4)dmg*=1.5;
   if(p.bardBoss&&isBoss(e))dmg*=1.15;
+  if(src===1&&R('quiver')&&Math.hypot(e.x-p.x,e.y-p.y)>220)dmg*=1.35;
   dmg*=feudMult(e)*eliteArmor(e,src);
   const warded=e.type==='koschei'&&e.shieldT>0&&src!==0&&!pure;if(warded)dmg*=.2;
   dmg=Math.max(1,Math.round(dmg));
-  recDealt(e,dmg);e.hp-=dmg;e.flash=.1;e.sqT=performance.now();if(crit)freeze(.035);if(dmg>=e.maxHp*.25&&!isBoss(e))freeze(.05);const k=Math.max(1-e.kb,crit&&isBoss(e)?.3:0);if(crit&&isBoss(e))e.flash=.18;e.kvx+=kx*k;e.kvy+=ky*k;
+  recDealt(e,dmg);practiceHit(dmg);e.hp-=dmg;e.flash=.1;e.sqT=performance.now();if(crit)freeze(.035);if(dmg>=e.maxHp*.25&&!isBoss(e))freeze(.05);const k=Math.max(1-e.kb,crit&&isBoss(e)?.3:0);if(crit&&isBoss(e))e.flash=.18;e.kvx+=kx*k;e.kvy+=ky*k;
   if(!pure){
     if(R('frost'))e.slowT=1.5;
     if(R('ember')){e.burnDps=Math.max(e.burnT>0?e.burnDps:0,dmg*.25*R('ember')/2);e.burnT=2}
@@ -68,6 +69,7 @@ function kill(e){
   if(realmRise(e))return;
   if(e.type==='koschei'&&hunt<4&&!e.revived){e.revived=true;e.hp=e.maxHp*.5;e.shieldT=2;banner={text:tr('Deathless','Nieśmiertelny'),sub:tr('Koszczej cannot die while his needle is hidden','Koszczej nie może umrzeć, póki jego igła jest ukryta'),t:2.4};burst(e.x,e.y,'#d2aaff',40,260,4);Sfx.play('revive');return}
   const big=isBoss(e);
+  if(R('mortar')&&e.lastSrc===2&&!big&&Math.random()<.1)pickups.push({x:e.x,y:e.y,type:'hp',t:12});
   e.dead=true;kills++;recKill(e);dieFx(e);if(big){freeze(.25);screenFlash('255,255,255',.5)}else if(e.type==='brute'||e.type==='mimic'||e.type==='ghost'||e.type==='boruta')freeze(.06);burst(e.x,e.y,e.c,big?70:18,big?320:200,4);shake=Math.max(shake,big?14:3);
   Sfx.play(big?'boom':'kill');
   const p=player,famine=curse==='noheal'||saltRoom();
@@ -87,7 +89,7 @@ function kill(e){
   if(e.type==='kchest'){hunt=1;banner={text:tr('The iron chest breaks','Żelazna skrzynia pęka'),sub:tr('A hare leaps out and vanishes. Hunt it deeper in the cellar','Wyskakuje z niej zając i znika. Wytrop go głębiej w piwnicy'),t:2.8,keep:true};log(tr("Broke open Koschei's iron chest",'Rozbita żelazna skrzynia Koszczeja'));Sfx.play('crack')}
   if(e.type==='hare'){hunt=2;banner={text:tr('The hare is caught','Zając złapany'),sub:tr('A duck bursts out of it and flies away. Find it deeper down','Wylatuje z niego kaczka i odlatuje. Znajdź ją głębiej'),t:2.8,keep:true};log(tr('Caught the hare from the chest','Złapany zając ze skrzyni'))}
   if(e.type==='duck'){hunt=3;pickups.push({x:e.x,y:e.y,type:'egg',t:999});banner={text:tr('The duck falls','Kaczka spada'),sub:tr('It drops an egg','Upuszcza jajo'),t:2.4,keep:true};log(tr('Shot down the duck','Strącona kaczka'))}
-  if(e.type==='koschei'&&hunt===4){hunt=5;p.legend=true;STATS.forEach(k=>p.stats[k]++);recalc();p.fortune=p.d.fortuneMax;banner={text:tr('The Deathless is dead','Nieśmiertelny nie żyje'),sub:tr('You broke the needle. +1 to every stat, and your name will be remembered','Igła złamana. +1 do każdej cechy, a twoje imię zostanie zapamiętane'),t:3.4,keep:true};log(tr("Broke Koschei's needle and slew the Deathless",'Złamana igła Koszczeja, Nieśmiertelny zabity'))}
+  if(e.type==='koschei'&&hunt===4){hunt=5;p.legend=true;STATS.forEach(k=>p.stats[k]++);recalc();p.fortune=p.d.fortuneMax;banner={text:tr('The Deathless is dead','Nieśmiertelny nie żyje'),sub:tr('You broke the needle. +1 to every stat, and your name will be remembered','Igła złamana. +1 do każdej cechy, a twoje imię zostanie zapamiętane'),t:3.4,keep:true};log(tr("Broke Koschei's needle and slew the Deathless",'Złamana igła Koszczeja, Nieśmiertelny zabity'));springHint()}
   if(e.type==='kiki')kikiCaught();
   if(e.type==='boruta')borutaBeaten();
   realmKill(e);eliteDeath(e);if(e.elite)p.eliteKills=(p.eliteKills||0)+1;if(big)achBoss(e);
@@ -129,7 +131,7 @@ function attack(){
     effects.push({type:'slash',x:p.x,y:p.y,a,t:.18,max:.18,range,fire:blade});
     if(blade){addText(p.x,p.y-34,tr('SPELLBLADE','ZAKLĘTE OSTRZE'),'#ff9a3c',16);Sfx.play('combohit');for(let i=-2;i<=2;i++){const aa=a+i*.4;hazards.push({x:p.x+Math.cos(aa)*56,y:p.y+Math.sin(aa)*56,r:22,t:3,max:3,tick:0})}}
     let hits=0;for(const e of enemies){const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy)||1;
-      if(dist-e.r<=range+p.r&&Math.abs(angDiff(Math.atan2(dy,dx),a))<=half+e.r/dist){hits++;const cr=hit(e,(d.swordDmg+(blade?d.spellDmg*.6:0))*rb,dx/dist*260,dy/dist*260,0);if(cr&&F('brawler')&&!e.dead){e.pinT=Math.max(e.pinT,isBoss(e)?.3:1);addText(e.x,e.y-e.r-14,tr('STUN','OGŁUSZENIE'),'#ff9a6a',12)}if(blade){e.burnT=3;e.burnDps=Math.max(e.burnDps,4+p.stats.mag*2)}}}
+      if(dist-e.r<=range+p.r&&Math.abs(angDiff(Math.atan2(dy,dx),a))<=half+e.r/dist){hits++;const cr=hit(e,(d.swordDmg+(blade?d.spellDmg*.6:0))*rb,dx/dist*260,dy/dist*260,0);if(cr&&F('brawler')&&!e.dead){e.pinT=Math.max(e.pinT,isBoss(e)?.3:1);addText(e.x,e.y-e.r-14,tr('STUN','OGŁUSZENIE'),'#ff9a6a',12)}if(blade){e.burnT=3;e.burnDps=Math.max(e.burnDps,4+p.stats.mag*2)}if(R('anvil')&&!e.dead&&!isBoss(e))e.pinT=Math.max(e.pinT||0,.3)}}
     for(const q of projs)if(q.owner==='e'){const dx=q.x-p.x,dy=q.y-p.y,dist=Math.hypot(dx,dy);
       if(dist<=range+p.r+8&&Math.abs(angDiff(Math.atan2(dy,dx),a))<=half+.2){q.dead=true;burst(q.x,q.y,'#ffe9a8',6,140,2);Sfx.play('deflect')}}
     if(secret&&secret.kind==='str'&&!secret.open&&Math.hypot(secret.x-p.x,secret.y-p.y)<range+p.r+26)trySecret();
@@ -154,7 +156,8 @@ function attack(){
 function explode(x,y,mult=1,echo=false){
   const rad=player.d.spellRadius*(echo?.85:1);effects.push({type:'boom',x,y,r:rad,t:.35,max:.35,echo});burst(x,y,echo?'#c9b6ff':'#9fb4ff',26,rad*4,4);burst(x,y,'#ffffff',8,rad*2,3);shake=Math.max(shake,4);
   Sfx.last.boom=0;Sfx.play('boom');
-  for(const e of enemies){const dx=e.x-x,dy=e.y-y,dist=Math.hypot(dx,dy)||1;if(dist<=rad+e.r)hit(e,player.d.spellDmg*mult,dx/dist*200,dy/dist*200,2)}
+  let n=0;for(const e of enemies){const dx=e.x-x,dy=e.y-y,dist=Math.hypot(dx,dy)||1;if(dist<=rad+e.r&&!e.dead){n++;hit(e,player.d.spellDmg*mult,dx/dist*200,dy/dist*200,2)}}
+  if(n>=3&&!echo){freeze(.05+Math.min(4,n-3)*.01);Sfx.play('bigboom');shake=Math.max(shake,7)}
   if(!echo&&secret&&secret.kind==='mag'&&!secret.open&&rectCircleDist(secret.rect,x,y)<rad)trySecret();
   if(!echo&&F('wild')&&rng()<.3){const t=enemies.filter(e=>!e.dead&&Math.hypot(e.x-x,e.y-y)>rad);if(t.length){const e=t[randi(0,t.length-1)];delayed.push({t:.25,x:e.x,y:e.y,mult:1});addText(x,y-30,tr('WILD MAGIC','DZIKA MAGIA'),'#e08cff',13)}}
   if(!echo){for(let i=1;i<=R('echo');i++)delayed.push({t:.3*i,x,y});if(R('witch'))hazards.push({x,y,r:rad*.7,t:3,max:3,tick:.2,poison:true})}

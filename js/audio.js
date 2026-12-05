@@ -24,6 +24,8 @@ const Sfx={ac:null,out:null,noiseBuf:null,muted:false,last:{},
       case'swing':N(.13,{vol:.22,f:900,to:3200,q:2});break;
       case'swing2':N(.12,{vol:.22,f:1200,to:4200,q:2.5});break;
       case'swing3':N(.17,{vol:.26,f:600,to:2600,q:1.6});T(180,.1,{type:'triangle',vol:.06,to:90});break;
+      case'thunk':N(.05,{vol:.18,type:'lowpass',f:1600,to:500});T(300,.05,{type:'triangle',vol:.1,to:140});break;
+      case'bigboom':T(60,.45,{type:'sine',vol:.4,to:28});N(.5,{vol:.2,type:'lowpass',f:300,to:60});break;
       case'thud':N(.08,{vol:.28,type:'lowpass',f:900,to:200});T(110,.08,{type:'sine',vol:.22,to:55});break;
       case'bow':T(700,.12,{type:'triangle',vol:.16,to:220});N(.05,{vol:.08,type:'highpass',f:3000});break;
       case'cast':T(300,.22,{type:'sine',vol:.18,to:950});T(450,.22,{type:'triangle',vol:.06,to:1400});break;
@@ -103,9 +105,14 @@ const Music={on:true,bus:null,dr:null,step:0,next:0,inten:0,vol:-1,lastRoot:0,A:
   playStep(t){
     const tg=this.target();if(tg<=0)return;const i=this.step%64,pos=i%16,I=this.inten;
     if(i===0||!this.A){this.A=this.phrase(.4+I*.35);this.B=this.phrase(.45+I*.35)}
+    // While a boss's name card is up, only the drums play: a war march before the fight.
+    if(typeof bossCard!=='undefined'&&bossCard&&state==='play'){if(pos%4===0)this.drum(t,pos%8===0?.3:.18,120);if(pos%2===1)this.drum(t,.05,3000);return}
     const deg=[this.A,this.A,this.B,this.A][Math.floor(i/16)][pos],sc=this.scale(),root=this.root();
+    // A wounded boss: the tune doubles an octave up and the snare runs on every step.
+    const rage=enemies&&enemies.some(e=>isBoss(e)&&e.wounded&&!e.dead);
     const fq=d=>root*2*Math.pow(2,(Math.floor(d/7)*12+sc[((d%7)+7)%7])/12);
-    if(deg!=null){this.note(t,fq(deg),I>.8?.2:.34,'triangle',.07+I*.03);if(I>.8)this.note(t,fq(deg-2),.2,'square',.018,true)}
+    if(deg!=null){this.note(t,fq(deg),I>.8?.2:.34,'triangle',.07+I*.03);if(I>.8)this.note(t,fq(deg-2),.2,'square',.018,true);if(rage)this.note(t,fq(deg+7),.14,'square',.02)}
+    if(rage&&pos%2===0)this.drum(t,.05,3000);
     if(I>.4&&(pos%8===0||pos%8===3||pos%8===6))this.drum(t,pos%8===0?.22:.12,150);
     if(I>.8&&pos%2===1)this.drum(t,.04,3000);
     if(I>.5&&pos%8===0)this.note(t,root*(pos===8?.75:.5),.32,'sawtooth',.03);
@@ -115,7 +122,7 @@ const Music={on:true,bus:null,dr:null,step:0,next:0,inten:0,vol:-1,lastRoot:0,A:
     const v=this.on&&!Sfx.muted?.6*SET.music/100:0;if(v!==this.vol){this.vol=v;this.bus.gain.setTargetAtTime(v,a.currentTime,.4)}if(!v)return;
     const r=this.root();if(r!==this.lastRoot){this.lastRoot=r;this.dr[0].frequency.setTargetAtTime(r/2,a.currentTime,.6);this.dr[1].frequency.setTargetAtTime(r*.75,a.currentTime,.6)}
     this.inten+=(this.target()-this.inten)*.02;
-    const spb=60/(92+this.inten*50)/2;if(this.next<a.currentTime)this.next=a.currentTime+.05;
+    const rage=enemies&&enemies.some(e=>isBoss(e)&&e.wounded&&!e.dead),spb=60/(92+this.inten*50+(rage?14:0))/2;if(this.next<a.currentTime)this.next=a.currentTime+.05;
     while(this.next<a.currentTime+.15){this.playStep(this.next);this.next+=spb;this.step++}
   }
 };

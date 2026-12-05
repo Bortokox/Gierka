@@ -42,6 +42,7 @@ const achCount=()=>ACH.filter(a=>ach[a[0]]).length;
 const toastEl=document.createElement('div');toastEl.id='toast';toastEl.hidden=true;document.getElementById('wrap').appendChild(toastEl);
 let toastQ=[],toastT=0;
 function achUnlock(id){
+  if(typeof practice!=='undefined'&&practice)return;
   if(ach[id]||!ACH_BY[id])return;ach[id]=today();saveJ('gierka_ach',ach);toastQ.push(ACH_BY[id]);if(toastEl.hidden)nextToast();
   try{log(tr('Achievement: ','Osiągnięcie: ')+ACH_BY[id][1])}catch(e){}
 }

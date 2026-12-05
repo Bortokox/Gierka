@@ -22,6 +22,7 @@ function recalc(){
   if(R('crown'))d.manaRegen*=.6;
   if(R('witch'))d.maxMana=Math.round(d.maxMana*.75);
   if(R('eye'))d.crit+=.25;
+  if(R('anvil'))d.swordDmg*=1.15;if(R('wax'))d.dodge=Math.min(.4,d.dodge+.05);
   for(const f of FUSIONS)if(!player.fus.has(f.id)&&fusOk(player.stats,f)){player.fus.add(f.id);fusionNews.push(f);log(tr('Fusion awakened: ','Przebudziła się fuzja: ')+f.name)}
   if(fusionNews.length&&state==='play')flushFusion();
   d.maxHp+=10*V('herb');d.fortuneMax+=V('shrine')+(player.devilFortune||0);
@@ -39,7 +40,7 @@ const killerName=()=>player.lastHitBy?(ENAME[player.lastHitBy]||player.lastHitBy
 function fusionList(){const fl=FUSIONS.filter(f=>F(f.id));return fl.length?`<div class="rlist">${fl.map(f=>`<div><span><b style="color:${f.c}">${f.name}</b> · ${f.desc}</span></div>`).join('')}</div>`:''}
 const dmgMult=()=>(player.devilDmg||1)*(1+.05*V('smith'))*(R('glass')?1.4:1)*(R('berserk')&&player.hp<player.d.maxHp*.4?1.5:1);
 function newGame(d=false){
-  daily=d;dailyKey=today();player=newPlayer();level=1;kills=0;runLog=[];lastAdapt=-1;pendingCurse=null;bonusPick=false;hunt=0;
+  practice=false;daily=d;dailyKey=today();player=newPlayer();level=1;kills=0;runLog=[];lastAdapt=-1;pendingCurse=null;bonusPick=false;hunt=0;
   player.name=NAMES[Math.floor(Math.random()*NAMES.length)];applyDiff();applyCalling();recalc();player.hp=player.d.maxHp;player.fortune=Math.min(player.d.fortuneMax,1+V('shrine'));if(CALL()==='seer')player.fortune=player.d.fortuneMax;
   player.spite=dom.grudge>=3;rollFern();rollSeason();rollSheep();startHeir();
   ghostRec=daily?null:loadGhost();ghostLevel=-1;

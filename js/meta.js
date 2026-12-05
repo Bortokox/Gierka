@@ -32,7 +32,7 @@ function openSettings(){
     ${tog('autoAtk',tr('Auto-attack on touch screens','Auto-atak na ekranach dotykowych'),tr('Your hero strikes the nearest enemy by itself. Your right thumb still aims','Bohater sam uderza najbliższego wroga. Prawy kciuk nadal celuje'))}
     ${tog('vibe',tr('Vibration','Wibracje'),tr('Short buzzes when you are hit, low on health or slay a boss (Android phones)','Krótkie drgania, gdy obrywasz, masz mało zdrowia albo pokonasz bossa (telefony z Androidem)'))}
     ${tog('autoFull',tr('Full screen on touch screens','Pełny ekran na ekranach dotykowych'),tr('A run on a phone or tablet starts in full screen','Wyprawa na telefonie lub tablecie zaczyna się na pełnym ekranie'))}
-    <div class="set"><span><b>${tr('The first lesson','Pierwsza lekcja')}</b>${tr("The Domowik teaches the basics in the first room of a new player's first run",'Domowik uczy podstaw w pierwszej komnacie pierwszej wyprawy nowego gracza')}</span><div class="fort"><button class="btn alt" data-tutset="1">${tutDone()?tr('Show it on my next run','Pokaż ją w następnej wyprawie'):tr('It will show on your next run','Pojawi się w następnej wyprawie')}</button></div></div></div>
+    <div class="set"><span><b>${tr('The first lesson','Pierwsza lekcja')}</b>${tr("The Domowik teaches the basics in the first room of a new player's first run",'Domowik uczy podstaw w pierwszej komnacie pierwszej wyprawy nowego gracza')}</span><div class="fort"><button class="btn alt" data-tutset="1">${tutDone()?tr('Show it on my next run','Pokaż ją w następnej wyprawie'):tr('It will show on your next run','Pojawi się w następnej wyprawie')}</button></div></div>${keysRow()}${saveRow()}</div>
     <button class="btn" data-act="meta-back">${tr('Back','Wróć')} · Esc</button>`;
   overlay.querySelector('.btn').focus();
 }
@@ -109,7 +109,17 @@ const BOOK=[
     ['r_rusalka','The Rusałka\'s Pond','Her pond flooded the cellar.','Water slows everyone, and a shock spreads through the whole pool.'],
     ['r_koschei','The Deathless Kingdom','Where Koschei kept his prisoners.','Free the prisoners. Finish the dead with the sword, or they rise.'],
     ['r_licho','The House of Misfortune','Every broken mirror and spilled salt cellar in the world ends up here.','Licho\'s die rolls in every room.'],
-    ['r_nawia','The Fields of Nawia','The land of the dead beneath the roots of the world tree, where everyone waits for spring.','The dead of your house fight beside you.']]]
+    ['r_nawia','The Fields of Nawia','The land of the dead beneath the roots of the world tree, where everyone waits for spring.','The dead of your house fight beside you.']]],
+  ['Ways and feasts',[
+    ['c_warrior','Warrior','A child of the smithy, raised on hammer blows and black bread. Warriors go down the stairs first and come up last.','+1 Strength, more health, less mana. Starts with the sword.','Choose this calling on the title screen to meet it.'],
+    ['c_hunter','Hunter','Born in the forest, where you eat only what you can hit from far away.','+1 Dexterity, arrows go through one more enemy, less health. Starts with the bow.','Choose this calling on the title screen to meet it.'],
+    ['c_herbalist','Herbalist','The one the village calls when the fever will not break. Knows which herb heals and which herb kills.','+1 Magic, herbs heal more, mana returns faster, a weaker sword.','Choose this calling on the title screen to meet it.'],
+    ['c_seer','Seer','Reads wax poured into cold water and the ash at the bottom of the cup. Usually right, never cheerful.','+1 Luck, one more fortune, and every run starts with fortune full. Less health.','Choose this calling on the title screen to meet it.'],
+    ['f_kupala','Kupala Night','The shortest night of the year, when the fern blooms once and the bold go into the forest to find it.','On June 23 and 24 the fern flower blooms on one floor. It gives +1 to every stat.','It comes on the shortest night of the year.'],
+    ['f_dziady','Dziady','The feast of the ancestors, when the dead come home and the living leave them food and light.','From October 25 to November 3, one floor fills with the dead. Lay them to rest for a relic.','It comes when the leaves have fallen and the candles burn on the graves.'],
+    ['f_gody','Szczodre Gody','Midwinter, when carollers in animal masks go from house to house and bring luck for the year.','From December 20 to January 6, one floor lies under snow: enemies are slower, and you get +1 fortune.','It comes at midwinter.'],
+    ['f_jare','Jare Święto','The first day of spring, when the village drowns Marzanna\'s straw doll and winter loses its grip.','From March 18 to 25, healing herbs grow on one floor, and Marzanna is weaker for the whole run.','It comes on the first day of spring.'],
+    ['spring','Dziewanna','The spring. Every year she is drowned as winter, and every year she comes back.','You brought back the spring: Koschei slain, no god called and no pact signed.','“A death held a thousand years can also be let go. Carry it to the gate with clean hands: no god beside you, no devil holding your name.”']]]
 ];
 // Polish pages, laid over the English ones by id.
 if(PL){const P={
@@ -150,15 +160,25 @@ if(PL){const P={
   r_koschei:['Kraina Nieśmiertelnego','Tu Koszczej trzymał swoich więźniów.','Uwalniaj więźniów. Dobijaj umarłych mieczem, inaczej wstaną.'],
   r_licho:['Dom Nieszczęścia','Tu trafia każde stłuczone lustro i rozsypana solniczka świata.','Kość Licha toczy się w każdej komnacie.'],
   r_nawia:['Pola Nawii','Kraina umarłych pod korzeniami drzewa świata, gdzie wszyscy czekają na wiosnę.','Umarli z twojego rodu walczą u twego boku.']};
-  const T={Creatures:'Stworzenia',Bosses:'Bossowie',Spirits:'Duchy',Realms:'Krainy'};
-  for(const sec of BOOK){sec[0]=T[sec[0]]||sec[0];for(const e of sec[1])if(P[e[0]])[e[1],e[2],e[3]]=P[e[0]]}
+  Object.assign(P,{
+  c_warrior:['Wojownik','Dziecko kuźni, wychowane na uderzeniach młota i czarnym chlebie. Wojownicy schodzą po schodach pierwsi, a wracają ostatni.','+1 do Siły, więcej zdrowia, mniej many. Zaczyna z mieczem.','Wybierz to powołanie na ekranie tytułowym, by je poznać.'],
+  c_hunter:['Łowca','Urodzony w lesie, gdzie je się tylko to, co trafi się z daleka.','+1 do Zręczności, strzały przebijają jednego wroga więcej, mniej zdrowia. Zaczyna z łukiem.','Wybierz to powołanie na ekranie tytułowym, by je poznać.'],
+  c_herbalist:['Zielarz','Ten, po kogo wieś posyła, gdy gorączka nie chce spaść. Wie, które ziele leczy, a które zabija.','+1 do Magii, zioła leczą mocniej, mana wraca szybciej, słabszy miecz.','Wybierz to powołanie na ekranie tytułowym, by je poznać.'],
+  c_seer:['Wróżbita','Czyta z wosku lanego do zimnej wody i z fusów na dnie kubka. Zwykle ma rację, nigdy nie jest wesoły.','+1 do Szczęścia, jedna fortuna więcej, a każda wyprawa zaczyna się z pełną fortuną. Mniej zdrowia.','Wybierz to powołanie na ekranie tytułowym, by je poznać.'],
+  f_kupala:['Noc Kupały','Najkrótsza noc w roku, gdy paproć kwitnie raz, a śmiali idą do lasu jej szukać.','23 i 24 czerwca na jednym piętrze kwitnie kwiat paproci. Daje +1 do każdej cechy.','Przychodzi w najkrótszą noc roku.'],
+  f_dziady:['Dziady','Święto przodków, gdy umarli wracają do domu, a żywi zostawiają im jadło i światło.','Od 25 października do 3 listopada jedno piętro wypełniają umarli. Ukój ich, a dostaniesz relikwię.','Przychodzi, gdy opadną liście, a na grobach płoną świece.'],
+  f_gody:['Szczodre Gody','Środek zimy, gdy kolędnicy w zwierzęcych maskach chodzą od chaty do chaty i niosą szczęście na cały rok.','Od 20 grudnia do 6 stycznia jedno piętro leży pod śniegiem: wrogowie są wolniejsi, a ty dostajesz +1 fortuny.','Przychodzi w środku zimy.'],
+  f_jare:['Jare Święto','Pierwszy dzień wiosny, gdy wieś topi słomianą kukłę Marzanny, a zima traci siłę.','Od 18 do 25 marca na jednym piętrze rosną lecznicze zioła, a Marzanna jest słabsza przez całą wyprawę.','Przychodzi w pierwszy dzień wiosny.'],
+  spring:['Dziewanna','Wiosna. Co roku topią ją jako zimę i co roku wraca.','Sprowadzono wiosnę: Koszczej pokonany, żaden bóg nie wezwany, żaden pakt nie podpisany.','„Śmierć trzymana tysiąc lat może też zostać wypuszczona. Zanieś ją do bramy z czystymi rękami: bez boga u boku i bez diabła, który trzyma twoje imię.”']});
+  const T={Creatures:'Stworzenia',Bosses:'Bossowie',Spirits:'Duchy',Realms:'Krainy','Ways and feasts':'Drogi i święta'};
+  for(const sec of BOOK){sec[0]=T[sec[0]]||sec[0];for(const e of sec[1])if(P[e[0]]){const q=P[e[0]];e[1]=q[0];e[2]=q[1];e[3]=q[2];if(q[3])e[4]=q[3]}}
 }
-const BOOK_IMG={dom:'domowik',dziad:'dziad',r_boss:()=>PROPS.birch,r_smok:'coin',r_giant:()=>PROPS.boulder,r_rusalka:()=>PROPS.reeds,r_koschei:'cage',r_licho:()=>PROPS.cat,r_nawia:'tomb',elite:()=>SPR.icons.crown};
+const BOOK_IMG={c_warrior:()=>heroSprite({str:9,dex:1,mag:1,luk:1}),c_hunter:()=>heroSprite({str:1,dex:9,mag:1,luk:1}),c_herbalist:()=>heroSprite({str:1,dex:1,mag:9,luk:1}),c_seer:()=>heroSprite({str:1,dex:1,mag:1,luk:9}),f_kupala:'fern',f_dziady:'ghost',f_gody:()=>PROPS.candle,f_jare:'potionHp',spring:'marzanna',dom:'domowik',dziad:'dziad',r_boss:()=>PROPS.birch,r_smok:'coin',r_giant:()=>PROPS.boulder,r_rusalka:()=>PROPS.reeds,r_koschei:'cage',r_licho:()=>PROPS.cat,r_nawia:'tomb',elite:()=>SPR.icons.crown};
 const BOOK_N=BOOK.reduce((s,[,l])=>s+l.length,0);
 let book={};try{book=JSON.parse(localStorage.getItem('gierka_book')||'{}')}catch(e){}
 const bookName=id=>{for(const[,l]of BOOK)for(const x of l)if(x[0]===id)return x[1];return null};
-function bookSee(id){
-  if(book[id]||!bookName(id)||state==='title')return;book[id]=1;try{localStorage.setItem('gierka_book',JSON.stringify(book))}catch(e){}
+function bookSee(id,force){
+  if(book[id]||!bookName(id)||(state==='title'&&!force))return;book[id]=1;try{localStorage.setItem('gierka_book',JSON.stringify(book))}catch(e){}
   if(player)addText(player.x,player.y-48,tr('NEW PAGE: ','NOWA STRONA: ')+bookName(id).toUpperCase(),'#e8d090',12);
 }
 const bookCount=()=>Object.keys(book).filter(bookName).length;
@@ -174,9 +194,9 @@ function bookImg(id){
 function openBook(){
   if(state!=='settings'&&state!=='book'&&state!=='chronicle')metaFrom=state;state='book';mouse.down=false;overlay.className='';
   overlay.innerHTML=`<h2>${tr('The Book of the Cellar','Księga Piwnicy')}</h2><p>${tr(`${bookCount()} of ${BOOK_N} pages. A page fills in the first time you meet what it describes.`,`Strony: ${bookCount()} z ${BOOK_N}. Strona wypełnia się, gdy po raz pierwszy spotkasz to, co opisuje.`)}</p>
-    ${BOOK.map(([title,list])=>`<h3 class="bookh">${title}</h3><div class="book">${list.map(([id,name,lore,tip])=>{const seen=book[id],[img,dark]=bookImg(id);
+    ${BOOK.map(([title,list])=>`<h3 class="bookh">${title}</h3><div class="book">${list.map(([id,name,lore,tip,hint])=>{const seen=book[id],[img,dark]=bookImg(id);
       return seen?`<div class="page"><img src="${img}" alt=""><div><b>${name}</b><p>${lore}</p><p class="tip">${tip}</p></div></div>`
-        :`<div class="page locked"><img src="${dark}" alt=""><div><b>???</b><p>${tr('Not met yet.','Jeszcze nie spotkane.')}</p></div></div>`}).join('')}</div>`).join('')}
+        :`<div class="page locked"><img src="${dark}" alt=""><div><b>???</b><p>${hint||tr('Not met yet.','Jeszcze nie spotkane.')}</p></div></div>`}).join('')}</div>`).join('')}
     <button class="btn" data-act="meta-back">${tr('Back','Wróć')} · Esc</button>`;
   overlay.querySelector('.btn').focus();overlay.scrollTop=0;
 }

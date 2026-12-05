@@ -18,7 +18,7 @@ Your goal is to reach **level 30** and close the gate.
   - **Perun** seals the gate with a thunderbolt, as he promised.
   - **Weles** takes back his gate and his dead, and remembers the gift.
   - **With no god**, the gate is too heavy to close from this side, so your hero steps through and pushes it shut from the other side.
-  - **Spring returns** (the hidden ending): reach the gate having slain Koschei the Deathless, with no god called and no pact signed with Boruta. The needle that held Koschei's death turns Marzanna back into Dziewanna, the spring. She closes the gate herself, and your hero walks home. The Chronicle has an achievement for it.
+  - **Spring returns** (the hidden ending): reach the gate having slain Koschei the Deathless, with no god called and no pact signed with Boruta. When Koschei falls on that path, the broken needle stays warm as a hint, and a locked page of the Book holds a riddle about it. The needle that held Koschei's death turns Marzanna back into Dziewanna, the spring. She closes the gate herself, and your hero walks home. The Chronicle has an achievement for it.
 - **Winning** gives the village +200 silver on top of the usual reward. The graveyard and the title screen remember that your house closed the gate. With a god's help you can **keep descending** in an endless run below the gate.
 
 The other spirits know the tale too. The Rodzanice foretell the gate, Perun promises to seal it, and Weles asks for it back.
@@ -68,16 +68,33 @@ Menus and choice screens are tapped like buttons.
 | Calling | Gift | Cost |
 |---|---|---|
 | **Wanderer** | none: the game as it always was | none |
-| **Warrior** | +1 Strength, 15% more health, starts with the sword | 20% less mana |
-| **Hunter** | +1 Dexterity, arrows go through one more enemy, starts with the bow | 10% less health |
+| **Warrior** | +1 Strength, 5% more health, starts with the sword | 20% less mana |
+| **Hunter** | +1 Dexterity, arrows go through one more enemy, starts with the bow | 5% less health |
 | **Herbalist** | +1 Magic, healing herbs heal 60% more, mana returns 25% faster, starts with magic | 10% less sword damage |
-| **Seer** | +1 Luck, one more fortune, every run starts with fortune full | 15% less health |
+| **Seer** | +1 Luck, one more fortune, every run starts with fortune full | 5% less health |
 
 The choice is remembered. The daily dungeon always sends a Wanderer, so everyone plays the same game.
 
-**Weapon feel.** When the sword connects, the action pauses for a split second (longer when it hits several enemies, on a combo finisher or on a big hit), the screen gives a small jolt and you hear a heavy thud. The three swings in a row each sound different. A critical hit pushes even a boss back a little.
+The Wanderer is open from the start; the others unlock in this browser: the **Warrior** when you reach level 5, the **Hunter** once you have slain 300 enemies across all runs, the **Herbalist** at level 10, and the **Seer** once 20 pages of the Book are filled. A locked calling's button says what it needs.
 
-**Boss entrances.** When a boss steps out, black bars slide in with its name, what the old tales call it and a saying about it. Every new room fades in from darkness.
+Each calling also has a relic that only it can find, offered like any other relic:
+
+| Relic | Calling | Effect |
+|---|---|---|
+| **Smith's Anvil** | Warrior | +15% sword damage, and sword hits stagger ordinary enemies for a moment |
+| **Leshy's Quiver** | Hunter | Arrows deal 35% more damage to enemies far away |
+| **Herbalist's Mortar** | Herbalist | Healing herbs also fill your mana, and magic kills sometimes leave a herb |
+| **Seer's Wax** | Seer | Cleared rooms give 2 fortune instead of 1, and you dodge 5% more often |
+
+In bot tests (`node tools/callings.js`, 60 runs per row on Hero), every calling played with its matching build reaches within about three levels of a Wanderer playing the same build, on average.
+
+**The practice yard.** From the village, the practice yard has three straw dummies that never fall and a damage-per-second meter. Your hero has your current calling and +3 to every stat, cannot die, and nothing is saved or recorded. Esc or *Leave the yard* on the pause screen goes back to the village.
+
+**Weapon feel.** Arrows land with a thunk, and a pinning shot pauses the action for a moment. A spell blast that catches three or more enemies gives a short pause, a deep boom and a jolt. When the sword connects, the action pauses for a split second (longer when it hits several enemies, on a combo finisher or on a big hit), the screen gives a small jolt and you hear a heavy thud. The three swings in a row each sound different. A critical hit pushes even a boss back a little.
+
+**Boss entrances.** When a boss steps out, black bars slide in with its name, what the old tales call it and a saying about it, and the music drops to drums only, like a war march. When a boss is wounded, the tune doubles an octave up and speeds up. Every new room fades in from darkness.
+
+**The last moment.** When your hero falls, the death screen waits about a second and a half: the moment of the killing blow plays at a quarter speed, the view closes in on your hero, and the name of what killed you appears.
 
 **Gamepad.** An Xbox, PlayStation or other standard controller works: left stick or d-pad to move, right stick to aim (without it, attacks aim at the nearest enemy), RT or RB to attack, A or LT to dash, X to talk, Y and LB to switch weapons, Start to pause. In menus the d-pad or stick moves between buttons, A presses and B goes back.
 
@@ -94,7 +111,7 @@ The choice is remembered. The daily dungeon always sends a Wanderer, so everyone
 ## Saving, the Book and settings
 
 - **Your run is saved** every time you step through a door. Close the tab and come back later: the title screen offers **Continue**, and Enter resumes. You restart the room you were about to enter, with everything you had. The save is deleted when the hero dies or closes the gate. Daily dungeon runs are not saved: they are one try a day.
-- **The Book of the Cellar** (on the title and pause screens) has a page for every creature, boss, spirit and realm, and one for elites: 37 in all. A page fills in the first time you meet what it describes, with its real legend, its sprite and a short tip. Pages stay unlocked between runs.
+- **The Book of the Cellar** (on the title and pause screens) has a page for every creature, boss, spirit and realm, one for elites, and *Ways and feasts*: the four callings, the four feast days and one page for the spring ending, 46 in all. A locked page in *Ways and feasts* gives a hint about how to fill it. A page fills in the first time you meet what it describes, with its real legend, its sprite and a short tip. Pages stay unlocked between runs.
 - **Difficulty**, chosen on the title screen. The daily dungeon is always played on Hero, so everyone is equal.
 
   | Difficulty | What changes | Silver |
@@ -115,6 +132,8 @@ The choice is remembered. The daily dungeon always sends a Wanderer, so everyone
   - **colour-blind-safe colours**: orange, sky blue, pink and yellow for the four stats and weapons
   - **game speed**: 100%, 85% or 75%
   - **larger text** in every menu and screen of text
+  - **keys**: click an action (move, dash, talk, switch weapons, pause), then press the key you want; *Reset* brings back the defaults. The number keys, Enter, Esc, M and N stay as they are. The gamepad layout is fixed.
+  - **save code**: *Copy my save code* turns all your progress in this browser (village, family, graveyard, Book, Chronicle, achievements and a saved run) into one line of text. On another browser or phone, *Load a save code* and paste it to carry everything over. Settings stay with each device. The code is checked before anything is replaced.
   - on touch screens: **auto-attack** and **vibration**, both on by default
 
   Settings are kept in the browser.
@@ -508,6 +527,10 @@ js/callings.js    the five callings chosen on the title screen
 js/daily.js       today's daily tries and the share text
 js/feel.js        boss intro cards, room fades, gamepad, larger text, slow-device mode
 js/seasons.js     the feast-day floors and the spring ending
+js/savecode.js    save codes to move progress between browsers
+js/practice.js    the practice yard
+js/keys.js        rebindable keys
+tools/callings.js balance check for the callings
 js/elites.js      elite enemies and their traits
 js/touch.js       touch controls for phones and tablets
 js/full.js        full screen
@@ -524,7 +547,20 @@ The scripts are plain scripts, not ES modules, and share one global scope, so th
 
 ### Tests
 
-`npm test` runs the automated tests in `tests/run.js`: 44 end-to-end checks in a headless browser, from the title screen, rooms, bosses, realms and the ending to saving, the Book, settings, difficulty, elites, the first lesson, the danger signals, auto-attack, the Chronicle and achievements, touch controls, full screen, the Polish version, callings, hit-stop, the daily board and share text, boss intros, the gamepad, feast days, the spring ending and the offline file list. Any error the page throws fails the test. `npm test -- elite` runs only the tests whose name contains "elite". A GitHub check runs them on every push and pull request (`.github/workflows/test.yml`). First time: `npm install`, then `npx playwright install chromium`.
+`npm test` runs the automated tests in `tests/run.js`: 51 end-to-end checks in a headless browser, from the title screen, rooms, bosses, realms and the ending to saving, the Book, settings, difficulty, elites, the first lesson, the danger signals, auto-attack, the Chronicle and achievements, touch controls, full screen, the Polish version, callings, hit-stop, the daily board and share text, boss intros, the gamepad, feast days, the spring ending, the new Book pages, save codes, calling unlocks and relics, the death replay, the practice yard, key rebinding and the offline file list. Any error the page throws fails the test. `npm test -- elite` runs only the tests whose name contains "elite". A GitHub check runs them on every push and pull request (`.github/workflows/test.yml`). First time: `npm install`, then `npx playwright install chromium`.
+
+### Checking on a real phone
+
+The automated tests emulate phones, but some things only a real device shows. After a big change, play a few minutes on an Android phone and an iPhone and check:
+
+1. **Touch:** both sticks move and aim, auto-attack strikes, dash and weapon buttons respond, menus scroll.
+2. **Full screen:** a run starts full screen and sideways on Android; on an iPhone the game fills the window (or is full screen from the Home Screen).
+3. **Vibration** (Android only): a buzz on hits, at low health and on a boss kill.
+4. **Sound:** music and effects start after the first touch, and stop when the phone is locked.
+5. **Share the result** after a daily run opens the phone's share menu.
+6. **Save code:** copy one on a computer, paste it on the phone, and the village and Book carry over.
+7. **Gamepad:** a Bluetooth controller moves, attacks and works the menus.
+8. **Speed:** a busy late room (level 25 or deeper) stays smooth.
 
 ### Balance check
 
@@ -532,6 +568,12 @@ The scripts are plain scripts, not ES modules, and share one global scope, so th
 
 ```
 node tools/balance.js 7 hero
+```
+
+`tools/callings.js` does the same for the callings: each calling with its matching build next to a Wanderer playing that build.
+
+```
+node tools/callings.js 60 hero
 ```
 
 The arguments are the number of runs, the difficulty (`pilgrim`, `hero` or `bogatyr`) and the last level to play (default 34). The bot plays more steadily than most people, so a level it finds easy can still be a fair fight for a person.

@@ -102,6 +102,11 @@ const RELICS={
   clover:{name:'Fern Flower',g:'FF',c:'#ff6b5e',max:1,desc:()=>'+2 Luck. Critical hits deal 2.5x damage instead of 2x.'},
   phoenix:{name:'Firebird Feather',g:'PF',c:'#ff7043',max:1,desc:()=>'Once per run, when you would die, revive with 50% HP.'},
   shock:{name:"Perun's Spark",g:'PS',c:'#fff27a',max:2,desc:n=>`Hits shock enemies for 2 seconds. Shocked enemies take ${15*n}% more damage.`},
+  // calling relics: only a hero of that calling finds them
+  anvil:{name:"Smith's Anvil",g:'SA',c:'#ff8a6a',max:1,call:'warrior',desc:()=>'+15% sword damage, and sword hits stagger ordinary enemies for a moment. Warriors only.'},
+  quiver:{name:"Leshy's Quiver",g:'LQ',c:'#9df59d',max:1,call:'hunter',desc:()=>'Arrows deal 35% more damage to enemies far away. Hunters only.'},
+  mortar:{name:"Herbalist's Mortar",g:'HM',c:'#7d9bff',max:1,call:'herbalist',desc:()=>'Healing herbs also fill your mana, and magic kills sometimes leave a herb. Herbalists only.'},
+  wax:{name:"Seer's Wax",g:'SW',c:'#ffd45e',max:1,call:'seer',desc:()=>'Cleared rooms give 2 fortune instead of 1, and you dodge 5% more often. Seers only.'},
   // boss relics: dropped by bosses, strong, each with a drawback
   witch:{name:"Witch's Brew",g:'WB',c:'#9dff6a',max:1,boss:true,desc:()=>'Arcane blasts leave a poison cloud for 3 seconds. Drawback: 25% less max mana.'},
   club:{name:"Giant's Club",g:'GC',c:'#c8a878',max:1,boss:true,desc:()=>'+60% sword damage and 40% more sword reach. Drawback: 50% less bow damage.'},
@@ -111,6 +116,10 @@ const RELICS={
 };
 // Polish names and descriptions, laid over the English ones.
 if(PL)for(const[id,name,desc]of[
+  ['anvil','Kowadło kowala',()=>'+15% obrażeń od miecza, a cięcia na chwilę ogłuszają zwykłych wrogów. Tylko dla wojowników.'],
+  ['quiver','Kołczan Leszego',()=>'Strzały zadają o 35% więcej obrażeń dalekim wrogom. Tylko dla łowców.'],
+  ['mortar','Moździerz zielarza',()=>'Lecznicze zioła napełniają też manę, a zabójstwa magią czasem zostawiają zioło. Tylko dla zielarzy.'],
+  ['wax','Wosk wróżbity',()=>'Oczyszczone komnaty dają 2 fortuny zamiast 1, a unikasz o 5% częściej. Tylko dla wróżbitów.'],
   ['split','Strzały Trzygłowa',n=>`Każdy strzał z łuku wypuszcza ${1+2*n} strzał wachlarzem.`],
   ['ricochet','Lotki kruka',n=>`Strzały po trafieniu odbijają się do ${n} ${plN(n,'kolejnego wroga','kolejnych wrogów','kolejnych wrogów')}.`],
   ['wave','Ostrze Dadźboga',n=>`Cięcia miecza wypuszczają przebijającą falę, która zadaje ${50*n}% obrażeń miecza.`],

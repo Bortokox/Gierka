@@ -1,7 +1,7 @@
 // The per-frame game update.
 'use strict';
 function update(dt){
-  const p=player,d=p.d;recTick(dt);touchTick();tutTick(dt);dangerTick(dt);bossTick();achTick(dt);
+  const p=player,d=p.d;practiceTick();recTick(dt);touchTick();tutTick(dt);dangerTick(dt);bossTick();achTick(dt);
   let[mx,my]=moveAxis();
   const ml=Math.hypot(mx,my)||1;p.moving=!!(mx||my);
   if(p.dashT>0){p.dashT-=dt;p.x+=p.dashX*900*dt;p.y+=p.dashY*900*dt;particles.push({x:p.x,y:p.y,vx:0,vy:0,life:.25,max:.25,c:p.stats.str>=p.stats.dex?'#ffb0a0':'#c8f7ff',size:8});
@@ -48,7 +48,7 @@ function update(dt){
           const sp=Math.hypot(q.vx,q.vy);const cr=hit(e,q.dmg,q.vx/sp*140,q.vy/sp*140,q.src);q.hitSet.add(e);
           if(q.arcane){q.arcane=false;miniBlast(q.x,q.y,50,player.d.spellDmg*.5,['220,240,255','127,208,255','90,150,255'])}
           if(cr&&q.type==='arrow'&&F('trick'))q.bounce++;
-          if(q.type==='arrow'&&!e.dead){e.arrows=Math.min(6,e.arrows+1);e.arrowT=5;if(q.pin){e.pinT=isBoss(e)?.6:1.6;e.kvx=e.kvy=0;burst(e.x,e.y,'#ffd45e',8,120,3)}}
+          if(q.type==='arrow'){Sfx.play('thunk');if(q.pin){freeze(.06);shake=Math.max(shake,3)}}if(q.type==='arrow'&&!e.dead){e.arrows=Math.min(6,e.arrows+1);e.arrowT=5;if(q.pin){e.pinT=isBoss(e)?.6:1.6;e.kvx=e.kvy=0;burst(e.x,e.y,'#ffd45e',8,120,3)}}
           if(q.bounce>0){const t=nearestEnemy(q.x,q.y,q.hitSet,260);if(t){q.bounce--;const dd=Math.hypot(t.x-q.x,t.y-q.y)||1;q.vx=(t.x-q.x)/dd*sp;q.vy=(t.y-q.y)/dd*sp;q.life=1.2;burst(q.x,q.y,'#b6f5a0',5,100,2);break}}
           if(q.pierce--<=0){q.dead=true;break}}}
       if(!q.dead&&q.type==='orb'&&q.trav>=q.maxTrav){q.dead=true;explode(q.x,q.y)}
@@ -65,12 +65,12 @@ function update(dt){
       else if(k.type==='fern')takeFern();
       else if(k.type==='sheep')takeSheep();
       else if(k.type==='egg'){hunt=4;banner={text:tr("Koschei's needle",'Igła Koszczeja'),sub:tr('Inside the egg lies the needle that holds his death. The next boss is Koszczej, and now he can die','W jaju leży igła, w której kryje się jego śmierć. Następnym bossem jest Koszczej i teraz może umrzeć'),t:3.4,keep:true};log(tr("Found the needle of Koschei's death",'Znaleziona igła ze śmiercią Koszczeja'));Sfx.play('relic');burst(p.x,p.y,'#e8e8ff',30,220,4)}
-      else if(k.type==='hp'){const h=Math.round(p.d.maxHp*.15*herbHeal());p.hp=Math.min(p.d.maxHp,p.hp+h);addText(p.x,p.y-22,'+'+h+' HP','#6be07a',14);Sfx.play('pickup')}
+      else if(k.type==='hp'){const h=Math.round(p.d.maxHp*.15*herbHeal());if(R('mortar'))p.mana=p.d.maxMana;p.hp=Math.min(p.d.maxHp,p.hp+h);addText(p.x,p.y-22,'+'+h+' HP','#6be07a',14);Sfx.play('pickup')}
       else{const m=Math.round(p.d.maxMana*.3);p.mana=Math.min(p.d.maxMana,p.mana+m);addText(p.x,p.y-22,'+'+m+tr(' mana',' many'),'#7d9bff',14);Sfx.play('pickup')}}}
   pickups=pickups.filter(k=>k.t>0);
 
   if(!cleared&&!spawnQueue.length&&!pending.length&&!enemies.some(blocksClear)){cleared=true;achClear();if(p.jinxT>100)p.jinxT=0;clearTimer=1.4;projs=projs.filter(q=>q.owner==='p');
-    setBanner({text:tr('Room cleared','Komnata oczyszczona'),sub:p.fortune<p.d.fortuneMax?tr('+1 fortune','+1 fortuna'):'',t:1.6});p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);Sfx.play('clear');
+    setBanner({text:tr('Room cleared','Komnata oczyszczona'),sub:p.fortune<p.d.fortuneMax?tr('+1 fortune','+1 fortuna'):'',t:1.6});p.fortune=Math.min(p.d.fortuneMax,p.fortune+1+(R('wax')?1:0));Sfx.play('clear');
     if(curse){p.extraPick++;p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);setBanner({text:tr('Curse lifted','Klątwa zdjęta'),sub:tr('An extra upgrade and +1 fortune','Dodatkowe ulepszenie i +1 fortuna'),t:2});log(tr(`Survived the cursed room (${CURSES[curse].name})`,`Przetrwana przeklęta komnata (${CURSES[curse].name})`))}
     if(npc&&npc.kind==='skarb'&&!npc.done)skarbReward();
     realmClear();seasonClear();

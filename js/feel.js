@@ -12,6 +12,9 @@ const BOSS_CARD={
   marzanna:['Goddess of winter and death','“Winter does not leave by itself. It has to be drowned.”','Bogini zimy i śmierci','„Zima nie odchodzi sama. Trzeba ją utopić.”']
 };
 let bossCard=null,roomFade=0;
+// The death replay: the moment of the killing blow, slowed to a quarter and closing in on the hero, before the death screen shows.
+const DEATH_T=1.6;let deathT=0,deathBy='';
+function deathReplay(){deathT=DEATH_T;deathBy=killerName();overlay.classList.add('later')}
 // A slow device (under about 40 frames a second for three seconds of play) keeps fewer particles for the rest of the session.
 let lowFx=false,fxEma=1/60,fxSlow=0;
 function bossIntro(e){
@@ -26,7 +29,7 @@ function drawFeelUnder(){
   ctx.save();ctx.fillStyle='#000';ctx.fillRect(0,0,W,bar);ctx.fillRect(0,H-bar,W,bar);ctx.restore();
 }
 function drawFeel(){
-  const c=ctx;
+  const c=ctx;drawPractice();
   if(bossCard&&bossCard.t>0&&state==='play'){
     const[inA,a]=cardA();
     c.save();c.globalAlpha=a;c.textAlign='center';
@@ -36,11 +39,14 @@ function drawFeel(){
     c.font='italic 400 15px Inter,system-ui,sans-serif';c.fillStyle='#c9c4d6';wrapText(bossCard.line,W-200).forEach((l,i)=>{c.strokeText(l,W/2,y+56+i*20);c.fillText(l,W/2,y+56+i*20)});
     c.restore();
   }
+  if(deathT>0&&state==='dead'){const k=1-deathT/DEATH_T;c.save();const g=c.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.75);g.addColorStop(0,'rgba(60,0,0,0)');g.addColorStop(1,`rgba(60,0,0,${.6*k})`);c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.globalAlpha=Math.min(1,k*2);c.textAlign='center';c.font="400 40px 'Ruslan Display',Cinzel,serif";c.lineWidth=6;c.strokeStyle='#000';const t=tr('Slain by ','Zabójca: ')+deathBy;c.strokeText(t,W/2,H-120);c.fillStyle='#ff8a7a';c.fillText(t,W/2,H-120);c.restore()}
   if(roomFade>0){c.save();c.globalAlpha=Math.min(1,roomFade);c.fillStyle='#0d0e14';c.fillRect(0,0,W,H);c.restore()}
 }
 // rdt: real time, so the fade and the card run the same at every game speed and during hit-stop.
 function feelTick(rdt){
   if(roomFade>0)roomFade-=rdt*3.2;
+  if(deathT>0){deathT-=rdt;if(deathT<=0||state!=='dead'){deathT=0;overlay.classList.remove('later')}}
   if(state==='play'&&!lowFx){fxEma+=(rdt-fxEma)*.05;fxSlow=fxEma>1/40?fxSlow+rdt:0;if(fxSlow>3)lowFx=true}
   if(bossCard&&state==='play'){bossCard.t-=rdt;if(bossCard.t<=0)bossCard=null}
   padTick();
@@ -71,7 +77,7 @@ function padTick(){
     if(atk&&Math.hypot(rx,ry)<=.3){const t=nearestEnemy(p.x,p.y,new Set(),520);if(t){mouse.x=t.x;mouse.y=t.y}else if(pad.mx||pad.my){mouse.x=p.x+pad.mx*160;mouse.y=p.y+pad.my*160}}
     if(atk)mouse.down=true;else if(was(7)||was(5))mouse.down=false;
     if(hit(0)||hit(6))dash();
-    if(hit(2))padKey('KeyF');
+    if(hit(2))padKey(keyOf('talk'));
     if(hit(3))cycleWeapon(1);if(hit(4))cycleWeapon(-1);
     if(hit(9))setState('paused');
   }else{

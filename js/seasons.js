@@ -27,7 +27,8 @@ function rollSeason(){seasonKind=seasonNow();const opts=[3,4,6,7,8].filter(l=>l!
 const seasonFloor=()=>seasonKind&&level===seasonLevel;
 // Called from startLevel once the wave is built.
 function seasonStart(subs){
-  if(!seasonFloor())return;const k=seasonKind;banner.text=sName(k);subs.push(PL?SEASONS[k].subP:SEASONS[k].sub);
+  if(level===fernLevel)bookSee('f_kupala');
+  if(!seasonFloor())return;bookSee('f_'+seasonKind);const k=seasonKind;banner.text=sName(k);subs.push(PL?SEASONS[k].subP:SEASONS[k].sub);
   if(k==='dziady'){for(let i=0;i<5;i++)spawnQueue.splice(randi(0,spawnQueue.length),0,'upior');Sfx.play('ghost')}
   else if(k==='gody'){player.fortune=Math.min(player.d.fortuneMax,player.fortune+1);Sfx.play('coin')}
   else if(k==='jare'){for(let i=0;i<3;i++){const pt=freePoint(120);pickups.push({x:pt.x,y:pt.y,type:'hp',t:60})}}
@@ -48,6 +49,9 @@ function drawSeason(){if(!seasonFloor()||seasonKind!=='gody')return;const t=perf
 // ---------- the spring ending ----------
 // A hero who slew Koschei, called on no god and signed nothing with Boruta carries the needle of his death to the gate.
 // Marzanna is not killed but turned back into Dziewanna, the spring, who closes the gate herself. The hero goes home.
+// When Koschei falls and the hero is still on the clean path, the needle says so.
+function springHint(){if(player.god||player.pacts)return;const t=tr('The broken needle stays warm. A death held so long can be let go: carry it to the gate with clean hands.','Złamana igła wciąż jest ciepła. Śmierć trzymaną tak długo można wypuścić: zanieś ją do bramy z czystymi rękami.');
+  log(t);addText(player.x,player.y-70,tr('The needle stays warm…','Igła wciąż jest ciepła…'),'#9df59d',14)}
 const springEnding=()=>!!(player.legend&&!player.god&&!player.pacts);
 function springTale(){
   const p=player,house=p.house||'your house';npc.done=true;p.spring=true;
@@ -66,6 +70,6 @@ function springTale(){
     ['Dziewanna','"I am Dziewanna. Every year they drown me as winter, and every year I come back as spring. Koschei chained me to this gate, and you have broken the chain."'],
     [null,'She takes the gate in both hands and closes it gently, like a door on sleeping children. The dead will come home on Dziady, once a year, as they should.'],
     ['Domowik',`"${hn} brought back the spring. Nobody has ever done that. I will need a bigger stove."`]];
-  achUnlock('spring');Sfx.play('revive');
+  achUnlock('spring');bookSee('spring',true);Sfx.play('revive');
   return showTalk(L,[{label:tr('Spring returns','Wiosna wraca'),esc:true,fn:()=>setState('won')}],'tale');
 }

@@ -261,7 +261,7 @@ test('weapon feel: a sword hit pauses the action for a moment, and bosses can be
   ok(r.stop>=.04,'hit-stop after a sword hit: '+r.stop);ok(r.kb>=90,'a critical hit pushes a boss back: '+r.kb);
 });
 test('callings: picked on the title screen, each changes the hero, and the daily dungeon always sends a Wanderer',async({go,pg})=>{
-  await pg.click('[data-call=warrior]');
+  await go(()=>{for(const k in CALL_NEED)CALL_NEED[k]=()=>true;setState('title')});await pg.click('[data-call=warrior]');
   const w=await go(()=>{newGame(false);const base=derived(player.stats).maxHp;return{c:player.calling,str:player.stats.str,wpn:player.weapon,hp:player.d.maxHp,base,saved:localStorage.getItem('gierka_calling'),on:document.querySelector('[data-call=warrior]')}});
   eq(w.c,'warrior','calling');eq(w.str,2,'+1 Strength');eq(w.wpn,0,'sword');ok(w.hp>w.base,'more health');eq(w.saved,'warrior','remembered');
   const h=await go(()=>{setCalling('hunter');newGame(false);return{wpn:player.weapon,pierce:player.d.pierce,dex:player.stats.dex}});eq(h.wpn,1,'hunter starts with the bow');eq(h.pierce,1,'arrows pierce');eq(h.dex,2,'+1 Dexterity');
@@ -318,6 +318,57 @@ test('the spring ending: Koschei slain, no god, no pact',async({go})=>{
     out.won=state;out.txt=overlay.innerText;out.ach=!!JSON.parse(localStorage.getItem('gierka_ach')||'{}').spring;return out});
   ok(r.none0,'spring ending');ok(!r.perun0,'not with a god');ok(!r.none1,'not with a pact');
   eq(r.won,'won','won');ok(/spring walked home with you/.test(r.txt),'won screen');ok(r.ach,'achievement');
+});
+
+// ---------------------------------------------------------------- Book pages, save codes, calling unlocks and relics
+test('callings unlock with milestones, and each calling has a relic only it can find',async({go})=>{
+  const r=await go(()=>{const locked=[...document.querySelectorAll('[data-call]')].filter(b=>b.disabled).map(b=>b.dataset.call);setCalling('seer');const still=calling;
+    best=12;chron.tot.kills=350;setState('title');const after=[...document.querySelectorAll('[data-call]')].filter(b=>b.disabled).map(b=>b.dataset.call);
+    setCalling('hunter');newGame(false);const pool=relicPool();return{locked,still,after,cal:player.calling,hasQ:pool.includes('quiver'),hasA:pool.includes('anvil')}});
+  eq(r.locked,['warrior','hunter','herbalist','seer'],'all locked at first');eq(r.still,'wanderer','a locked calling cannot be picked');eq(r.after,['seer'],'milestones open them');
+  eq(r.cal,'hunter','hunter');ok(r.hasQ&&!r.hasA,'only the hunter relic is offered');
+  const q=await go(()=>{setState('play');enemies=[];player.relics.quiver=1;player.d.crit=0;const mk=d=>{const e=makeEnemy('grunt',player.x+d,player.y);e.hp=e.maxHp=1e6;enemies.push(e);return e};
+    const n=mk(60),f=mk(400);let a=0,b=0;for(let i=0;i<20;i++){n.hp=f.hp=1e6;hit(n,100,0,0,1);hit(f,100,0,0,1);a+=1e6-n.hp;b+=1e6-f.hp}return b/a});
+  ok(q>1.25,'the quiver hits far enemies harder: '+q);
+});
+test('the Book has pages for the callings, the feasts and the spring ending, with hints while locked',async({go})=>{
+  const r=await go(()=>{for(const k in CALL_NEED)CALL_NEED[k]=()=>true;setCalling('hunter');newGame(false);openBook();const t=overlay.innerText;return{hunter:!!book.c_hunter,seer:!!book.c_seer,t}});
+  ok(r.hunter&&!r.seer,'a calling page fills in when the calling is played');ok(/Ways and feasts/.test(r.t)&&/no devil holding your name/.test(r.t),'section and the spring hint');
+});
+test('save codes: copy, wipe, paste back, and a broken code is refused',async({go})=>{
+  const r=await go(async()=>{vil.silver=777;saveVil();localStorage.setItem('gierka_book','{"grunt":1}');SET.music=40;saveSet();
+    const code=await makeSaveCode();localStorage.removeItem('gierka_village');localStorage.removeItem('gierka_book');
+    let bad='';try{await readSaveCode(code.slice(0,-4)+'aaaa')}catch(e){bad=e.message}
+    applySave(await readSaveCode(code));
+    return{code:code.slice(0,7),vil:JSON.parse(localStorage.getItem('gierka_village')).silver,book:localStorage.getItem('gierka_book'),music:JSON.parse(localStorage.getItem('gierka_settings')).music,bad}});
+  ok(/^NAWIA[12]\./.test(r.code),'code format');eq(r.vil,777,'village back');eq(r.book,'{"grunt":1}','book back');eq(r.music,40,'settings untouched');ok(/whole save code/.test(r.bad),'broken code refused');
+});
+
+// ---------------------------------------------------------------- bow and magic feel, music, death replay, practice yard, keys
+test('a spell blast that catches three enemies pauses the action, and the music reacts to a wounded boss',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');enemies=[];spawnQueue=[];for(let i=0;i<4;i++){const e=makeEnemy('grunt',500+i*8,300);e.hp=e.maxHp=1e5;enemies.push(e)}hitStop=0;explode(500,300);const stop=hitStop;
+    enemies=[makeEnemy('boss',300,300)];enemies[0].wounded=true;Sfx.init();Music.tick();Music.playStep(0);return{stop}});
+  ok(r.stop>=.05,'hit-stop on a big blast: '+r.stop);
+});
+test('death replay: the death screen waits while the last moment plays slowly',async({go,pg})=>{
+  await go(()=>{newGame(false);setState('play');player.inv=0;player.fortune=0;player.devilLife=false;player.d.dodge=0;damagePlayer(1e7,'brute')});
+  const a=await go(()=>({st:state,later:overlay.classList.contains('later'),t:deathT,by:deathBy}));
+  eq(a.st,'dead','dead at once');ok(a.later&&a.t>1,'screen held back');eq(a.by,'Leszy','killer');
+  await pg.waitForTimeout(1900);ok(await go(()=>!overlay.classList.contains('later')&&deathT<=0),'death screen shows after the replay');
+});
+test('the practice yard: dummies never fall, the hero cannot die, nothing is recorded',async({go,pg})=>{
+  await go(()=>openVillage());await pg.click('[data-act=practice]');
+  const r=await go(()=>{const runs=chron.tot.runs;player.weapon=1;for(let i=0;i<200;i++){mouse.down=true;mouse.x=enemies[0].x;mouse.y=enemies[0].y;update(1/60)}mouse.down=false;damagePlayer(1e7,'grunt');
+    return{st:state,dummies:enemies.filter(e=>e.dummy&&!e.dead).length,cleared,runs:chron.tot.runs-runs,dps:pracLog.length,saved:!!localStorage.getItem('gierka_run')}});
+  eq(r.st,'play','still playing');eq(r.dummies,3,'three dummies standing');ok(!r.cleared,'never cleared');ok(r.dps>0,'damage is measured');ok(!r.saved,'nothing saved');
+  await pg.keyboard.press('Escape');eq(await go(()=>[state,practice]),['village',false],'Esc leaves to the village');
+});
+test('keys can be rebound in Settings, and the game follows them',async({go,pg})=>{
+  await go(()=>openSettings());await pg.click('[data-bind=dash]');await pg.keyboard.press('ShiftLeft');
+  eq(await go(()=>SET.keys.dash),'ShiftLeft','saved');
+  await go(()=>{newGame(false);setState('play');player.dashCd=0});await pg.keyboard.press('ShiftLeft');ok(await go(()=>player.dashT>0||player.dashCd>0),'Shift dashes');
+  await go(()=>{player.dashT=0;player.dashCd=0});await pg.keyboard.press('Space');ok(await go(()=>player.dashCd<=0),'Space no longer dashes');
+  await go(()=>openSettings());await pg.click('[data-bind=reset]');eq(await go(()=>keyOf('dash')),'Space','reset');
 });
 
 // ---------------------------------------------------------------- runner

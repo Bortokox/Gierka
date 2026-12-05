@@ -6,8 +6,8 @@ function moveAxis(){
   let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
   if(touch.mx||touch.my){mx=touch.mx;my=touch.my}else if(pad.mx||pad.my){mx=clamp(pad.mx,-1,1);my=clamp(pad.my,-1,1)}return[mx,my];
 }
-addEventListener('keydown',e=>{
-  keys[e.code]=true;
+addEventListener('keydown',ev=>{
+  const e=remapEv(ev);keys[e.code]=true;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
   if(state==='play'){
     if(e.code==='Digit1'||e.code==='Digit2'||e.code==='Digit3')setWeapon(+e.code.slice(5)-1);
@@ -17,6 +17,7 @@ addEventListener('keydown',e=>{
     if(e.code==='KeyF'&&npcNear())talkNpc();
     else if(e.code==='KeyF'&&merchant&&Math.hypot(player.x-merchant.x,player.y-merchant.y)<70)openShop();
     if(e.code==='Escape'||e.code==='KeyP')setState('paused');
+    if(e.code==='Escape'&&practice)return leavePractice();
   }else if(state==='book'||state==='settings'||state==='chronicle'){if(e.code==='Escape')metaBack()}
   else if(state==='paused'){if(e.code==='Escape'||e.code==='KeyP'||e.code==='Enter')setState('play')}
   else if(state==='talk'){const i=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(i>=0)talkChoice(i);if(e.code==='Escape')talkEsc()}
@@ -31,7 +32,7 @@ addEventListener('keydown',e=>{
   else if(state==='title'&&savedRunLine()&&(e.code==='Enter'||e.code==='Space'))resumeRun();
   else if((state==='title'||state==='dead')&&(e.code==='Enter'||e.code==='Space'))newGame(state==='dead'&&daily);
 });
-addEventListener('keyup',e=>{keys[e.code]=false});
+addEventListener('keyup',ev=>{keys[remapEv(ev).code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouse.down=false;if(state==='play')setState('paused')});
 // The canvas keeps its 3:2 shape inside its box (full screen letterboxes it), so map through the drawn area.
 function setMouse(e){const r=cv.getBoundingClientRect(),s=Math.min(r.width/W,r.height/H),ox=r.left+(r.width-W*s)/2,oy=r.top+(r.height-H*s)/2;mouse.x=(e.clientX-ox)/s;mouse.y=(e.clientY-oy)/s}
@@ -49,5 +50,5 @@ overlay.addEventListener('click',e=>{
   const by=e.target.closest('[data-buy]');if(by)return buy(+by.dataset.buy);
   const rc=e.target.closest('[data-relic]');if(rc&&!gambling)return chooseRelic(+rc.dataset.relic);
   const b=e.target.closest('[data-act]');if(!b)return;
-  const act=b.dataset.act;if(act==='village')openVillage();else if(act==='title')setState('title');else if(act==='start')newGame(false);else if(act==='daily')newGame(true);else if(act==='again')newGame(daily);else if(act==='leave')setState('play');else if(act==='take-boss')takeBoss(true);else if(act==='leave-boss')takeBoss(false);else if(act==='resume')setState('play');else if(act==='reroll-upgrade')reroll('upgrade');else if(act==='reroll-relic')reroll('relic');else if(act==='gamble')gamble();else if(act==='next')nextLevel();else if(act==='onward')setState('play');else if(act==='continue')resumeRun();else if(act==='book')openBook();else if(act==='chronicle')openChronicle();else if(act==='settings')openSettings();else if(act==='meta-back')metaBack();
+  const act=b.dataset.act;if(act==='practice')return startPractice();if(act==='leave-yard')return leavePractice();if(act==='village')openVillage();else if(act==='title')setState('title');else if(act==='start')newGame(false);else if(act==='daily')newGame(true);else if(act==='again')newGame(daily);else if(act==='leave')setState('play');else if(act==='take-boss')takeBoss(true);else if(act==='leave-boss')takeBoss(false);else if(act==='resume')setState('play');else if(act==='reroll-upgrade')reroll('upgrade');else if(act==='reroll-relic')reroll('relic');else if(act==='gamble')gamble();else if(act==='next')nextLevel();else if(act==='onward')setState('play');else if(act==='continue')resumeRun();else if(act==='book')openBook();else if(act==='chronicle')openChronicle();else if(act==='settings')openSettings();else if(act==='meta-back')metaBack();
 });

@@ -172,3 +172,6 @@ body.touch #overlay.title>.lead3{order:-2}
 .sharebox{width:100%;max-width:420px;background:#14151d;color:#ece6d6;border:1px solid #3a3d4b;border-radius:6px;padding:8px;font:14px/1.4 monospace;resize:none}
 body.bigtext #overlay{zoom:1.2}body.bigtext #tip{zoom:1.15}
 #overlay [tabindex]:focus-visible,#overlay .card:focus,#overlay button:focus-visible{outline:3px solid #ffd45e;outline-offset:2px}
+#saverow{flex-wrap:wrap}#saverow .sharebox{flex-basis:100%;max-width:none;margin-top:6px}#saverow>.btn{margin-top:6px}#saverow .savemsg{flex-basis:100%;margin:6px 0 0;font-size:13px}
+#overlay.later{opacity:0}#overlay{transition:opacity .35s}
+.keybind{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:560px}.keybind .btn{padding:6px 10px;font-size:13px}.keybind small{color:var(--dim);font-weight:500;margin-right:4px}#keyrow{flex-wrap:wrap}

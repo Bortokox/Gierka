@@ -171,6 +171,7 @@ function drawPlayer(){
 function draw(){
   ctx=wctx;textQ.length=0;lateBars.length=0;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#07060a';ctx.fillRect(0,0,W,worldCv.height);
   ctx.save();if(shake>0&&SET.shake)ctx.translate(rand(-shake,shake)*.6,rand(-shake,shake)*.6);
+  if(deathT>0&&state==='dead'){const z=1+.22*(1-deathT/DEATH_T);ctx.translate(player.x,player.y);ctx.scale(z,z);ctx.translate(-player.x,-player.y)}
   ctx.drawImage(floorCv,0,0);
   if(torchFrames.length)ctx.drawImage(torchFrames[Math.floor(performance.now()/140)%3],0,0);
   for(const k of pickups){if(k.type==='fern'){drawFern(k);continue}if(k.type==='sheep'){shadow(k.x,k.y+12,12);drawSpr(SPR.sheep,k.x,k.y+Math.round(Math.sin(performance.now()/300)*2),3);continue}if(k.t<3&&Math.floor(k.t*8)%2)continue;const c=k.type==='hp'?'#6be07a':'#7d9bff',bob=Math.sin(performance.now()/200+k.x)*2;
@@ -190,7 +191,7 @@ function draw(){
   if(merchant)drawMerchant();
   if(npc)drawNpc();
   for(const e of enemies)drawEnemy(e);
-  if(state!=='dead')drawPlayer();
+  if(state!=='dead'||deathT>0)drawPlayer();
   drawLight();
   for(const b of lateBars)bar(...b);
   if(doors)drawDoors();
