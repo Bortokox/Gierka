@@ -59,6 +59,8 @@ Menus and choice screens are tapped like buttons.
 
 **Full screen.** On a phone or tablet a run starts in full screen, turned sideways where the browser allows it. The ⛶ button turns it on or off: it sits in the top corner of the title screen and every menu, with the touch buttons in a room, and in the page header, and Settings can stop runs from starting in full screen. The game keeps its shape in the middle of the screen; on a wide phone the touch buttons sit in the dark bands at the sides, off the playing field. Where the browser does not allow real full screen (Safari on an iPhone, or the game shown inside another page), the game still fills the whole browser window. On an iPhone, *Share → Add to Home Screen* gives a real full-screen game.
 
+**Install it like an app.** Opened from a web address (for example GitHub Pages), the game can be added to a phone's home screen: *Install app* or *Add to Home screen* in Chrome on Android, *Share → Add to Home Screen* in Safari on an iPhone. It then opens full screen with its own icon, and it keeps working offline: every file is saved on the first visit, and fresh files are fetched whenever there is a connection, so updates still arrive. On a phone, the title screen shows its buttons first, with the story and the controls below.
+
 **The first lesson.** On a new player's first run, the Domowik teaches the basics in the first room, step by step: walk, strike a half-asleep Utopiec that cannot hurt you, hit with all three weapons, and dash. The rest of level 1 waits until the lesson is over, and it can be skipped at any time. Players who have already reached level 3 never see it. Settings can bring it back for the next run.
 
 **The run summary.** When a run ends, in death or at the gate, the screen shows how it went: damage dealt and taken, the time spent, the enemy that hurt you most, the one you slew most, your favourite combo, and a chart of how low your health fell on each level. Hover a bar for the details, or open the table. One line underneath says where the run turned.
@@ -66,7 +68,7 @@ Menus and choice screens are tapped like buttons.
 ## Saving, the Book and settings
 
 - **Your run is saved** every time you step through a door. Close the tab and come back later: the title screen offers **Continue**, and Enter resumes. You restart the room you were about to enter, with everything you had. The save is deleted when the hero dies or closes the gate. Daily dungeon runs are not saved: they are one try a day.
-- **The Book of the Cellar** (on the title and pause screens) has a page for every creature, boss, spirit and realm: 36 in all. A page fills in the first time you meet what it describes, with its real legend, its sprite and a short tip. Pages stay unlocked between runs.
+- **The Book of the Cellar** (on the title and pause screens) has a page for every creature, boss, spirit and realm, and one for elites: 37 in all. A page fills in the first time you meet what it describes, with its real legend, its sprite and a short tip. Pages stay unlocked between runs.
 - **Difficulty**, chosen on the title screen. The daily dungeon is always played on Hero, so everyone is equal.
 
   | Difficulty | What changes | Silver |
@@ -75,7 +77,7 @@ Menus and choice screens are tapped like buttons.
   | Hero | The game as designed. Few close the gate on their first try | 100% |
   | Bogatyr | Unlocks once your house has closed the gate of Nawia. Enemies are 10% faster, hit 15% harder, you take 20% more damage, and enemies are stronger from the first room. For masters | 150% |
 
-  The game is meant to be hard on every difficulty: closing the gate in one try should take skill. In bot tests (see *Balance check* below), about half of Pilgrim runs, one in five Hero runs and one in twenty-five Bogatyr runs close the gate, and the bot plays more steadily than most people.
+  The game is meant to be hard on every difficulty: closing the gate in one try should take skill. In bot tests (see *Balance check* below), about two in five Pilgrim runs, one in six Hero runs and one in twenty-five Bogatyr runs close the gate, and the bot plays more steadily than most people.
 
   The run journal and the gravestones say which difficulty a hero went down on.
 - **Settings** (on the title and pause screens):
@@ -316,6 +318,16 @@ There is one trap on level 2, and one more every third level, up to five. Boss r
 | Upiór | A restless wraith | Only in Nawia and at the gate. Floats over traps and lunges at you |
 | Dragon hatchling | The dragon's young | Only in the Dragon's Den. Keep their distance and spit fans of embers |
 
+**Elites.** From level 8, some enemies climb up as elites: a crown and a coloured aura, a tag with their trait, twice the health and a little more damage. At most three are alive at once, and they become more common the deeper you go (less often on Pilgrim, more often on Bogatyr). They often drop a health potion.
+
+| Trait | What it does | How to fight it |
+| --- | --- | --- |
+| Swift | Moves 45% faster | Keep moving; dash past it |
+| Armored | Takes half damage from the bow and magic | Switch to the sword |
+| Splitting | Bursts into three wisps when it dies | Be ready for the swarm |
+| Frost-touched | Chills you while you stand close, slowing you | Fight it from range |
+| Vengeful | Fires a ring of ten bolts when it dies | Step back for the killing blow, or dash through the gap |
+
 Enemies get tougher every level, and faster the deeper you go: their health and damage grow a little more with each level than with the one before, and from level 15 both climb harder still. From level 9 the rooms grow more crowded, and from level 11 an upgrade restores less health (25% before that; 8% on Pilgrim, 6% on Hero and Bogatyr after), so damage adds up over the deep floors. The last floors before the gate are the hardest part of the run, and Marzanna is the hardest fight. They sometimes drop health and mana potions.
 
 ## Legends
@@ -425,6 +437,9 @@ Toggle the music with its button or the N key.
 ```
 index.html        page markup; loads the stylesheet and the scripts in order
 manifest.webmanifest  lets a phone add the game to its home screen as a full-screen app
+sw.js             offline support: saves the game's files, fetches fresh ones when online
+icons/            the app icon, in the sizes phones ask for
+tests/run.js      the automated tests (npm test)
 css/style.css     page and overlay styles
 js/core.js        canvas, constants, helpers, seedable random numbers
 js/data.js        stats, enemies, bosses, curses, Koschei hunt, village, combos, relics
@@ -447,6 +462,7 @@ js/look.js        one pixel size, darkness and lights, room props, hit feel
 js/realms.js      the realms of the fallen bosses: their looks, props and rules
 js/story.js       the main story: prologue, the Domowik's tale, Nawia, Marzanna and the endings
 js/meta.js        saving and resuming a run, the Book of the Cellar, settings
+js/elites.js      elite enemies and their traits
 js/touch.js       touch controls for phones and tablets
 js/full.js        full screen
 js/tutorial.js    the Domowik's first lesson
@@ -457,6 +473,10 @@ tools/balance.js  runs the bot headlessly and prints a level-by-level report
 ```
 
 The scripts are plain scripts, not ES modules, and share one global scope, so they must load in the order listed in `index.html`. This keeps the game working when `index.html` is opened straight from disk (browsers block modules on `file://` pages) without needing a build step or a local server.
+
+### Tests
+
+`npm test` runs the automated tests in `tests/run.js`: 29 end-to-end checks in a headless browser, from the title screen, rooms, bosses, realms and the ending to saving, the Book, settings, difficulty, elites, the first lesson, touch controls, full screen and the offline file list. Any error the page throws fails the test. `npm test -- elite` runs only the tests whose name contains "elite". A GitHub check runs them on every push and pull request (`.github/workflows/test.yml`). First time: `npm install`, then `npx playwright install chromium`.
 
 ### Balance check
 

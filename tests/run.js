@@ -81,6 +81,19 @@ test('the bot can play the first levels without errors',async({go,pg})=>{
   const r=await go(()=>botRun('str','pilgrim',4));ok(r.reached>=2,'bot made progress');
 });
 
+test('elites: only from level 8, at most three, and each trait works',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');const count=lv=>{level=lv;startLevel();let n=0;for(let i=0;i<400;i++)if(maybeElite(makeEnemy('grunt',300,300)).elite)n++;return n};
+    const early=count(5);level=20;startLevel();enemies.length=0;let n=0;for(let i=0;i<40;i++){const e=maybeElite(makeEnemy('grunt',300,300));enemies.push(e);if(e.elite)n++}
+    const mk=k=>{enemies.length=0;pending.length=0;projs.length=0;const e=makeEnemy('grunt',400,300);e.elite=k;e.hp=e.maxHp=1e6;e.speed=0;enemies.push(e);return e};
+    const a=mk('armored');hit(a,100,0,0,1);const bow=1e6-a.hp;a.hp=1e6;hit(a,100,0,0,0);const sword=1e6-a.hp;
+    const sp=mk('splitting');kill(sp);const wisps=pending.filter(x=>x.type==='swarm').length;
+    const v=mk('vengeful');kill(v);const bolts=projs.filter(q=>q.owner==='e').length;
+    const f=mk('frost');player.x=f.x+60;player.y=f.y;player.chillT=0;updateElites(.016);const chill=player.chillT>0;
+    return{early,cap:n,bowRatio:bow/sword,wisps,bolts,chill}});
+  eq(r.early,0,'no elites before level 8');ok(r.cap<=3,'at most three alive');ok(r.bowRatio>.35&&r.bowRatio<.65,'armored halves the bow, ratio '+r.bowRatio);
+  eq(r.wisps,3,'splitting wisps');eq(r.bolts,10,'vengeful bolts');ok(r.chill,'frost chills');
+});
+
 // ---------------------------------------------------------------- realms and story
 test('realms: each fallen boss gives the next floors its own look and rule',async({go})=>{
   const r=await go(()=>{const out={};for(const[bt,lv]of[['boss',6],['smok',11],['giant',16],['rusalka',16],['koschei',16],['licho',16]]){newGame(false);setState('play');player.realms[Math.floor(lv/5)]=bt;level=lv;startLevel();out[bt]=realm}return out});
@@ -167,11 +180,24 @@ test('mouse aim maps correctly in full screen',async({go,pg})=>{
   const m=await go(()=>[Math.round(mouse.x),Math.round(mouse.y)]);ok(Math.abs(m[0]-480)<3&&Math.abs(m[1]-320)<3,'centre maps to 480,320, got '+m);
 });
 
+test('offline copy: sw.js saves every file index.html loads',async()=>{
+  const fs=require('fs'),root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+  const need=[...html.matchAll(/(?:src|href)="((?:js|css|icons)\/[^"]+|manifest\.webmanifest)"/g)].map(m=>m[1]);
+  const missing=need.filter(f=>!sw.includes(`'${f}'`));eq(missing,[],'files missing from sw.js');
+  for(const f of need)ok(fs.existsSync(path.join(root,f)),'file exists: '+f);
+},{static:true});
+test('on a phone the title screen shows its buttons before the story',async({go,pg})=>{
+  await go(()=>setState('title'));
+  const r=await go(()=>{const y=el=>el.getBoundingClientRect().top;return{start:y(overlay.querySelector('[data-act=start]')),story:y([...overlay.querySelectorAll('p')].find(p=>/dug their cellar/.test(p.textContent)))}});
+  ok(r.start<r.story,'Enter the dungeon above the story');
+},{phone:true});
+
 // ---------------------------------------------------------------- runner
 (async()=>{
   const only=process.argv[2]||'',list=tests.filter(t=>t.name.includes(only));
   const browser=await chromium.launch();let failed=0;const t0=Date.now();
   for(const t of list){
+    if(t.opts.static){try{await t.fn({});console.log('  ok  ',t.name)}catch(e){failed++;console.log('  FAIL',t.name,'\n       ',e.message)}continue}
     const ctx=await browser.newContext(t.opts.phone?{...devices['Pixel 7'],viewport:{width:915,height:412}}:{viewport:{width:1100,height:800}});
     const pg=await ctx.newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error'&&!/ERR_|fonts/.test(m.text()))errs.push(m.text())});
     const go=(f,a)=>pg.evaluate(f,a);

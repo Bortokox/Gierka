@@ -23,11 +23,11 @@ function update(dt){
   const maxAlive=Math.floor((5+level*1.2)*(1+(D().wave||0)*Math.max(0,level-8)));
   if(spawnQueue.length&&spawnTimer<=0&&!tutHold()&&enemies.length+pending.length<maxAlive){
     const type=spawnQueue.shift(),pt=freePoint(260);pending.push({x:pt.x,y:pt.y,type,t:.9,max:.9});spawnTimer=type==='swarm'?.12:.55;Sfx.play('spawn')}
-  for(const s of pending){s.t-=dt;if(s.t<=0){enemies.push(makeEnemy(s.type,s.x,s.y));burst(s.x,s.y,'#b9a6ff',12,120,3)}}
+  for(const s of pending){s.t-=dt;if(s.t<=0){enemies.push(maybeElite(makeEnemy(s.type,s.x,s.y)));burst(s.x,s.y,'#b9a6ff',12,120,3)}}
   pending=pending.filter(s=>s.t>0);
 
   for(const e of enemies)if(!e.dead)updateEnemy(e,dt);
-  updateTraps(dt);updateRealm(dt);updateEffigy();
+  updateTraps(dt);updateRealm(dt);updateEffigy();updateElites(dt);
   for(let i=0;i<enemies.length;i++)for(let j=i+1;j<enemies.length;j++){
     const a=enemies[i],b=enemies[j],dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||.01,ov=a.r+b.r-dist;
     if(ov>0){const ma=a.r*a.r,mb=b.r*b.r,t=ma+mb,nx=dx/dist,ny=dy/dist;a.x-=nx*ov*mb/t;a.y-=ny*ov*mb/t;b.x+=nx*ov*ma/t;b.y+=ny*ov*ma/t}}

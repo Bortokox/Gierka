@@ -77,6 +77,7 @@ const BOOK=[
     ['kiki','Kikimora','A house spirit gone sour, who tangles the yarn, hides the spoons and steals what you love.','She steals your favourite weapon for the room. Hit her three times to get it back, sharper.'],
     ['goose','Geese-swans','Baba Jaga\'s birds, which carry off children who wander too far from home.','They honk before they swoop. Step aside, then strike.'],
     ['hatch','Dragon hatchling','The young of Smok Wawelski, hatched on the gold under Wawel hill.','They spit fans of embers. Close the distance.'],
+    ['elite','Elites','The strongest of each kind, crowned by the cold that seeps up from Nawia. Old tales say every pack has one that leads it.','Read the trait. Use the sword on the Armored, keep away from the Frost-touched, and step back when a Splitting or Vengeful one falls.'],
     ['upior','Upiór','A restless dead man who rises from the grave, pale and hungry.','Floats over traps and lunges. Strike as it comes.'],
     ['boruta','Boruta','A devil who lives in an oak near Łęczyca and dresses as a Polish nobleman. He loves a good contract.','When he comes to collect, kill him before he escapes and the contract burns.']]],
   ['Bosses',[
@@ -105,7 +106,7 @@ const BOOK=[
     ['r_licho','The House of Misfortune','Every broken mirror and spilled salt cellar in the world ends up here.','Licho\'s die rolls in every room.'],
     ['r_nawia','The Fields of Nawia','The land of the dead beneath the roots of the world tree, where everyone waits for spring.','The dead of your house fight beside you.']]]
 ];
-const BOOK_IMG={dom:'domowik',dziad:'dziad',r_boss:()=>PROPS.birch,r_smok:'coin',r_giant:()=>PROPS.boulder,r_rusalka:()=>PROPS.reeds,r_koschei:'cage',r_licho:()=>PROPS.cat,r_nawia:'tomb'};
+const BOOK_IMG={dom:'domowik',dziad:'dziad',r_boss:()=>PROPS.birch,r_smok:'coin',r_giant:()=>PROPS.boulder,r_rusalka:()=>PROPS.reeds,r_koschei:'cage',r_licho:()=>PROPS.cat,r_nawia:'tomb',elite:()=>SPR.icons.crown};
 const BOOK_N=BOOK.reduce((s,[,l])=>s+l.length,0);
 let book={};try{book=JSON.parse(localStorage.getItem('gierka_book')||'{}')}catch(e){}
 const bookName=id=>{for(const[,l]of BOOK)for(const x of l)if(x[0]===id)return x[1];return null};
@@ -139,9 +140,9 @@ function openBook(){
 const DIFF={
   // hp/hq/hd: enemy health growth per level, per level squared, and per level squared past level 15.
   // dmg/dq/dd: the same for enemy damage. wave: more enemies per level past level 8. heal: share of max health an upgrade restores past level 10.
-  pilgrim:{name:'Pilgrim',c:'#9df59d',desc:'10% more health, you take 10% less damage, the first floors are gentler. Still a hard road. 75% silver',hp:.18,hq:.011,hd:.22,dmg:.07,dq:.0018,dd:.09,edm:.95,take:.9,silver:.75,maxHp:1.1,wave:.04,heal:.08},
+  pilgrim:{name:'Pilgrim',c:'#9df59d',desc:'10% more health, you take 10% less damage, the first floors are gentler. Still a hard road. 75% silver',hp:.18,hq:.011,hd:.22,dmg:.07,dq:.0018,dd:.09,edm:.95,take:.9,silver:.75,maxHp:1.1,wave:.04,heal:.08,elite:.7},
   hero:{name:'Hero',c:'#ffd45e',desc:'The cellar as it was meant to be. Few close the gate on their first try',hp:.2,hq:.012,hd:.32,dmg:.08,dq:.002,dd:.16,edm:1,take:1,silver:1,maxHp:1,wave:.05,heal:.06},
-  bogatyr:{name:'Bogatyr',c:'#ff6b5e',desc:'Enemies are tougher, faster and hit harder from the first room. For masters. 150% silver',hp:.26,hq:.016,hd:.32,dmg:.1,dq:.0028,dd:.16,edm:1.15,take:1.2,silver:1.5,maxHp:1,speed:1.1,wave:.05,heal:.06}
+  bogatyr:{name:'Bogatyr',c:'#ff6b5e',desc:'Enemies are tougher, faster and hit harder from the first room. For masters. 150% silver',hp:.26,hq:.016,hd:.32,dmg:.1,dq:.0028,dd:.16,edm:1.15,take:1.2,silver:1.5,maxHp:1,speed:1.1,wave:.05,heal:.06,elite:1.4}
 };
 const bogatyrOpen=()=>sealedBefore()>0;
 let diff='hero';try{diff=localStorage.getItem('gierka_diff')||'hero'}catch(e){}

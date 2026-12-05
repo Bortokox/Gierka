@@ -136,3 +136,9 @@ body.big canvas{object-fit:contain}
 #fsc:hover,#fsc:focus-visible{border-color:var(--amber);color:var(--amber);outline:none}
 #fsc.on{border-color:var(--amber);color:var(--amber)}
 #overlay.hidden~#fsc{display:none}
+/* on a phone the title screen puts the buttons first; the story and the controls follow below */
+body.touch #overlay.title{justify-content:flex-start}
+body.touch #overlay.title>h2{order:-5}
+body.touch #overlay.title>.lead{order:-4}
+body.touch #overlay.title>.diff,body.touch #overlay.title>.diffdesc{order:-3}
+body.touch #overlay.title>.lead3{order:-2}

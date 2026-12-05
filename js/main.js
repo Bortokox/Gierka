@@ -11,3 +11,5 @@ function frame(now){
 }
 player=newPlayer();level=1;kills=0;startLevel();banner=null;setState('title');
 requestAnimationFrame(frame);
+// Offline support once the game is served from a web address (not when opened straight from disk).
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});

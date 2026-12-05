@@ -90,7 +90,7 @@ function drawEnemy(e){
   let [sid,sc,oy]=ESPR[e.type],s=SPR[sid];const now=performance.now();if(e.swell)sc*=e.swell;
   if(e.type==='ghost'&&e.gs){s=e.gs;oy=-14}
   const frame=Math.floor(now/150+e.seed)%2,flip=e.type==='hare'||e.type==='duck'||e.type==='goose'?e.dir.x<0:Math.cos(e.face)<0,wind=e.phase==='windup'&&isBoss(e);
-  if(e.type==='goose')shadow(e.x,e.y+e.r+18,e.r*.7);else shadow(e.x,e.y+e.r*.8,e.r*.9);drawUndying(e);if(SET.warn&&telegraph(e))pixRing(e.x,e.y,e.r+10,4,PX,'rgba(255,60,60,.85)');
+  if(e.type==='goose')shadow(e.x,e.y+e.r+18,e.r*.7);else shadow(e.x,e.y+e.r*.8,e.r*.9);drawUndying(e);drawElite(e);if(SET.warn&&telegraph(e))pixRing(e.x,e.y,e.r+10,4,PX,'rgba(255,60,60,.85)');
   if(e.type==='koschei'&&e.shieldT>0){pixGlow(ctx,e.x,e.y-6,e.r+34,'190,140,255',.35,4,3);pixRing(e.x,e.y-6,e.r+16+Math.round(Math.sin(now/90)*2)*2,3,3,'rgba(210,170,255,.9)')}
   if(e.type==='swarm')drawSpr(s,e.x,e.y+oy+(frame?-2:0),sc,{white:e.flash>0,sy:frame?.75:1});
   else{
@@ -111,7 +111,9 @@ function drawEnemy(e){
   if(wind&&e.type==='giant'){const t=clamp(e.timer/.8,0,1);pixRing(e.x,e.y+e.r*.6,120-t*30,4,4,`rgba(255,80,60,${.4+.4*(1-t)})`)}
   if(e.type==='licho'&&e.phase==='slam')pixRing(e.x,e.y,90,4,4,`rgba(224,120,255,${.5+.3*Math.sin(now/40)})`);
   if(LABEL[e.type]){const[t,c]=LABEL[e.type];ctx.textAlign='center';ctx.font='700 9px Silkscreen,monospace';ctx.fillStyle=c;ctx.fillText(t,e.x,e.y-e.r-24-(e.type==='duck'?10:0))}
-  if(!isBoss(e)&&e.hp<e.maxHp)lateBars.push([e.x-e.r,e.y-e.r-20,e.r*2,4,e.hp/e.maxHp,'#ff5a5a']);
+  drawEliteTag(e);
+  if(e.elite)lateBars.push([e.x-e.r-4,e.y-e.r-20,e.r*2+8,5,e.hp/e.maxHp,'#ffd45e']);
+  else if(!isBoss(e)&&e.hp<e.maxHp)lateBars.push([e.x-e.r,e.y-e.r-20,e.r*2,4,e.hp/e.maxHp,'#ff5a5a']);
 }
 function drawSecret(){
   const s=secret,now=performance.now(),p=player;

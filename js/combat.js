@@ -34,7 +34,7 @@ function hit(e,base,kx,ky,src,pure){
   if(e.shockT>0)dmg*=1+.15*Math.max(1,R('shock'));
   if(e.type==='koschei'&&hunt===4)dmg*=1.5;
   if(p.bardBoss&&isBoss(e))dmg*=1.15;
-  dmg*=feudMult(e);
+  dmg*=feudMult(e)*eliteArmor(e,src);
   const warded=e.type==='koschei'&&e.shieldT>0&&src!==0&&!pure;if(warded)dmg*=.2;
   dmg=Math.max(1,Math.round(dmg));
   recDealt(e,dmg);e.hp-=dmg;e.flash=.1;e.sqT=performance.now();if(crit)freeze(.035);const k=1-e.kb;e.kvx+=kx*k;e.kvy+=ky*k;
@@ -90,7 +90,7 @@ function kill(e){
   if(e.type==='koschei'&&hunt===4){hunt=5;p.legend=true;STATS.forEach(k=>p.stats[k]++);recalc();p.fortune=p.d.fortuneMax;banner={text:'The Deathless is dead',sub:'You broke the needle. +1 to every stat, and your name will be remembered',t:3.4,keep:true};log("Broke Koschei's needle and slew the Deathless")}
   if(e.type==='kiki')kikiCaught();
   if(e.type==='boruta')borutaBeaten();
-  realmKill(e);
+  realmKill(e);eliteDeath(e);
   feudKill(e);
   welesSoul(e);
   if(big){p.bosses++;if(level%5===0)p.realms[level/5]=e.type;p.doom=false;p.bardBoss=false;log(`Slew ${ENAME[e.type]}`);storyBeat(e);const id=bossRelicFor(e.type);if(id)pickups.push({x:e.x,y:e.y,type:'brelic',id,t:60})}
