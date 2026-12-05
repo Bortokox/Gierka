@@ -135,7 +135,7 @@ function attack(){
     effects.push({type:'slash',x:p.x,y:p.y,a,t:.18,max:.18,range,fire:blade||flame});
     if(blade){addText(p.x,p.y-34,tr('SPELLBLADE','ZAKLĘTE OSTRZE'),'#ff9a3c',16);Sfx.play('combohit');for(let i=-2;i<=2;i++){const aa=a+i*.4;hazards.push({x:p.x+Math.cos(aa)*56,y:p.y+Math.sin(aa)*56,r:22,t:3,max:3,tick:0})}}
     let hits=0;for(const e of enemies){const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy)||1;
-      if(dist-e.r<=range+p.r&&Math.abs(angDiff(Math.atan2(dy,dx),a))<=half+e.r/dist){hits++;const cr=hit(e,(d.swordDmg+(blade?d.spellDmg*.6:0))*rb*(flame?1.3:1),dx/dist*260,dy/dist*260,0);if(cr&&F('brawler')&&!e.dead){e.pinT=Math.max(e.pinT,isBoss(e)?.3:1);addText(e.x,e.y-e.r-14,tr('STUN','OGŁUSZENIE'),'#ff9a6a',12)}if((blade||flame)&&!e.dead){e.burnT=3;e.burnDps=Math.max(e.burnDps,4+p.stats.mag*2)}if(R('anvil')&&!e.dead&&!isBoss(e))e.pinT=Math.max(e.pinT||0,.3)}}
+      if(dist-e.r<=range+p.r&&Math.abs(angDiff(Math.atan2(dy,dx),a))<=half+e.r/dist){hits++;const cr=hit(e,(d.swordDmg+(blade?d.spellDmg*.6:0))*rb*(flame?1.3:1)+(flame?spellPow()*.3:0),dx/dist*260,dy/dist*260,0);if(cr&&F('brawler')&&!e.dead){e.pinT=Math.max(e.pinT,isBoss(e)?.3:1);addText(e.x,e.y-e.r-14,tr('STUN','OGŁUSZENIE'),'#ff9a6a',12)}if((blade||flame)&&!e.dead){e.burnT=3;e.burnDps=Math.max(e.burnDps,4+p.stats.mag*2)}if(R('anvil')&&!e.dead&&!isBoss(e))e.pinT=Math.max(e.pinT||0,.3)}}
     for(const q of projs)if(q.owner==='e'){const dx=q.x-p.x,dy=q.y-p.y,dist=Math.hypot(dx,dy);
       if(dist<=range+p.r+8&&Math.abs(angDiff(Math.atan2(dy,dx),a))<=half+.2){q.dead=true;burst(q.x,q.y,'#ffe9a8',6,140,2);Sfx.play('deflect')}}
     if(secret&&secret.kind==='str'&&!secret.open&&Math.hypot(secret.x-p.x,secret.y-p.y)<range+p.r+26)trySecret();
@@ -148,7 +148,7 @@ function attack(){
     p.arrowN++;const arc=F('arcanearrow')&&p.arrowN%4===0,twice=F('trick')&&rng()<.15;if(twice)addText(p.x,p.y-30,tr('TRICK SHOT','SZTUCZKA'),'#d0f080',12);
     const n=(1+2*R('split'))*(twice?2:1);
     for(let i=0;i<n;i++){const aa=a+(i-(n-1)/2)*.13,c2=Math.cos(aa),s2=Math.sin(aa);
-      projs.push({owner:'p',type:'arrow',src:1,pin:combo,x:p.x+c2*18,y:p.y+s2*18,vx:c2*660,vy:s2*660,r:4,dmg:d.bowDmg*(combo?1.5:1)*rb*(hawk?1.4:1),arcane:arc&&i===0,pierce:d.pierce+(hawk?3:0),bounce:R('ricochet'),hitSet:new Set(),life:1.5})}
+      projs.push({owner:'p',type:'arrow',src:1,pin:combo,x:p.x+c2*18,y:p.y+s2*18,vx:c2*660,vy:s2*660,r:4,dmg:d.bowDmg*(combo?1.5:1)*rb*(hawk?1.4:1)+(hawk?spellPow()*.25:0),arcane:arc&&i===0,pierce:d.pierce+(hawk?3:0),bounce:R('ricochet'),hitSet:new Set(),life:1.5})}
   }else if(p.weapon>=3)heavyAttack(p,d,a);
   else{
     if(combo){detonate();}
@@ -165,7 +165,7 @@ function heavyAttack(p,d,a){
   effects.push(axe?{type:'slash',x:p.x,y:p.y,a,t:.22,max:.22,range,half,fire:rage}:{type:'thrust',x:p.x,y:p.y,a,t:.15,max:.15,range,c:'255,255,255'});
   let hits=0;for(const e of enemies){const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy)||1;
     if(dist-e.r<=range+p.r&&Math.abs(angDiff(Math.atan2(dy,dx),a))<=half+e.r/dist){hits++;const kb=axe?300:200;
-      hit(e,(axe?d.axeDmg:d.spearDmg)*(rage?1.4:1),dx/dist*kb,dy/dist*kb,p.weapon);
+      hit(e,(axe?d.axeDmg:d.spearDmg)*(rage?1.4:1)+(rage?spellPow()*.3:0),dx/dist*kb,dy/dist*kb,p.weapon);
       if(rage&&axe&&!famine&&p.hp>0)p.hp=Math.min(d.maxHp,p.hp+2)}}
   if(axe)for(const q of projs)if(q.owner==='e'){const dx=q.x-p.x,dy=q.y-p.y,dist=Math.hypot(dx,dy);
     if(dist<=range+p.r+8&&Math.abs(angDiff(Math.atan2(dy,dx),a))<=half+.2){q.dead=true;burst(q.x,q.y,'#ffe9a8',6,140,2);Sfx.play('deflect')}}

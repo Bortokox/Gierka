@@ -1,7 +1,8 @@
 // What's new: once per version, a short list on the title screen for players who have played before.
 // A brand-new player gets no list (everything is new to them); the version is simply marked as seen.
 'use strict';
-const NEWS_V=10,NEWS=[
+const NEWS_V=11,NEWS=[
+  ['Magic powers spells: more spell damage, shorter cooldowns, and Flame Blade, Hawk Eye and Blood Rage add Magic damage to every hit. A Magic build now works','Magia napędza czary: więcej obrażeń od czarów, krótsze odnowienie, a Płonące ostrze, Sokole oko i Krwawy szał dodają obrażenia magiczne do każdego ciosu. Budowa na Magii teraz działa'],
   ['Choose a class for each run: it keeps one weapon the whole way down and casts three spells of its own with Q, E and R','Wybierz klasę na każdą wyprawę: przez całą drogę ma jedną broń i rzuca trzy własne czary klawiszami Q, E i R'],
   ['Two new weapons and classes: the Axeman (slow, wide, heavy axe) and the Spearman (long, quick spear)','Dwie nowe bronie i klasy: Topornik (wolny, szeroki, ciężki topór) i Włócznik (długa, szybka włócznia)'],
   ['The Warrior and the Archer learn spells too: Flame Blade, Thunder Charge, Ward of Perun; Frost Volley, Wisp Trap, Hawk Eye','Wojownik i Łucznik też uczą się czarów: Płonące ostrze, Szarża gromu, Tarcza Peruna; Mroźna salwa, Pułapka ognika, Sokole oko'],

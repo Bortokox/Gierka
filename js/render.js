@@ -202,7 +202,7 @@ function drawClassBar(p,d){
     wrapText(s.name.toUpperCase(),54).slice(0,3).forEach((l,j,a)=>ctx.fillText(l,x+29,y+33-(a.length-1)*5+j*10));
     ctx.font='600 11px Inter,system-ui,sans-serif';ctx.fillStyle='#888';ctx.textAlign='left';ctx.fillText(keyN[k],x+4,y+13);ctx.textAlign='right';ctx.fillStyle=p.mana>=s.mana?'#7d9bff':'#555';ctx.fillText(s.mana,x+54,y+13);
     if(!open){ctx.textAlign='center';ctx.fillStyle='#777';ctx.font='700 9px Silkscreen,monospace';ctx.fillText(tr('LEVEL ','POZIOM ')+SPELL_AT[k],x+29,y+53)}
-    else if(cd>0){ctx.fillStyle='#000a';ctx.fillRect(x,y+58*(1-cd/s.cd),58,58*cd/s.cd);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='700 13px Silkscreen,monospace';ctx.fillText(Math.ceil(cd),x+29,y+53)}});
+    else if(cd>0){ctx.fillStyle='#000a';{const f=clamp(cd/spellCd(s),0,1);ctx.fillRect(x,y+58*(1-f),58,58*f)}ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='700 13px Silkscreen,monospace';ctx.fillText(Math.ceil(cd),x+29,y+53)}});
   // buffs that are running, above the bar
   const on=[['flame',p.buff&&p.buff.flame],['hawk',p.buff&&p.buff.hawk],['rage',p.buff&&p.buff.rage],['wall',p.wallT],['ward',p.wardN>0?p.wardN:0]].filter(b=>b[1]>0);
   on.forEach(([id,t],j)=>{ctx.textAlign='left';ctx.font='700 9px Silkscreen,monospace';ctx.fillStyle=SPELLS[id].c;ctx.fillText(SPELLS[id].name.toUpperCase()+' '+(id==='ward'?'×'+t:Math.ceil(t)+'s'),x0+j*120,y-8)});
