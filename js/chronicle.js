@@ -7,6 +7,7 @@ const ACH=[
   ['nawia','The fields of the dead','Reach the Fields of Nawia, level 26'],
   ['rite','The spring rite','Drown Marzanna\'s effigy in the river'],
   ['norite','Winter, bare-handed','Defeat Marzanna without the spring rite'],
+  ['spring','Spring returns','Close the gate with Koschei slain, no god called and no pact signed'],
   ['gate_pilgrim','Pilgrim\'s road','Close the gate on Pilgrim'],
   ['gate_hero','Hero of the village','Close the gate on Hero'],
   ['gate_bogatyr','Bogatyr','Close the gate on Bogatyr'],
@@ -26,7 +27,7 @@ const ACH=[
 ];
 if(PL){const P={boss1:['Pierwszy z wielu','Pokonaj swojego pierwszego bossa'],jaga:['Ani draśnięcia','Pokonaj Babę Jagę, nie dając się trafić na jej poziomie'],
   nawia:['Pola umarłych','Dotrzyj do Pól Nawii, na poziom 26'],rite:['Wiosenny obrzęd','Utop kukłę Marzanny w rzece'],norite:['Zima gołymi rękami','Pokonaj Marzannę bez wiosennego obrzędu'],
-  gate_pilgrim:['Droga pielgrzyma','Zamknij bramę na trudności Pielgrzym'],gate_hero:['Bohater wioski','Zamknij bramę na trudności Bohater'],gate_bogatyr:['Bohatyr','Zamknij bramę na trudności Bohatyr'],
+  spring:['Wiosna wraca','Zamknij bramę, mając pokonanego Koszczeja, nie wzywając boga i nie podpisując paktu'],gate_pilgrim:['Droga pielgrzyma','Zamknij bramę na trudności Pielgrzym'],gate_hero:['Bohater wioski','Zamknij bramę na trudności Bohater'],gate_bogatyr:['Bohatyr','Zamknij bramę na trudności Bohatyr'],
   norelic:['Z pustymi rękami','Zamknij bramę bez żadnej relikwii'],deep40:['Pod bramą','Dotrzyj na poziom 40'],legend:['Igła pęka','Zabij Koszczeja Nieśmiertelnego'],
   elites10:['Zbieracz koron','Zabij 10 elit w jednej wyprawie'],combo50:['Tancerz broni','Wykonaj 50 kombo w jednej wyprawie'],react25:['Władca żywiołów','Wywołaj 25 reakcji żywiołów w jednej wyprawie'],
   secrets5:['Strażnik sekretów','Odkryj 5 sekretów w jednej wyprawie'],trap10:['Traper','Zwab 10 wrogów w pułapki w jednej wyprawie'],untouched:['Nietykalny','Oczyść komnatę za poziomem 20, nie dając się trafić'],

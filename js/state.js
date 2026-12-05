@@ -14,7 +14,7 @@ const keys={},mouse={x:W/2,y:H/2,down:false};
 function newPlayer(){const stats={str:1,dex:1,mag:1,luk:1},d=derived(stats);d.critMult=2;return{x:W/2,y:H/2,r:13,stats,d,hp:d.maxHp,mana:d.maxMana,weapon:0,cd:0,inv:0,aim:0,swing:0,relics:{},usedPhoenix:false,shieldCd:0,dashT:0,dashCd:0,dashX:0,dashY:0,fortune:1,mimicDebt:false,lastHitW:-1,comboWin:0,combo:-1,comboT:0,hpMult:1,fus:new Set(),swingN:0,arrowN:0,lastAtkW:-1,bosses:0,secrets:0,legend:false,name:'',aff:{str:0,dex:0,mag:0},affN:{str:0,dex:0,mag:0},usage:[0,0,0],extraPick:0,combos:0,reactions:0,lastHitBy:'',jinxT:0,dashHit:new Set(),chillT:0,trapKills:0,ward:0,wardUp:false,spite:false,doom:false,metFate:false,noonCurse:null,riddles:new Set(),stolen:-1,god:null,godN:0,bardBoss:false,fern:false,pacts:0,debts:[],devilDmg:1,devilFortune:0,devilLife:false,devilCurses:0,collecting:null,sheep:false,house:'',gen:0,heirOf:null,feud:null,feudKills:0,realms:{}}}
 const R=id=>player.relics[id]||0;
 function recalc(){
-  const old=player.d,d=derived(player.stats);
+  const old=player.d,d=derived(player.stats);callingMods(d);
   if(R('glass'))d.maxHp=Math.round(d.maxHp*.75);
   if(R('boots')){d.speed*=1.1;d.dashCd*=.6}
   if(R('club')){d.swordDmg*=1.6;d.bowDmg*=.5}
@@ -40,8 +40,8 @@ function fusionList(){const fl=FUSIONS.filter(f=>F(f.id));return fl.length?`<div
 const dmgMult=()=>(player.devilDmg||1)*(1+.05*V('smith'))*(R('glass')?1.4:1)*(R('berserk')&&player.hp<player.d.maxHp*.4?1.5:1);
 function newGame(d=false){
   daily=d;dailyKey=today();player=newPlayer();level=1;kills=0;runLog=[];lastAdapt=-1;pendingCurse=null;bonusPick=false;hunt=0;
-  player.name=NAMES[Math.floor(Math.random()*NAMES.length)];applyDiff();recalc();player.hp=player.d.maxHp;player.fortune=Math.min(player.d.fortuneMax,1+V('shrine'));
-  player.spite=dom.grudge>=3;rollFern();rollSheep();startHeir();
+  player.name=NAMES[Math.floor(Math.random()*NAMES.length)];applyDiff();applyCalling();recalc();player.hp=player.d.maxHp;player.fortune=Math.min(player.d.fortuneMax,1+V('shrine'));if(CALL()==='seer')player.fortune=player.d.fortuneMax;
+  player.spite=dom.grudge>=3;rollFern();rollSeason();rollSheep();startHeir();
   ghostRec=daily?null:loadGhost();ghostLevel=-1;
   if(ghostRec&&ghostRec.level>=3){const c=[];for(let l=2;l<=Math.min(ghostRec.level,14);l++)if(l%5)c.push(l);ghostLevel=c[Math.floor(Math.random()*c.length)]}
   startLevel();runPerks();

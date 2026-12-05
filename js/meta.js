@@ -2,7 +2,7 @@
 'use strict';
 
 // ---------- settings ----------
-const SET={lang:LANG,music:60,sfx:100,shake:true,flash:true,warn:false,cb:false,speed:1,touch:'auto',autoFull:true,vibe:true,autoAtk:true};
+const SET={lang:LANG,music:60,sfx:100,shake:true,flash:true,warn:false,cb:false,speed:1,touch:'auto',autoFull:true,vibe:true,autoAtk:true,bigText:false};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('gierka_settings')||'{}'))}catch(e){}
 const saveSet=()=>{try{localStorage.setItem('gierka_settings',JSON.stringify(SET))}catch(e){}};
 // Colour-blind-safe stat and weapon colours (after the Okabe-Ito palette).
@@ -26,6 +26,7 @@ function openSettings(){
     ${rng2('music',tr('Music volume','Głośność muzyki'))}${rng2('sfx',tr('Sound effects volume','Głośność efektów'))}
     ${tog('shake',tr('Screen shake','Wstrząsy ekranu'),tr('The screen shakes on big hits and explosions','Ekran drży przy mocnych ciosach i wybuchach'))}${tog('flash',tr('Screen flashes','Błyski ekranu'),tr('White and red flashes when you hit hard or get hurt','Białe i czerwone błyski, gdy mocno trafiasz albo obrywasz'))}
     ${tog('warn',tr('Attack warnings','Ostrzeżenia przed atakiem'),tr('A red ring around enemies that are about to attack','Czerwony krąg wokół wrogów, którzy zaraz zaatakują'))}${tog('cb',tr('Colour-blind-safe colours','Kolory dla daltonistów'),tr('Orange, sky blue, pink and yellow for the four stats and weapons','Pomarańczowy, błękitny, różowy i żółty dla czterech cech i broni'))}
+    ${tog('bigText',tr('Larger text','Większy tekst'),tr('Bigger letters on every menu and screen of text','Większe litery we wszystkich menu i ekranach z tekstem'))}
     <div class="set"><span><b>${tr('Game speed','Szybkość gry')}</b>${tr('Slower gives you more time to react','Wolniej daje więcej czasu na reakcję')}</span><div class="fort">${[1,.85,.75].map(v=>`<button class="btn alt${SET.speed===v?' on':''}" data-speed="${v}">${Math.round(v*100)}%</button>`).join('')}</div></div>
     <div class="set"><span><b>${tr('Touch controls','Sterowanie dotykowe')}</b>${tr('On-screen sticks and buttons. Auto shows them on phones and tablets, or once you touch the screen','Gałki i przyciski na ekranie. Auto pokazuje je na telefonach i tabletach albo po dotknięciu ekranu')}</span><div class="fort">${['auto','on','off'].map(v=>`<button class="btn alt${SET.touch===v?' on':''}" data-touchset="${v}">${PL?{auto:'Auto',on:'Wł.',off:'Wył.'}[v]:v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div></div>
     ${tog('autoAtk',tr('Auto-attack on touch screens','Auto-atak na ekranach dotykowych'),tr('Your hero strikes the nearest enemy by itself. Your right thumb still aims','Bohater sam uderza najbliższego wroga. Prawy kciuk nadal celuje'))}
@@ -38,7 +39,7 @@ function openSettings(){
 overlay.addEventListener('input',e=>{
   const el=e.target.closest('[data-set]');if(!el)return;const k=el.dataset.set;
   if(el.type==='checkbox')SET[k]=el.checked;else{SET[k]=+el.value;const o=el.parentNode.querySelector('output');if(o)o.textContent=SET[k]+'%'}
-  saveSet();applySettings();
+  saveSet();applySettings();if(k==='bigText')applyBigText();
 });
 overlay.addEventListener('click',e=>{if(e.target.closest('[data-tutset]')){try{localStorage.setItem('gierka_tutorial','0')}catch(_){}return openSettings()}const lb=e.target.closest('[data-lang]');if(lb){if(lb.dataset.lang!==LANG){SET.lang=lb.dataset.lang;saveSet();location.reload()}return}const b=e.target.closest('[data-speed]');if(!b)return;SET.speed=+b.dataset.speed;saveSet();openSettings()});
 function metaBack(){
@@ -50,7 +51,7 @@ function metaBack(){
 const RUN_KEY='gierka_run';
 function saveRun(){
   if(daily)return;
-  const data={v:1,level,kills,runLog,hunt,lastAdapt,pendingCurse,ghostRec,ghostLevel,fernLevel,sheepLevel,player};
+  const data={v:1,level,kills,runLog,hunt,lastAdapt,pendingCurse,ghostRec,ghostLevel,fernLevel,sheepLevel,seasonLevel,seasonKind,player};
   try{localStorage.setItem(RUN_KEY,JSON.stringify(data,(k,v)=>k==='dashHit'||k==='collecting'?undefined:v instanceof Set?{__set:[...v]}:v))}catch(e){}
 }
 function loadRun(){try{return JSON.parse(localStorage.getItem(RUN_KEY)||'null',(k,v)=>v&&v.__set?new Set(v.__set):v)}catch(e){return null}}
@@ -60,7 +61,7 @@ function resumeRun(){
   const r=loadRun();if(!r||!r.player)return newGame(false);
   daily=false;dailyKey=today();player=Object.assign(newPlayer(),r.player);player.dashHit=new Set();player.collecting=null;
   level=r.level;kills=r.kills;runLog=r.runLog||[];hunt=r.hunt;lastAdapt=r.lastAdapt;pendingCurse=r.pendingCurse;bonusPick=false;
-  ghostRec=r.ghostRec;ghostLevel=r.ghostLevel;fernLevel=r.fernLevel;sheepLevel=r.sheepLevel;
+  ghostRec=r.ghostRec;ghostLevel=r.ghostLevel;fernLevel=r.fernLevel;sheepLevel=r.sheepLevel;seasonLevel=r.seasonLevel??-1;seasonKind=r.seasonKind||null;
   recalc();startLevel();setState('play');
   banner.sub=tr(`Welcome back, ${player.name}`,`Witaj z powrotem, ${player.name}`)+(banner.sub?' · '+banner.sub:'');
 }

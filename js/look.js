@@ -22,14 +22,15 @@ function present(){
 
 // ---------- darkness and light ----------
 // A dark layer covers the room; each light source cuts a dithered hole in it.
-const lightCv=document.createElement('canvas');lightCv.width=W;lightCv.height=LH*PX;const lctx=lightCv.getContext('2d');
+// The layer is kept at the low resolution (one canvas pixel per 3x3 screen block), which looks the same and costs a ninth.
+const lightCv=document.createElement('canvas');lightCv.width=LW;lightCv.height=LH;const lctx=lightCv.getContext('2d');
 const lightCache={};
 function lightSprite(r){
   r=Math.max(12,Math.round(r/12)*12);if(lightCache[r])return lightCache[r];
-  const c=document.createElement('canvas');c.width=c.height=r*2;const g=c.getContext('2d'),steps=5;
+  const c=document.createElement('canvas');c.width=c.height=r*2/PX;const g=c.getContext('2d'),steps=5;
   for(let py=0;py<r*2;py+=PX)for(let px=0;px<r*2;px+=PX){const d=Math.hypot(px+1.5-r,py+1.5-r)/r;if(d>=1)continue;
     const lv=(1-d)*steps*1.25;let band=Math.floor(lv);if(lv-band>BAYER[(px/PX&3)+(py/PX&3)*4]/16)band++;
-    if(band>0){g.fillStyle=`rgba(0,0,0,${Math.min(1,band/steps).toFixed(2)})`;g.fillRect(px,py,PX,PX)}}
+    if(band>0){g.fillStyle=`rgba(0,0,0,${Math.min(1,band/steps).toFixed(2)})`;g.fillRect(px/PX,py/PX,1,1)}}
   return lightCache[r]=c;
 }
 let propLights=[];
@@ -55,11 +56,11 @@ function collectLights(){
 }
 function drawLight(){
   const dark=curse==='dark'&&state!=='title',amb=dark?.94:realm?REALMS[realm].amb:AMBIENT[Math.floor((level-1)/5)%5];
-  lctx.globalCompositeOperation='source-over';lctx.clearRect(0,0,W,lightCv.height);lctx.fillStyle=`rgba(5,4,12,${amb})`;lctx.fillRect(0,0,W,lightCv.height);
+  lctx.globalCompositeOperation='source-over';lctx.clearRect(0,0,LW,LH);lctx.fillStyle=`rgba(5,4,12,${amb})`;lctx.fillRect(0,0,LW,LH);
   lctx.globalCompositeOperation='destination-out';
-  for(const [x,y,r,a] of collectLights()){if(a<=0)continue;const s=lightSprite(r);lctx.globalAlpha=Math.min(1,a);lctx.drawImage(s,Math.round((x-s.width/2)/PX)*PX,Math.round((y-s.height/2)/PX)*PX)}
+  for(const [x,y,r,a] of collectLights()){if(a<=0)continue;const s=lightSprite(r);lctx.globalAlpha=Math.min(1,a);lctx.drawImage(s,Math.round(x/PX-s.width/2),Math.round(y/PX-s.height/2))}
   lctx.globalAlpha=1;lctx.globalCompositeOperation='source-over';
-  ctx.drawImage(lightCv,0,0);
+  const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(lightCv,0,0,LW,LH,0,0,LW*PX,LH*PX);ctx.imageSmoothingEnabled=sm;
 }
 
 // ---------- room props ----------

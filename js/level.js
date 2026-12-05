@@ -65,7 +65,7 @@ function startLevel(){
   obstacles=genObstacles();secret=null;
   if(!levelBoss&&level>=2&&rng()<.5){let k=STATS[randi(0,3)];if(k==='mag'&&!obstacles.length)k='luk';secret=makeSecret(k)}
   realmSetup();genTraps();buildGrid();renderFloor();
-  player.x=W/2;player.y=H/2;player.cd=.3;player.inv=1;
+  player.x=W/2;player.y=H/2;player.cd=.3;player.inv=1;roomFade=1;bossCard=null;
   enemies=[];projs=[];effects=[];pickups=[];particles=[];texts=[];pending=[];delayed=[];blasts=[];doors=null;merchant=null;
   spawnQueue=buildWave(level);spawnTimer=1;tutStart();cleared=false;clearTimer=0;shake=0;flowTimer=0;player.dashT=0;
   hazards=[];player.combo=-1;player.comboWin=0;
@@ -85,7 +85,7 @@ function startLevel(){
   if(player.ward>0){player.ward--;player.wardUp=true;subs.push(tr('The Domowik watches over you','Domowik czuwa nad tobą'))}
   if(level===1&&heirLine())subs.push(heirLine());
   startSmok(subs);storyStart(subs);placeSheep(subs);borutaDue(subs);
-  realmStart(subs);
+  realmStart(subs);seasonStart(subs);
   if(npc&&npc.kind==='skarb')subs.push(tr('The Skarbnik is watching. Clear this room without a scratch and his hoard is yours','Skarbnik patrzy. Oczyść tę komnatę bez draśnięcia, a jego skarb będzie twój'));
   if(!levelBoss&&level>=3&&rng()<.12){spawnQueue.splice(randi(0,Math.min(3,spawnQueue.length)),0,'kiki');subs.push(tr('Something giggles behind the barrels','Coś chichocze za beczkami'))}
   if(fern)subs.push(tr('It is Kupala Night. The fern flower blooms somewhere in this room','Jest Noc Kupały. Gdzieś w tej komnacie kwitnie kwiat paproci'));

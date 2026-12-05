@@ -110,6 +110,7 @@ function drawEffigy(){
 
 // ---------- the ending ----------
 function ending(){
+  if(springEnding())return springTale();
   const p=player,g=p.god,house=p.house||'your house';npc.done=true;
   if(PL){const hg=p.house?'rodu '+(HOUSE_GEN[p.house]||p.house):'twojego rodu',hn=p.house?'Ród '+(HOUSE_GEN[p.house]||p.house):'Twój ród';
     const L=[[null,'Marzanna pada na kolana. Jej korona z sopli pęka, a za nią brama Nawii stoi otworem na szare pole pełne cichych ludzi.']];
@@ -148,9 +149,9 @@ function wonScreen(){
   if(!daily){fam.gen=p.gen;fam.parent={name:heroTitle(),dom:domStat()};fam.sealed=(fam.sealed||0)+1;saveFam()}
   else{const db=Math.max(level,dailyBest());try{localStorage.setItem('gierka_daily_'+dailyKey,db)}catch(e){}}
   log(tr('Closed the gate of Nawia','Brama Nawii zamknięta'));
-  const end=PL?(p.god==='perun'?'Grom Peruna zapieczętował bramę.':p.god==='weles'?'Weles odebrał swoją bramę i swoich umarłych.':`${gv('Zamknąłeś','Zamknęłaś')} bramę od drugiej strony.`)
+  const end=p.spring?tr('Dziewanna closed the gate herself, and spring walked home with you.','Dziewanna sama zamknęła bramę, a wiosna wróciła z tobą do domu.'):PL?(p.god==='perun'?'Grom Peruna zapieczętował bramę.':p.god==='weles'?'Weles odebrał swoją bramę i swoich umarłych.':`${gv('Zamknąłeś','Zamknęłaś')} bramę od drugiej strony.`)
     :p.god==='perun'?"Perun's thunder sealed the gate.":p.god==='weles'?'Weles took back his gate and his dead.':'You closed the gate from the other side.';
-  overlay.innerHTML=`<h2>${tr('The gate is closed','Brama jest zamknięta')}</h2><p class="proverb">${end} ${tr(`Spring comes to the village${first?' for the first time in a year':' again'}.`,`Do wioski ${first?'po raz pierwszy od roku przychodzi wiosna':'znów przychodzi wiosna'}.`)}</p>${journal()}${runSummary()}<p style="color:#ffd45e">${tr(`+${earned} silver for the village (you have ${vil.silver})`,`+${earned} srebra dla wioski (masz ${vil.silver})`)}</p>${relicRow()}
+  overlay.innerHTML=`<h2>${tr('The gate is closed','Brama jest zamknięta')}</h2><p class="proverb">${end} ${tr(`Spring comes to the village${first?' for the first time in a year':' again'}.`,`Do wioski ${first?'po raz pierwszy od roku przychodzi wiosna':'znów przychodzi wiosna'}.`)}</p>${daily?dailyBoard():''}${journal()}${runSummary()}<p style="color:#ffd45e">${tr(`+${earned} silver for the village (you have ${vil.silver})`,`+${earned} srebra dla wioski (masz ${vil.silver})`)}</p>${relicRow()}
     <div class="fort">${p.god?`<button class="btn" data-act="onward">${tr('Keep descending','Schodź dalej')}</button>`:''}<button class="btn alt" data-act="village">${tr('The village','Wioska')}</button><button class="btn alt" data-act="start">${tr('New run','Nowa wyprawa')}</button></div>
     <p>${tr('The cellar goes on below the gate. Keep descending for an endless run: your tale is already told.','Pod bramą piwnica ciągnie się dalej. Schodź niżej w niekończącej się wyprawie: twoja opowieść jest już opowiedziana.')}</p>`;
 }

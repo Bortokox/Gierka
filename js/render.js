@@ -212,13 +212,13 @@ function draw(){
     else if(f.type==='thorn'){const base=f.r*(1.1-t*.4);pix(f.x,f.y,base*1.25+4,4,(dx,dy)=>{const d=Math.hypot(dx,dy),a=Math.atan2(dy,dx),sp=Math.abs(((a/TAU*12)%1+1)%1-.5)*2,rr=base*(.85+.35*sp);return d<=rr&&d>rr-6?`rgba(176,196,106,${t})`:null})}
     else if(f.type==='boom'){const rr=f.r*(1.1-t*.3),cs=f.cs||(f.echo?['235,240,255','200,170,255','190,160,255']:['235,240,255','150,175,255','125,155,255']);pix(f.x,f.y,rr+4,4,(dx,dy,ix,iy)=>{const d=Math.hypot(dx,dy);if(d>rr)return null;if(d>rr-6)return `rgba(${cs[0]},${t})`;if(d>rr-12)return `rgba(${cs[1]},${t*.8})`;return (ix+iy)%2===0?`rgba(${cs[2]},${t*.45})`:null})}}
   for(const q of particles){ctx.globalAlpha=q.life/q.max;ctx.fillStyle=q.c;ctx.fillRect(q.x-q.size/2,q.y-q.size/2,q.size,q.size)}ctx.globalAlpha=1;
-  ctx.restore();
+  drawSeason();ctx.restore();
   ctx=mainCtx;present();
   // floating numbers pop in large and settle
   ctx.textAlign='center';
   for(const t of texts){const pop=1+.45*clamp((t.life-(t.max-.12))/.12,0,1);ctx.globalAlpha=Math.min(1,t.life/t.max*1.6);ctx.font=`700 ${Math.round(t.size*pop)}px Silkscreen,monospace`;ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.strokeText(t.text,t.x,t.y);ctx.fillStyle=t.c;ctx.fillText(t.text,t.x,t.y)}ctx.globalAlpha=1;
   drawDanger();drawFlash(1/60);
-  drawHud();
+  drawFeelUnder();drawHud();drawFeel();
 }
 function drawHud(){
   const p=player,d=p.d;ctx.textAlign='left';ctx.font='600 13px Inter,system-ui,sans-serif';

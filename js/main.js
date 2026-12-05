@@ -5,7 +5,7 @@ let last=performance.now();
 function frame(now){
   const rdt=Math.min(.05,(now-last)/1000),dt=rdt*SET.speed;last=now;
   if(state==='play'){if(hitStop>0)hitStop-=dt;else{update(dt);updateFx(dt)}}else if(state==='dead')updateFx(dt);
-  Music.tick();
+  Music.tick();feelTick(rdt);
   if(player)draw();else{ctx.fillStyle='#0d0e14';ctx.fillRect(0,0,W,H)}
   requestAnimationFrame(frame);
 }

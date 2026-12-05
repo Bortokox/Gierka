@@ -18,6 +18,7 @@ Your goal is to reach **level 30** and close the gate.
   - **Perun** seals the gate with a thunderbolt, as he promised.
   - **Weles** takes back his gate and his dead, and remembers the gift.
   - **With no god**, the gate is too heavy to close from this side, so your hero steps through and pushes it shut from the other side.
+  - **Spring returns** (the hidden ending): reach the gate having slain Koschei the Deathless, with no god called and no pact signed with Boruta. The needle that held Koschei's death turns Marzanna back into Dziewanna, the spring. She closes the gate herself, and your hero walks home. The Chronicle has an achievement for it.
 - **Winning** gives the village +200 silver on top of the usual reward. The graveyard and the title screen remember that your house closed the gate. With a god's help you can **keep descending** in an endless run below the gate.
 
 The other spirits know the tale too. The Rodzanice foretell the gate, Perun promises to seal it, and Weles asks for it back.
@@ -62,6 +63,24 @@ Menus and choice screens are tapped like buttons.
 
 **Danger you can feel.** When your health falls below 30%, a heartbeat sounds and the screen edges pulse red, faster below 15%. When a boss drops below half health it is wounded: a sting, a red flash, and it fights 20% faster (Marzanna has her own second phase instead). On Android phones, hits, heartbeats and boss kills give a short vibration; Settings can turn it off. iPhones do not allow vibration from a web page.
 
+**Callings.** On the title screen, under the difficulty, pick the kind of hero your runs start with:
+
+| Calling | Gift | Cost |
+|---|---|---|
+| **Wanderer** | none: the game as it always was | none |
+| **Warrior** | +1 Strength, 15% more health, starts with the sword | 20% less mana |
+| **Hunter** | +1 Dexterity, arrows go through one more enemy, starts with the bow | 10% less health |
+| **Herbalist** | +1 Magic, healing herbs heal 60% more, mana returns 25% faster, starts with magic | 10% less sword damage |
+| **Seer** | +1 Luck, one more fortune, every run starts with fortune full | 15% less health |
+
+The choice is remembered. The daily dungeon always sends a Wanderer, so everyone plays the same game.
+
+**Weapon feel.** When the sword connects, the action pauses for a split second (longer when it hits several enemies, on a combo finisher or on a big hit), the screen gives a small jolt and you hear a heavy thud. The three swings in a row each sound different. A critical hit pushes even a boss back a little.
+
+**Boss entrances.** When a boss steps out, black bars slide in with its name, what the old tales call it and a saying about it. Every new room fades in from darkness.
+
+**Gamepad.** An Xbox, PlayStation or other standard controller works: left stick or d-pad to move, right stick to aim (without it, attacks aim at the nearest enemy), RT or RB to attack, A or LT to dash, X to talk, Y and LB to switch weapons, Start to pause. In menus the d-pad or stick moves between buttons, A presses and B goes back.
+
 **Full screen.** On a phone or tablet a run starts in full screen, turned sideways where the browser allows it. The ⛶ button turns it on or off: it sits in the top corner of the title screen and every menu, with the touch buttons in a room, and in the page header, and Settings can stop runs from starting in full screen. The game keeps its shape in the middle of the screen; on a wide phone the touch buttons sit in the dark bands at the sides, off the playing field. Where the browser does not allow real full screen (Safari on an iPhone, or the game shown inside another page), the game still fills the whole browser window. On an iPhone, *Share → Add to Home Screen* gives a real full-screen game.
 
 **Install it like an app.** Opened from a web address (for example GitHub Pages), the game can be added to a phone's home screen: *Install app* or *Add to Home screen* in Chrome on Android, *Share → Add to Home Screen* in Safari on an iPhone. It then opens full screen with its own icon, and it keeps working offline: every file is saved on the first visit, and fresh files are fetched whenever there is a connection, so updates still arrive. On a phone, the title screen shows its buttons first, with the story and the controls below.
@@ -95,6 +114,7 @@ Menus and choice screens are tapped like buttons.
   - **attack warnings**: a red ring around enemies about to attack, such as a boss winding up, a goose about to swoop or a shooter about to fire
   - **colour-blind-safe colours**: orange, sky blue, pink and yellow for the four stats and weapons
   - **game speed**: 100%, 85% or 75%
+  - **larger text** in every menu and screen of text
   - on touch screens: **auto-attack** and **vibration**, both on by default
 
   Settings are kept in the browser.
@@ -247,7 +267,7 @@ Building everything costs 840 silver. Village bonuses do not apply in the daily 
 
 ## Daily dungeon
 
-Choose **Daily dungeon** on the title screen to play the same rooms as everyone else today: the room layouts, enemy waves, doors, merchant visits and card offers come from a seed based on the date. Your best level for each day is saved in this browser only. A shared leaderboard would need a server, so it is not included.
+Choose **Daily dungeon** on the title screen to play the same rooms as everyone else today: the room layouts, enemy waves, doors, merchant visits and card offers come from a seed based on the date. Your best level for each day is saved in this browser only. After each daily run, the death or victory screen lists **today's tries** in this browser (level, kills and time), and **Share the result** copies a short summary for a chat: the date, how deep you went, and a row of squares, one per level (green: came through easily, yellow: close, red: very close, a crown for a boss, a skull where you fell). On a phone it opens the phone's share menu. A shared online leaderboard would need a server, so it is not included.
 
 ## Spirits of the cellar
 
@@ -275,6 +295,16 @@ From level 3, a Kikimora sometimes sneaks into a room and **steals your favourit
 ### Kupala Night
 
 On June 23 and 24 (by your computer's clock), the fern flower blooms somewhere in the cellar, on one level between 3 and 8. It glows faintly and only shows itself when you are close, often hidden behind a pillar. Find it for +1 to every stat and full health and fortune. Leave the room without it and it's gone. In the daily dungeon, everyone gets the same level. Add `?kupala` to the address to see it on any day.
+
+### Feast days
+
+Three more old feasts change one floor (between levels 3 and 8) of every run while they last, by your computer's clock. The title screen says when one is on.
+
+- **Dziady** (October 25 to November 3): the dead come home. Five more upiory walk the floor, and once they rest they leave a relic.
+- **Szczodre Gody** (December 20 to January 6): the carollers leave +1 fortune, and snow falls on a floor where every enemy moves 20% slower.
+- **Jare Święto** (March 18 to 25): the village has drowned Marzanna's straw doll. Healing herbs grow on the spring floor, and Marzanna has 15% less health for the whole run.
+
+Add `?season=dziady`, `?season=gody` or `?season=jare` to the address to try one on any day.
 
 ### Floors and proverbs
 
@@ -423,6 +453,8 @@ Owned relics are shown as icons in the bottom-right corner. The pause screen lis
 
 ## Look and feel
 
+**Smooth on slow phones.** The darkness layer is drawn at the game's real pixel size, a ninth of the work with exactly the same picture. If a device still runs below about 40 frames a second for a few seconds, the game keeps fewer particles for the rest of the session.
+
 - **One pixel size.** The room is drawn at full size, shrunk to 320×214 without smoothing and blown back up 3×, so every pixel on screen is the same size, from the hero to the floor tiles. Text and the HUD are drawn sharp on top.
 - **A dark cellar.** A layer of darkness covers each room, and it gets deeper on lower floors. Torches, candles, your own light, spells, fireballs, fire vents, spirits, doors and treasure light it up. Projectiles glow, so they always stay visible. The Darkness curse snuffs the torches and candles.
 - **Room props.** Every floor has its own clutter: barrels and sacks in the Old Cellar, puddles in the Drowned Halls, roots and mushrooms in Weles's Root Hall, ash in the Fire Vaults, urns and standing stones in the Barrows, and cobwebs in every corner.
@@ -472,6 +504,10 @@ js/look.js        one pixel size, darkness and lights, room props, hit feel
 js/realms.js      the realms of the fallen bosses: their looks, props and rules
 js/story.js       the main story: prologue, the Domowik's tale, Nawia, Marzanna and the endings
 js/meta.js        saving and resuming a run, the Book of the Cellar, settings
+js/callings.js    the five callings chosen on the title screen
+js/daily.js       today's daily tries and the share text
+js/feel.js        boss intro cards, room fades, gamepad, larger text, slow-device mode
+js/seasons.js     the feast-day floors and the spring ending
 js/elites.js      elite enemies and their traits
 js/touch.js       touch controls for phones and tablets
 js/full.js        full screen
@@ -488,7 +524,7 @@ The scripts are plain scripts, not ES modules, and share one global scope, so th
 
 ### Tests
 
-`npm test` runs the automated tests in `tests/run.js`: 36 end-to-end checks in a headless browser, from the title screen, rooms, bosses, realms and the ending to saving, the Book, settings, difficulty, elites, the first lesson, the danger signals, auto-attack, the Chronicle and achievements, touch controls, full screen, the Polish version and the offline file list. Any error the page throws fails the test. `npm test -- elite` runs only the tests whose name contains "elite". A GitHub check runs them on every push and pull request (`.github/workflows/test.yml`). First time: `npm install`, then `npx playwright install chromium`.
+`npm test` runs the automated tests in `tests/run.js`: 44 end-to-end checks in a headless browser, from the title screen, rooms, bosses, realms and the ending to saving, the Book, settings, difficulty, elites, the first lesson, the danger signals, auto-attack, the Chronicle and achievements, touch controls, full screen, the Polish version, callings, hit-stop, the daily board and share text, boss intros, the gamepad, feast days, the spring ending and the offline file list. Any error the page throws fails the test. `npm test -- elite` runs only the tests whose name contains "elite". A GitHub check runs them on every push and pull request (`.github/workflows/test.yml`). First time: `npm install`, then `npx playwright install chromium`.
 
 ### Balance check
 

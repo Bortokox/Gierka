@@ -23,7 +23,7 @@ function update(dt){
   const maxAlive=Math.floor((5+level*1.2)*(1+(D().wave||0)*Math.max(0,level-8)));
   if(spawnQueue.length&&spawnTimer<=0&&!tutHold()&&enemies.length+pending.length<maxAlive){
     const type=spawnQueue.shift(),pt=freePoint(260);pending.push({x:pt.x,y:pt.y,type,t:.9,max:.9});spawnTimer=type==='swarm'?.12:.55;Sfx.play('spawn')}
-  for(const s of pending){s.t-=dt;if(s.t<=0){enemies.push(maybeElite(makeEnemy(s.type,s.x,s.y)));burst(s.x,s.y,'#b9a6ff',12,120,3)}}
+  for(const s of pending){s.t-=dt;if(s.t<=0){enemies.push(maybeElite(makeEnemy(s.type,s.x,s.y)));{const ne=enemies[enemies.length-1];seasonSpawn(ne);bossIntro(ne)}burst(s.x,s.y,'#b9a6ff',12,120,3)}}
   pending=pending.filter(s=>s.t>0);
 
   for(const e of enemies)if(!e.dead)updateEnemy(e,dt);
@@ -65,7 +65,7 @@ function update(dt){
       else if(k.type==='fern')takeFern();
       else if(k.type==='sheep')takeSheep();
       else if(k.type==='egg'){hunt=4;banner={text:tr("Koschei's needle",'Igła Koszczeja'),sub:tr('Inside the egg lies the needle that holds his death. The next boss is Koszczej, and now he can die','W jaju leży igła, w której kryje się jego śmierć. Następnym bossem jest Koszczej i teraz może umrzeć'),t:3.4,keep:true};log(tr("Found the needle of Koschei's death",'Znaleziona igła ze śmiercią Koszczeja'));Sfx.play('relic');burst(p.x,p.y,'#e8e8ff',30,220,4)}
-      else if(k.type==='hp'){const h=Math.round(p.d.maxHp*.15);p.hp=Math.min(p.d.maxHp,p.hp+h);addText(p.x,p.y-22,'+'+h+' HP','#6be07a',14);Sfx.play('pickup')}
+      else if(k.type==='hp'){const h=Math.round(p.d.maxHp*.15*herbHeal());p.hp=Math.min(p.d.maxHp,p.hp+h);addText(p.x,p.y-22,'+'+h+' HP','#6be07a',14);Sfx.play('pickup')}
       else{const m=Math.round(p.d.maxMana*.3);p.mana=Math.min(p.d.maxMana,p.mana+m);addText(p.x,p.y-22,'+'+m+tr(' mana',' many'),'#7d9bff',14);Sfx.play('pickup')}}}
   pickups=pickups.filter(k=>k.t>0);
 
@@ -73,7 +73,7 @@ function update(dt){
     setBanner({text:tr('Room cleared','Komnata oczyszczona'),sub:p.fortune<p.d.fortuneMax?tr('+1 fortune','+1 fortuna'):'',t:1.6});p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);Sfx.play('clear');
     if(curse){p.extraPick++;p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);setBanner({text:tr('Curse lifted','Klątwa zdjęta'),sub:tr('An extra upgrade and +1 fortune','Dodatkowe ulepszenie i +1 fortuna'),t:2});log(tr(`Survived the cursed room (${CURSES[curse].name})`,`Przetrwana przeklęta komnata (${CURSES[curse].name})`))}
     if(npc&&npc.kind==='skarb'&&!npc.done)skarbReward();
-    realmClear();
+    realmClear();seasonClear();
     if(offer.merchant){let pt=freePoint(90);for(let i=0;i<20&&pt.y<WALL+150;i++)pt=freePoint(90);merchant={x:pt.x,y:pt.y,stock:null,sold:new Set()};bookSee('dziad');banner.sub=(banner.sub?banner.sub+' · ':'')+tr('Dziad the wanderer has come to trade','Dziad wędrowiec przyszedł handlować')}}
   if(cleared&&(pickups.some(k=>k.type!=='fern'&&k.type!=='sheep')||delayed.length||blasts.length))clearTimer=Math.max(clearTimer,.3);
   if(cleared&&offer.npc&&!npc){offer.npcT-=dt;if(offer.npcT<=0){const k=offer.npc;offer.npc=null;spawnNpc(k)}}
@@ -82,7 +82,7 @@ function update(dt){
 }
 function updateFx(dt){
   for(const f of effects)f.t-=dt;effects=effects.filter(f=>f.t>0);
-  for(const q of particles){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.92;q.vy*=.92;q.life-=dt}particles=particles.filter(q=>q.life>0);if(particles.length>900)particles.splice(0,particles.length-900);
+  for(const q of particles){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.92;q.vy*=.92;q.life-=dt}particles=particles.filter(q=>q.life>0);const pc=lowFx?300:900;if(particles.length>pc)particles.splice(0,particles.length-pc);
   for(const t of texts){t.y-=40*dt;t.life-=dt}texts=texts.filter(t=>t.life>0);
   if(banner)banner.t-=dt;shake=Math.max(0,shake-dt*25);
 }

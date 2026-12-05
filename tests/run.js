@@ -252,6 +252,74 @@ test('Polish: levels, spirits, the endings and death run without errors, with Po
   ok(/Poległ/.test(r.dead)&&/Jak poszła wyprawa/.test(r.dead)&&!/You have fallen|How the run went/.test(r.dead),'death screen in Polish: '+r.st+' '+r.dead.slice(0,200));
 });
 
+// ---------------------------------------------------------------- weapon feel, callings, the daily board
+test('weapon feel: a sword hit pauses the action for a moment, and bosses can be knocked back by a critical hit',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');enemies=[];spawnQueue=[];const e=makeEnemy('grunt',player.x+40,player.y);enemies.push(e);
+    hitStop=0;player.weapon=0;player.cd=0;mouse.x=e.x;mouse.y=e.y;player.aim=0;attack();const stop=hitStop;
+    const b=makeEnemy('boss',player.x+60,player.y);enemies.push(b);player.d.crit=1;b.kvx=0;hit(b,1,300,0,0);
+    return{stop,kb:b.kvx}});
+  ok(r.stop>=.04,'hit-stop after a sword hit: '+r.stop);ok(r.kb>=90,'a critical hit pushes a boss back: '+r.kb);
+});
+test('callings: picked on the title screen, each changes the hero, and the daily dungeon always sends a Wanderer',async({go,pg})=>{
+  await pg.click('[data-call=warrior]');
+  const w=await go(()=>{newGame(false);const base=derived(player.stats).maxHp;return{c:player.calling,str:player.stats.str,wpn:player.weapon,hp:player.d.maxHp,base,saved:localStorage.getItem('gierka_calling'),on:document.querySelector('[data-call=warrior]')}});
+  eq(w.c,'warrior','calling');eq(w.str,2,'+1 Strength');eq(w.wpn,0,'sword');ok(w.hp>w.base,'more health');eq(w.saved,'warrior','remembered');
+  const h=await go(()=>{setCalling('hunter');newGame(false);return{wpn:player.weapon,pierce:player.d.pierce,dex:player.stats.dex}});eq(h.wpn,1,'hunter starts with the bow');eq(h.pierce,1,'arrows pierce');eq(h.dex,2,'+1 Dexterity');
+  const s=await go(()=>{setCalling('seer');newGame(false);return{f:player.fortune,max:player.d.fortuneMax}});eq(s.f,s.max,'seer starts with full fortune');
+  const hb=await go(()=>{setCalling('herbalist');newGame(false);setState('play');player.hp=1;pickups=[{x:player.x,y:player.y,type:'hp',t:10}];__step(2);return{hp:player.hp,max:player.d.maxHp}});
+  eq(hb.hp,1+Math.round(hb.max*.15*1.6),'herbs heal 60% more');
+  eq(await go(()=>{newGame(true);return player.calling}),'wanderer','daily dungeon is always a Wanderer');
+  const res=await go(()=>{setCalling('warrior');newGame(false);setState('play');saveRun();const c0=player.calling;player=newPlayer();resumeRun();return[c0,player.calling,player.stats.str]});
+  eq(res,['warrior','warrior',2],'a resumed run keeps its calling');
+});
+test('daily dungeon: today\'s tries are listed after a death, and the result can be shared',async({go,pg})=>{
+  const r=await go(()=>{for(let i=0;i<2;i++){newGame(true);setState('play');level=3+i;player.inv=0;player.fortune=0;player.devilLife=false;player.d.dodge=0;damagePlayer(1e7,'grunt')}
+    return{st:state,rows:overlay.querySelectorAll('.board tr').length,me:!!overlay.querySelector('.board tr.me'),share:shareText()}});
+  eq(r.st,'dead','dead');eq(r.rows,3,'two tries and a header');ok(r.me,'this run is marked');
+  ok(/daily dungeon \d{4}-\d\d-\d\d/.test(r.share)&&/Level 4/.test(r.share)&&/💀/.test(r.share),'share text: '+r.share);
+  await pg.click('[data-share]');await pg.waitForTimeout(200);
+  ok(await go(()=>!!overlay.querySelector('.sharebox')||/Copied/.test(overlay.innerText)),'shared by clipboard or shown to copy');
+});
+
+// ---------------------------------------------------------------- boss intros, room fades, gamepad, larger text
+test('a boss steps out with an intro card, and each new room fades in',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');level=5;startLevel();const fade=roomFade;let n=0;while(!enemies.some(isBoss)&&n++<600)__step(1);return{fade,card:bossCard&&bossCard.name,sub:bossCard&&bossCard.sub}});
+  ok(r.fade>0,'room fades in');eq(r.card,'Baba Jaga','boss name');ok(/chicken legs/.test(r.sub),'boss epithet');
+});
+test('gamepad: the left stick moves, Start pauses, and A presses the focused menu button',async({go,pg})=>{
+  await go(()=>{window.__pad={axes:[1,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0})),connected:true};navigator.getGamepads=()=>[window.__pad];newGame(false);setState('play')});
+  const x0=await go(()=>player.x);await pg.waitForTimeout(400);
+  ok(await go(x=>player.x>x+20,x0),'moved right');
+  await go(()=>{__pad.axes[0]=0;__pad.buttons[9].pressed=true});await pg.waitForTimeout(150);eq(await go(()=>state),'paused','Start pauses');
+  await go(()=>{__pad.buttons[9].pressed=false});await pg.waitForTimeout(100);
+  await go(()=>{overlay.querySelector('[data-act=resume]').focus();__pad.buttons[0].pressed=true});await pg.waitForTimeout(150);eq(await go(()=>state),'play','A pressed Resume');
+});
+test('larger text: the setting enlarges the menus',async({go,pg})=>{
+  await go(()=>openSettings());await pg.click('[data-set=bigText]');
+  ok(await go(()=>document.body.classList.contains('bigtext')&&SET.bigText),'larger text on');
+});
+
+// ---------------------------------------------------------------- seasons and the spring ending
+test('seasonal floors: Dziady brings the dead, Szczodre Gody snow and a gift, Jare Święto weakens Marzanna',async({go,pg})=>{
+  const d=await go(()=>{newGame(false);setState('play');seasonKind='dziady';seasonLevel=3;level=3;startLevel();const up=spawnQueue.filter(t=>t==='upior').length;
+    spawnQueue=[];enemies=[];pending=[];cleared=false;const n0=RELIC_IDS.reduce((a,id)=>a+R(id),0);__step(5);return{up,relic:pickups.some(k=>k.type==='relic')||RELIC_IDS.reduce((a,id)=>a+R(id),0)>n0||state==='relic'}});
+  ok(d.up>=5,'the dead walk');ok(d.relic,'a relic once the dead rest');
+  const g=await go(()=>{newGame(false);setState('play');seasonKind='gody';seasonLevel=4;level=4;player.fortune=0;startLevel();const f=player.fortune;spawnQueue=['grunt'];__step(120);const e=enemies.find(x=>x.type==='grunt');return{f,sp:e&&e.speed,base:ETYPES.grunt.speed}});
+  eq(g.f,1,'+1 fortune from the carollers');ok(g.sp&&g.sp<g.base,'snow slows enemies');
+  const j=await go(()=>{newGame(false);setState('play');seasonKind='jare';player.jare=true;const e=makeEnemy('marzanna',300,300);seasonSpawn(e);return[e.maxHp,makeEnemy('marzanna',300,300).maxHp]});
+  ok(j[0]<j[1],'Marzanna is weaker');
+  await pg.goto(pg.url().split('?')[0]+'?season=gody');await pg.waitForTimeout(300);
+  ok(await go(()=>/Szczodre Gody/.test(overlay.innerText)),'the title says which feast it is');
+});
+test('the spring ending: Koschei slain, no god, no pact',async({go})=>{
+  const r=await go(()=>{const out={};for(const[god,pacts]of[[null,0],['perun',0],[null,1]]){newGame(false);setState('play');level=30;player.legend=true;player.god=god;player.pacts=pacts;npc={kind:'tale',x:0,y:0,done:false};ending();
+    out[(god||'none')+pacts]=/Dziewanna/.test(overlay.innerText)}
+    newGame(false);setState('play');level=30;player.legend=true;player.god=null;player.pacts=0;npc={kind:'tale',x:0,y:0,done:false};ending();for(let i=0;i<12&&state==='talk';i++)talkChoice(0);
+    out.won=state;out.txt=overlay.innerText;out.ach=!!JSON.parse(localStorage.getItem('gierka_ach')||'{}').spring;return out});
+  ok(r.none0,'spring ending');ok(!r.perun0,'not with a god');ok(!r.none1,'not with a pact');
+  eq(r.won,'won','won');ok(/spring walked home with you/.test(r.txt),'won screen');ok(r.ach,'achievement');
+});
+
 // ---------------------------------------------------------------- runner
 (async()=>{
   const only=process.argv[2]||'',list=tests.filter(t=>t.name.includes(only));

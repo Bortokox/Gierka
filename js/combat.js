@@ -37,7 +37,7 @@ function hit(e,base,kx,ky,src,pure){
   dmg*=feudMult(e)*eliteArmor(e,src);
   const warded=e.type==='koschei'&&e.shieldT>0&&src!==0&&!pure;if(warded)dmg*=.2;
   dmg=Math.max(1,Math.round(dmg));
-  recDealt(e,dmg);e.hp-=dmg;e.flash=.1;e.sqT=performance.now();if(crit)freeze(.035);const k=1-e.kb;e.kvx+=kx*k;e.kvy+=ky*k;
+  recDealt(e,dmg);e.hp-=dmg;e.flash=.1;e.sqT=performance.now();if(crit)freeze(.035);if(dmg>=e.maxHp*.25&&!isBoss(e))freeze(.05);const k=Math.max(1-e.kb,crit&&isBoss(e)?.3:0);if(crit&&isBoss(e))e.flash=.18;e.kvx+=kx*k;e.kvy+=ky*k;
   if(!pure){
     if(R('frost'))e.slowT=1.5;
     if(R('ember')){e.burnDps=Math.max(e.burnT>0?e.burnDps:0,dmg*.25*R('ember')/2);e.burnT=2}
@@ -128,12 +128,12 @@ function attack(){
     const range=R('club')?90:64,half=.95,blade=combo;p.swing=.18;p.cd=.42/d.atkSpeed;
     effects.push({type:'slash',x:p.x,y:p.y,a,t:.18,max:.18,range,fire:blade});
     if(blade){addText(p.x,p.y-34,tr('SPELLBLADE','ZAKLĘTE OSTRZE'),'#ff9a3c',16);Sfx.play('combohit');for(let i=-2;i<=2;i++){const aa=a+i*.4;hazards.push({x:p.x+Math.cos(aa)*56,y:p.y+Math.sin(aa)*56,r:22,t:3,max:3,tick:0})}}
-    for(const e of enemies){const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy)||1;
-      if(dist-e.r<=range+p.r&&Math.abs(angDiff(Math.atan2(dy,dx),a))<=half+e.r/dist){const cr=hit(e,(d.swordDmg+(blade?d.spellDmg*.6:0))*rb,dx/dist*260,dy/dist*260,0);if(cr&&F('brawler')&&!e.dead){e.pinT=Math.max(e.pinT,isBoss(e)?.3:1);addText(e.x,e.y-e.r-14,tr('STUN','OGŁUSZENIE'),'#ff9a6a',12)}if(blade){e.burnT=3;e.burnDps=Math.max(e.burnDps,4+p.stats.mag*2)}}}
+    let hits=0;for(const e of enemies){const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy)||1;
+      if(dist-e.r<=range+p.r&&Math.abs(angDiff(Math.atan2(dy,dx),a))<=half+e.r/dist){hits++;const cr=hit(e,(d.swordDmg+(blade?d.spellDmg*.6:0))*rb,dx/dist*260,dy/dist*260,0);if(cr&&F('brawler')&&!e.dead){e.pinT=Math.max(e.pinT,isBoss(e)?.3:1);addText(e.x,e.y-e.r-14,tr('STUN','OGŁUSZENIE'),'#ff9a6a',12)}if(blade){e.burnT=3;e.burnDps=Math.max(e.burnDps,4+p.stats.mag*2)}}}
     for(const q of projs)if(q.owner==='e'){const dx=q.x-p.x,dy=q.y-p.y,dist=Math.hypot(dx,dy);
       if(dist<=range+p.r+8&&Math.abs(angDiff(Math.atan2(dy,dx),a))<=half+.2){q.dead=true;burst(q.x,q.y,'#ffe9a8',6,140,2);Sfx.play('deflect')}}
     if(secret&&secret.kind==='str'&&!secret.open&&Math.hypot(secret.x-p.x,secret.y-p.y)<range+p.r+26)trySecret();
-    Sfx.play('swing');
+    Sfx.play(['swing','swing2','swing3'][p.swingN%3]);if(hits){freeze(blade?.09:.04+Math.min(2,hits-1)*.01);Sfx.play('thud');shake=Math.max(shake,blade?5:2)}
     p.swingN++;if(F('spellsword')&&p.swingN%3===0)miniBlast(p.x+ca*58,p.y+sa*58,48,d.spellDmg*.6,['240,225,255','190,140,255','150,100,230']);
     if(R('wave')){projs.push({owner:'p',type:'wave',src:0,x:p.x+ca*24,y:p.y+sa*24,vx:ca*520,vy:sa*520,r:16,dmg:d.swordDmg*.5*R('wave'),pierce:Infinity,bounce:0,hitSet:new Set(),life:.55});Sfx.play('wave')}
   }else if(p.weapon===1){

@@ -22,6 +22,9 @@ const Sfx={ac:null,out:null,noiseBuf:null,muted:false,last:{},
     const T=(...a)=>this.tone(...a),N=(...a)=>this.noise(...a);
     switch(name){
       case'swing':N(.13,{vol:.22,f:900,to:3200,q:2});break;
+      case'swing2':N(.12,{vol:.22,f:1200,to:4200,q:2.5});break;
+      case'swing3':N(.17,{vol:.26,f:600,to:2600,q:1.6});T(180,.1,{type:'triangle',vol:.06,to:90});break;
+      case'thud':N(.08,{vol:.28,type:'lowpass',f:900,to:200});T(110,.08,{type:'sine',vol:.22,to:55});break;
       case'bow':T(700,.12,{type:'triangle',vol:.16,to:220});N(.05,{vol:.08,type:'highpass',f:3000});break;
       case'cast':T(300,.22,{type:'sine',vol:.18,to:950});T(450,.22,{type:'triangle',vol:.06,to:1400});break;
       case'boom':N(.45,{vol:.45,type:'lowpass',f:1400,to:90});T(130,.35,{type:'sine',vol:.3,to:40});break;
