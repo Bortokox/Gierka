@@ -137,9 +137,11 @@ function openBook(){
 // Pilgrim is gentler, Hero is the game as designed, Bogatyr opens once your house has closed the gate.
 // The daily dungeon is always played on Hero, so everyone is equal.
 const DIFF={
-  pilgrim:{name:'Pilgrim',c:'#9df59d',desc:'30% more health, you take 25% less damage, enemies grow stronger more slowly. 75% silver',hp:.14,hq:.008,hd:.04,dmg:.05,dq:.0012,edm:.85,take:.75,silver:.75,maxHp:1.3},
-  hero:{name:'Hero',c:'#ffd45e',desc:'The cellar as it was meant to be',hp:.2,hq:.012,hd:.06,dmg:.08,dq:.002,edm:1,take:1,silver:1,maxHp:1},
-  bogatyr:{name:'Bogatyr',c:'#ff6b5e',desc:'Enemies are tougher, faster and hit harder, and grow faster each level. 150% silver',hp:.26,hq:.016,hd:.08,dmg:.1,dq:.0028,edm:1.15,take:1.2,silver:1.5,maxHp:1,speed:1.1}
+  // hp/hq/hd: enemy health growth per level, per level squared, and per level squared past level 15.
+  // dmg/dq/dd: the same for enemy damage. wave: more enemies per level past level 8. heal: share of max health an upgrade restores past level 10.
+  pilgrim:{name:'Pilgrim',c:'#9df59d',desc:'10% more health, you take 10% less damage, the first floors are gentler. Still a hard road. 75% silver',hp:.18,hq:.011,hd:.22,dmg:.07,dq:.0018,dd:.09,edm:.95,take:.9,silver:.75,maxHp:1.1,wave:.04,heal:.08},
+  hero:{name:'Hero',c:'#ffd45e',desc:'The cellar as it was meant to be. Few close the gate on their first try',hp:.2,hq:.012,hd:.32,dmg:.08,dq:.002,dd:.16,edm:1,take:1,silver:1,maxHp:1,wave:.05,heal:.06},
+  bogatyr:{name:'Bogatyr',c:'#ff6b5e',desc:'Enemies are tougher, faster and hit harder from the first room. For masters. 150% silver',hp:.26,hq:.016,hd:.32,dmg:.1,dq:.0028,dd:.16,edm:1.15,take:1.2,silver:1.5,maxHp:1,speed:1.1,wave:.05,heal:.06}
 };
 const bogatyrOpen=()=>sealedBefore()>0;
 let diff='hero';try{diff=localStorage.getItem('gierka_diff')||'hero'}catch(e){}

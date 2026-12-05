@@ -84,16 +84,16 @@ function openUpgrade(){
     return`<button class="card" data-card="${i}" style="--c:${info.c}"><span class="k">${i+1}</span><div class="t">+${c.amt} ${info.name}</div><div class="r ${['','rare','epic'][c.tier]}">${['Common','Rare','Epic'][c.tier]}</div>${wake}<ul>${rows}</ul></button>`;
   }).join('');
   state='upgrade';mouse.down=false;overlay.className='';
-  overlay.innerHTML=`<h2>${bonusPick?'Bonus pick':`Level ${level} cleared`}</h2><p>${bonusPick?'You survived the curse. Choose one more upgrade.':'Choose your upgrade. You also recover 25% HP and all mana.'} Stats you use the most turn up more often.</p>${statLine()}<div class="cards">${html}</div><div class="fort">${fortuneLine()}<button class="btn alt" data-act="reroll-upgrade" ${p.fortune<1?'disabled':''}>Reroll (1 fortune) · R</button></div>`;
+  overlay.innerHTML=`<h2>${bonusPick?'Bonus pick':`Level ${level} cleared`}</h2><p>${bonusPick?'You survived the curse. Choose one more upgrade.':'Choose your upgrade. You also recover ${Math.round((level>10?D().heal??.25:.25)*100)}% HP and all mana.'} Stats you use the most turn up more often.</p>${statLine()}<div class="cards">${html}</div><div class="fort">${fortuneLine()}<button class="btn alt" data-act="reroll-upgrade" ${p.fortune<1?'disabled':''}>Reroll (1 fortune) · R</button></div>`;
   overlay.querySelector('.card').focus();
 }
 function choose(i){
   if(state!=='upgrade'||!cards[i])return;const c=cards[i];
   if(c.wild)c.stats.forEach(s=>player.stats[s]++);else player.stats[c.stat]+=c.amt;recalc();Sfx.play('select');
-  player.hp=Math.min(player.d.maxHp,player.hp+player.d.maxHp*.25);player.mana=player.d.maxMana;
+  player.hp=Math.min(player.d.maxHp,player.hp+player.d.maxHp*(level>10?D().heal??.25:.25));player.mana=player.d.maxMana;
   if(player.extraPick>0){player.extraPick--;bonusPick=true;openUpgrade();return}
   bonusPick=false;
-  if(level%3===0||level%5===0)openRelic();else nextLevel();
+  if(level%3===0)openRelic();else nextLevel();
 }
 function nextLevel(){if(gambling)return;recLevelEnd();level++;saveRun();startLevel();setState('play')}
 function relicPool(){return RELIC_IDS.filter(id=>!RELICS[id].boss&&R(id)<RELICS[id].max&&!(id==='phoenix'&&player.usedPhoenix))}

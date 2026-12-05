@@ -102,7 +102,7 @@ const RELICS={
   witch:{name:"Witch's Brew",g:'WB',c:'#9dff6a',max:1,boss:true,desc:()=>'Arcane blasts leave a poison cloud for 3 seconds. Drawback: 25% less max mana.'},
   club:{name:"Giant's Club",g:'GC',c:'#c8a878',max:1,boss:true,desc:()=>'+60% sword damage and 40% more sword reach. Drawback: 50% less bow damage.'},
   comb:{name:"Rusałka's Comb",g:'RC',c:'#6fd0e0',max:1,boss:true,desc:()=>'+30% attack and move speed. Drawback: 20% less max HP.'},
-  crown:{name:'Deathless Crown',g:'DC',c:'#d2aaff',max:1,boss:true,desc:()=>'Damage drains your mana before your HP. Drawback: 40% slower mana regen.'},
+  crown:{name:'Deathless Crown',g:'DC',c:'#d2aaff',max:1,boss:true,desc:()=>'Half of every hit drains your mana instead of your HP, at 2 mana per point. Drawback: 40% slower mana regen.'},
   eye:{name:'Eye of Licho',g:'EL',c:'#b06ad8',max:1,boss:true,desc:()=>'+25% crit chance. Drawback: 12% of your hits miss.'}
 };
 const RELIC_IDS=Object.keys(RELICS);

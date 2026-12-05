@@ -71,9 +71,11 @@ Menus and choice screens are tapped like buttons.
 
   | Difficulty | What changes | Silver |
   | --- | --- | --- |
-  | Pilgrim | 30% more max health, you take 25% less damage, enemies hit 15% softer and grow stronger more slowly each level | 75% |
-  | Hero | The game as designed | 100% |
-  | Bogatyr | Unlocks once your house has closed the gate of Nawia. Enemies are 10% faster, hit 15% harder, you take 20% more damage, and enemies grow stronger faster each level | 150% |
+  | Pilgrim | 10% more max health, you take 10% less damage, enemies hit 5% softer and grow more slowly on the first floors. The deep cellar is still hard | 75% |
+  | Hero | The game as designed. Few close the gate on their first try | 100% |
+  | Bogatyr | Unlocks once your house has closed the gate of Nawia. Enemies are 10% faster, hit 15% harder, you take 20% more damage, and enemies are stronger from the first room. For masters | 150% |
+
+  The game is meant to be hard on every difficulty: closing the gate in one try should take skill. In bot tests (see *Balance check* below), about half of Pilgrim runs, one in five Hero runs and one in twenty-five Bogatyr runs close the gate, and the bot plays more steadily than most people.
 
   The run journal and the gravestones say which difficulty a hero went down on.
 - **Settings** (on the title and pause screens):
@@ -314,7 +316,7 @@ There is one trap on level 2, and one more every third level, up to five. Boss r
 | Upiór | A restless wraith | Only in Nawia and at the gate. Floats over traps and lunges at you |
 | Dragon hatchling | The dragon's young | Only in the Dragon's Den. Keep their distance and spit fans of embers |
 
-Enemies get tougher every level, and faster the deeper you go: their health and damage grow a little more with each level than with the one before, and from level 15 their health climbs harder still, so the last floors before the gate are the hardest part of the run. They sometimes drop health and mana potions.
+Enemies get tougher every level, and faster the deeper you go: their health and damage grow a little more with each level than with the one before, and from level 15 both climb harder still. From level 9 the rooms grow more crowded, and from level 11 an upgrade restores less health (25% before that; 8% on Pilgrim, 6% on Hero and Bogatyr after), so damage adds up over the deep floors. The last floors before the gate are the hardest part of the run, and Marzanna is the hardest fight. They sometimes drop health and mana potions.
 
 ## Legends
 
@@ -368,14 +370,14 @@ Every boss drops a **boss relic**. You can take it or leave it: boss relics are 
 | Witch's Brew | Baba Jaga | Arcane blasts leave a poison cloud for 3 s | 25% less max mana |
 | Giant's Club | Olbrzym | +60% sword damage, 40% more sword reach | 50% less bow damage |
 | Rusałka's Comb | Rusałka | +30% attack and move speed | 20% less max HP |
-| Deathless Crown | Koszczej | Damage drains mana before HP | 40% slower mana regen |
+| Deathless Crown | Koszczej | Half of every hit drains mana instead of HP, 2 mana per point | 40% slower mana regen |
 | Eye of Licho | Licho | +25% crit chance | 12% of your hits miss |
 
 If you already own that boss's relic, you get another boss relic you do not have yet.
 
 ## Relics
 
-Relics are items with special effects that last for the rest of the run. You get them in the relic chamber (after every 3rd level and after each boss), from rare chests dropped by enemies, from winning a gamble, from a slain mimic or ghost, or by trading with Dziad. Some relics stack.
+Relics are items with special effects that last for the rest of the run. You get them in the relic chamber (after every 3rd level), from each boss, from rare chests dropped by enemies, from winning a gamble, from a slain mimic or ghost, or by trading with Dziad. Some relics stack.
 
 | Relic | Effect | Max stacks |
 | --- | --- | --- |
