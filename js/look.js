@@ -47,7 +47,7 @@ function collectLights(){
   for(const h of hazards)add(h.x,h.y,h.r*2.2);
   for(const s of pending)add(s.x,s.y,60,.7);
   for(const e of enemies)if(e.burnT>0||e.type==='ghost'||e.type==='upior'||e.type==='marzanna'||e.type==='koschei'||e.type==='licho'||e.type==='boruta')add(e.x,e.y,e.burnT>0?70:80,.7);
-  let shots=0;for(const q of projs){if(q.type==='orb')add(q.x,q.y,100);else if(q.type==='soul')add(q.x,q.y,70);else if(q.owner==='e'&&shots++<30)add(q.x,q.y,50,.7)}
+  let shots=0;for(const q of projs){if(q.type==='orb')add(q.x,q.y,100);else if(q.type==='soul')add(q.x,q.y,70);else if(q.owner==='e'&&shots++<(lowFx?8:20))add(q.x,q.y,50,.7)}
   for(const f of effects){if(f.type==='boom')add(f.x,f.y,f.r*1.8,f.t/f.max);else if(f.type==='bolt')add(f.x,f.y-40,200,f.t/f.max)}
   for(const b of blasts)add(b.x,b.y,80,.8);
   if(secret&&secret.kind==='luk'&&!secret.open&&p.stats.luk>=secret.need)add(secret.x,secret.y,50,.6);

@@ -39,7 +39,7 @@ function update(dt){
     if(q.type==='orb'){q.trav+=Math.hypot(q.vx,q.vy)*dt;if(Math.random()<.8)particles.push({x:q.x,y:q.y,vx:rand(-20,20),vy:rand(-20,20),life:.3,max:.3,c:'#7d9bff',size:4})}
     const out=q.x<WALL||q.y<WALL||q.x>W-WALL||q.y>H-WALL||(q.type!=='soul'&&inObstacle(q.x,q.y));
     if(out&&q.owner==='p'&&q.type==='arrow'&&secret&&secret.kind==='dex'&&!secret.open&&Math.hypot(q.x-secret.x,q.y-secret.y)<26)trySecret();
-    if(out||q.life<=0){q.dead=true;if(q.type==='orb')explode(q.x,q.y);else burst(q.x,q.y,q.type==='wave'?'#ff8a7a':'#aaa',3,80,2);continue}
+    if(out||q.life<=0){q.dead=true;if(q.type==='orb')explode(q.x,q.y);else if(q.owner==='p'||(!lowFx&&projs.length<150))burst(q.x,q.y,q.type==='wave'?'#ff8a7a':'#aaa',3,80,2);continue}
     if(q.owner==='p'){
       for(const e of enemies){if(e.dead||(q.hitSet&&q.hitSet.has(e)))continue;
         if(Math.hypot(e.x-q.x,e.y-q.y)<e.r+q.r){

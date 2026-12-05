@@ -489,7 +489,7 @@ Owned relics are shown as icons in the bottom-right corner. The pause screen lis
 
 ## Look and feel
 
-**Smooth on slow phones.** The darkness layer is drawn at the game's real pixel size, a ninth of the work with exactly the same picture. If a device still runs below about 40 frames a second for a few seconds, the game keeps fewer particles for the rest of the session.
+**Smooth on slow phones.** The darkness layer is drawn at the game's real pixel size, a ninth of the work with exactly the same picture. If a device still runs below about 40 frames a second for a few seconds, the game keeps fewer particles for the rest of the session. Ordinary enemy shots skip the canvas: each is written straight into one small pixel buffer, which is drawn once, so hundreds of shots cost about as much as none. At most 350 enemy shots fly at once (the oldest vanish first), and when the room is crowded with them, shots that hit a wall no longer throw sparks and fewer of them cast light.
 
 - **One pixel size.** The room is drawn at full size, shrunk to 320×214 without smoothing and blown back up 3×, so every pixel on screen is the same size, from the hero to the floor tiles. Text and the HUD are drawn sharp on top.
 - **A dark cellar.** A layer of darkness covers each room, and it gets deeper on lower floors. Torches, candles, your own light, spells, fireballs, fire vents, spirits, doors and treasure light it up. Projectiles glow, so they always stay visible. The Darkness curse snuffs the torches and candles.
@@ -565,7 +565,7 @@ The scripts are plain scripts, not ES modules, and share one global scope, so th
 
 ### Tests
 
-`npm test` runs the automated tests in `tests/run.js`: 52 end-to-end checks in a headless browser, from the title screen, rooms, bosses, realms and the ending to saving, the Book, settings, difficulty, elites, the first lesson, the danger signals, auto-attack, the Chronicle and achievements, touch controls, full screen, the Polish version, callings, hit-stop, the daily board and share text, boss intros, the gamepad, feast days, the spring ending, the new Book pages, save codes, calling unlocks and relics, the death replay, the practice yard, key rebinding, the bosses' deadly attacks and the offline file list. Any error the page throws fails the test. `npm test -- elite` runs only the tests whose name contains "elite". A GitHub check runs them on every push and pull request (`.github/workflows/test.yml`). First time: `npm install`, then `npx playwright install chromium`.
+`npm test` runs the automated tests in `tests/run.js`: 53 end-to-end checks in a headless browser, from the title screen, rooms, bosses, realms and the ending to saving, the Book, settings, difficulty, elites, the first lesson, the danger signals, auto-attack, the Chronicle and achievements, touch controls, full screen, the Polish version, callings, hit-stop, the daily board and share text, boss intros, the gamepad, feast days, the spring ending, the new Book pages, save codes, calling unlocks and relics, the death replay, the practice yard, key rebinding, the bosses' deadly attacks, drawing many shots at once and the offline file list. Any error the page throws fails the test. `npm test -- elite` runs only the tests whose name contains "elite". A GitHub check runs them on every push and pull request (`.github/workflows/test.yml`). First time: `npm install`, then `npx playwright install chromium`.
 
 ### Checking on a real phone
 

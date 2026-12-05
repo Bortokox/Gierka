@@ -393,6 +393,14 @@ test('deadly boss attacks: every boss marks the floor, then strikes the hero who
   eq(r.safe,0,'outside the zone is safe');eq(r.ownerDead,0,'a dead boss strikes no more');
 });
 
+test('many enemy shots are drawn in one go, and the count is capped',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');enemies=[];spawnQueue=[];const m=makeEnemy('marzanna',600,300);enemies.push(m);
+    for(let i=0;i<600;i++)enemyShot(m,i*.1,100,1,'#9fe8ff');const n=projs.filter(q=>q.owner==='e').length;
+    const orig=CanvasRenderingContext2D.prototype.drawImage;let calls=0;CanvasRenderingContext2D.prototype.drawImage=function(...a){calls++;return orig.apply(this,a)};
+    draw();CanvasRenderingContext2D.prototype.drawImage=orig;return{n,calls,clear:shotPx.every(v=>v===0)}});
+  ok(r.n<=351,'enemy shots capped: '+r.n);ok(r.calls<80,'one draw for all the shots, '+r.calls+' image draws in the frame');ok(r.clear,'the shot buffer is cleared after drawing');
+});
+
 // ---------------------------------------------------------------- runner
 (async()=>{
   const only=process.argv[2]||'',list=tests.filter(t=>t.name.includes(only));

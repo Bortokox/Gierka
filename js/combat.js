@@ -173,7 +173,7 @@ function detonate(){
     for(const o of enemies){const dx=o.x-e.x,dy=o.y-e.y,dist=Math.hypot(dx,dy)||1;if(dist<=40+k*6+o.r)hit(o,p.d.bowDmg*.6*k+p.d.spellDmg*.5,dx/dist*220,dy/dist*220)}}
   if(n){shake=Math.max(shake,8);Sfx.last.boom=0;Sfx.play('boom')}
 }
-function enemyShot(e,a,spd,dmg,c,r=5){projs.push({owner:'e',x:e.x+Math.cos(a)*e.r,y:e.y+Math.sin(a)*e.r,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r,dmg,c,life:4,from:e.type})}
+function enemyShot(e,a,spd,dmg,c,r=5){if(projs.length>350){const i=projs.findIndex(q=>q.owner==='e');if(i>=0)projs.splice(i,1)}projs.push({owner:'e',x:e.x+Math.cos(a)*e.r,y:e.y+Math.sin(a)*e.r,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r,dmg,c,life:4,from:e.type})}
 function blink(e,dist){
   burst(e.x,e.y,e.c,14,160,3);
   for(let i=0;i<30;i++){const a=rng()*TAU,x=player.x+Math.cos(a)*dist,y=player.y+Math.sin(a)*dist;if(x>WALL+e.r&&x<W-WALL-e.r&&y>WALL+e.r&&y<H-WALL-e.r&&!inObstacle(x,y,e.r)){e.x=x;e.y=y;break}}

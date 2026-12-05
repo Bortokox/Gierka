@@ -9,14 +9,52 @@ function pix(x,y,R,block,fn){
 }
 // Pixel lighting: light falls off in a few hard bands, with a 4x4 Bayer dither pattern where one band meets the next.
 const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+// Glows drawn on the world are cached as small images (by size, colour and strength) and stamped on the pixel grid:
+// one drawImage instead of hundreds of blocks per glow, which matters when the room fills with spells and shots.
+const glowCache=new Map();
 function pixGlow(g,x,y,R,rgb,amax,block=4,steps=4){
-  block=PX;
+  if(g!==ctx||R>200)return pixGlowRaw(g,x,y,R,rgb,amax,steps);
+  R=Math.round(R);const a=Math.round(amax*40)/40;if(a<=0)return;const key=R+'|'+rgb+'|'+a+'|'+steps;let c=glowCache.get(key);
+  if(!c){if(glowCache.size>400)glowCache.clear();const n=Math.ceil(R/PX)*2+2;c=document.createElement('canvas');c.width=c.height=n*PX;
+    pixGlowRaw(c.getContext('2d'),R+PX,R+PX,R,rgb,a,steps,true);glowCache.set(key,c)}
+  g.drawImage(c,Math.floor((x-R-PX)/PX)*PX,Math.floor((y-R-PX)/PX)*PX);
+}
+function pixGlowRaw(g,x,y,R,rgb,amax,steps=4,local=false){
+  const block=PX;
   const styles=[];for(let i=1;i<=steps;i++)styles[i]=`rgba(${rgb},${(amax*i/steps).toFixed(3)})`;
-  const x0=Math.floor((x-R)/block)*block,y0=Math.floor((y-R)/block)*block;
-  for(let py=y0;py<=y+R;py+=block)for(let px=x0;px<=x+R;px+=block){
+  const x0=local?0:Math.floor((x-R)/block)*block,y0=local?0:Math.floor((y-R)/block)*block;
+  for(let py=y0;py<=y+R+block;py+=block)for(let px=x0;px<=x+R+block;px+=block){
     const d=Math.hypot(px+block/2-x,py+block/2-y)/R;if(d>=1)continue;
     const lv=(1-d)*steps,ix=px/block&3,iy=py/block&3;let band=Math.floor(lv);if(lv-band>BAYER[ix+iy*4]/16)band++;
     if(band>0){g.fillStyle=styles[Math.min(band,steps)];g.fillRect(px,py,block,block)}}
+}
+// Boulders are drawn once per size, then stamped. Ordinary enemy shots are many, so they skip the canvas calls:
+// each colour becomes a 6x6 pattern at the game's low resolution, every shot is written straight into one pixel
+// buffer, and the buffer is drawn once, scaled up like the rest of the picture. Hundreds of shots cost one draw.
+const shotCache=new Map(),shotPat=new Map();let shotLay,shotLayG,shotImg,shotPx,shotUsed=false;
+function shotLayer(){shotLay=document.createElement('canvas');shotLay.width=LW;shotLay.height=LH;shotLayG=shotLay.getContext('2d');shotImg=shotLayG.createImageData(LW,LH);shotPx=new Uint32Array(shotImg.data.buffer)}
+function shotPattern(q){
+  let pt=shotPat.get(q.c);if(pt)return pt;const s=shotSpr(q),d=s.getContext('2d').getImageData(0,0,18,18).data;pt=new Uint32Array(36);
+  for(let y=0;y<6;y++)for(let x=0;x<6;x++){const i=((y*3+1)*18+x*3+1)*4;pt[y*6+x]=d[i+3]?(d[i+3]<<24|d[i+2]<<16|d[i+1]<<8|d[i])>>>0:0}
+  shotPat.set(q.c,pt);return pt;
+}
+function stampShot(q){
+  if(!shotPx)shotLayer();const pt=shotPattern(q),cx=Math.floor((q.x-9)/PX),cy=Math.floor((q.y-9)/PX);
+  for(let y=0;y<6;y++){const yy=cy+y;if(yy<0||yy>=LH)continue;for(let x=0;x<6;x++){const v=pt[y*6+x],xx=cx+x;if(!v||xx<0||xx>=LW)continue;const o=yy*LW+xx;
+    if((v>>>24)===255||!shotPx[o])shotPx[o]=v}}
+}
+function flushShots(){
+  if(!shotUsed)return;shotLayG.putImageData(shotImg,0,0);ctx.drawImage(shotLay,0,0,LW,LH,0,0,LW*PX,LH*PX);shotPx.fill(0);shotUsed=false;
+}
+function shotSpr(q){
+  const big=q.r>8,key=big?'b'+q.r:q.c;let c=shotCache.get(key);if(c)return c;
+  c=document.createElement('canvas');const g=c.getContext('2d');
+  if(big){const R=q.r+2,n=Math.ceil(R/PX)+1;c.width=c.height=n*PX*2;const m=n*PX;
+    for(let py=0;py<c.height;py+=PX)for(let px=0;px<c.width;px+=PX){const dx=px+PX/2-m,dy=py+PX/2-m,d=Math.hypot(dx,dy);if(d>R)continue;
+      g.fillStyle=d>q.r-2?'#1b1424':dx+dy<-4?'#c8bca0':'#7a6e58';g.fillRect(px,py,PX,PX)}}
+  else{c.width=c.height=16;const x=8,y=8;g.fillStyle=q.c+'55';g.fillRect(x-8,y-8,16,16);g.fillStyle='#1b1424';g.fillRect(x-6,y-4,12,8);g.fillRect(x-4,y-6,8,12);
+    g.fillStyle=q.c;g.fillRect(x-4,y-2,8,4);g.fillRect(x-2,y-4,4,8);g.fillStyle='#fff';g.fillRect(x-2,y-2,2,2)}
+  shotCache.set(key,c);return c;
 }
 // Torch light is pre-rendered in three flicker frames per level, then swapped each frame.
 let torchFrames=[];
@@ -203,9 +241,8 @@ function draw(){
     else if(q.type==='wave'){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(Math.atan2(q.vy,q.vx));ctx.globalAlpha=clamp(q.life/.3,0,1);drawSpr(SPR.wave,0,0,3);ctx.globalAlpha=1;ctx.restore()}
     else if(q.type==='soul'){pixGlow(ctx,q.x,q.y,22,'142,224,122',.5,2,3);pix(q.x,q.y,7,2,(dx,dy)=>{const d=Math.hypot(dx,dy);return d>7?null:d<3?'#f0fff0':'#8ee07a'})}
     else if(q.type==='orb'){pixGlow(ctx,q.x,q.y,24,'125,155,255',.55,2,3);const now=performance.now();drawSpr(SPR.orb[Math.floor(now/90)%2],q.x,q.y,3);ctx.fillStyle='#fff';for(let i=0;i<2;i++){const a=now/120+i*Math.PI;ctx.fillRect(Math.round((q.x+Math.cos(a)*14)/2)*2-1,Math.round((q.y+Math.sin(a)*14)/2)*2-1,3,3)}}
-    else if(q.r>8){pix(q.x,q.y,q.r+2,4,(dx,dy)=>{const d=Math.hypot(dx,dy);return d>q.r+2?null:d>q.r-2?'#1b1424':dx+dy<-4?'#c8bca0':'#7a6e58'})}
-    else{const x=Math.round(q.x),y=Math.round(q.y);ctx.fillStyle=q.c+'55';ctx.fillRect(x-8,y-8,16,16);ctx.fillStyle='#1b1424';ctx.fillRect(x-6,y-4,12,8);ctx.fillRect(x-4,y-6,8,12);ctx.fillStyle=q.c;ctx.fillRect(x-4,y-2,8,4);ctx.fillRect(x-2,y-4,4,8);ctx.fillStyle='#fff';ctx.fillRect(x-2,y-2,2,2)}
-  }
+    else if(q.r>8){const s=shotSpr(q),h=s.width>>1;ctx.drawImage(s,Math.round(q.x)-h,Math.round(q.y)-h)}else{stampShot(q);shotUsed=true}
+  }flushShots();
   for(const f of effects){const t=f.t/f.max;
     if(f.type==='slash'){const rr=f.range*.85,band=6+10*t;pix(player.x,player.y,rr+band,4,(dx,dy)=>{const d=Math.hypot(dx,dy);if(d>rr+band/2||d<rr-band/2||Math.abs(angDiff(Math.atan2(dy,dx),f.a))>.95)return null;return d>rr+band/2-5?(f.fire?`rgba(255,233,138,${t})`:`rgba(255,255,255,${t})`):(f.fire?`rgba(255,120,40,${t*.9})`:`rgba(255,214,160,${t*.85})`)})}
     else if(f.type==='bolt')drawBolt(f);
