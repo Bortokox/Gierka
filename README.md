@@ -74,7 +74,7 @@ Menus and choice screens are tapped like buttons.
 | **Runeblade** | sword and magic | +1 Strength, 5% less health; combos between the two |
 | **Volkhv** | bow and magic | +1 Dexterity, 5% less health; combos between the two |
 
-A one-weapon calling can't switch weapons and has no combos. Instead, every eighth hit with its weapon readies a **mastery strike**: the combo strike of that weapon (a burning swing, a pinning shot, or a free blast). The Runeblade and the Volkhv chain combos between their two weapons, in either order. The Kikimora never comes for a one-weapon hero, and relics that only help a weapon the calling can't use are not offered.
+A one-weapon calling can't switch weapons and has no combos. Instead, every eighth hit with its weapon readies a **mastery strike** (eight pips above the weapon slot count the hits): the combo strike of that weapon (a burning swing, a pinning shot, or a free blast). The Runeblade and the Volkhv chain combos between their two weapons, in either order. The Kikimora never comes for a one-weapon hero, and relics that only help a weapon the calling can't use are not offered.
 
 The choice is remembered. The daily dungeon always sends a Wanderer, so everyone plays the same game.
 
@@ -147,7 +147,7 @@ In bot tests (`node tools/callings.js`, 80 runs per row on Hero), every calling 
 | Stat | Effect |
 | --- | --- |
 | Strength | Sword damage, max HP |
-| Dexterity | Bow damage, attack speed, move speed, arrow pierce (every 4 points) |
+| Dexterity | Bow damage, attack speed, move speed, arrow pierce (every 3 points) |
 | Magic | Arcane blast damage and radius, max mana, mana regeneration |
 | Luck | Critical hit chance, dodge chance, rare (+2) and epic (+3) upgrade chance, drop chance, max fortune, and the wild card chance |
 
@@ -437,7 +437,7 @@ Walking into a boss hurts half as much as its real attacks and shoves you away, 
 | **Marzanna**, goddess of winter and death | Everyone (level 30) | Fans of ice shards that chill you, rings of frost, summons upiory. Below half health **winter falls**: she gets faster and blinks, and her straw effigy appears in the room. Carry it to the river at the bottom and drown it, as the villages do every spring: she loses a quarter of her health and is slowed. Starts wounded if you broke Koschei's needle |
 | Licho | Luck | Rolls a die for each attack: a teleport slam, a ring of bolts, wisps, healing, a spray, or a jinx that takes away your crits and dodges (or it fumbles a coin) |
 
-**Deadly attacks.** Every boss also has a signature attack. It shouts its name, marks the floor, and the mark fills up for about a second before it strikes hard (1.3 to 2.2 times the boss's normal hit). Step out of the mark, or dash through it at the last moment: a dash makes you untouchable for an instant. Bosses use it every 8 to 10 seconds; a wounded boss (below half health) every 5.5 to 7 seconds, and bigger.
+**Deadly attacks.** Every boss also has a signature attack. It shouts its name, marks the floor, and the mark fills up for about a second before it strikes hard (1.3 to 2.2 times the boss's normal hit). Step out of the mark, or dash through it at the last moment: a dash makes you untouchable for an instant. The first time you ever see one, the Domowik explains it (*Bring the lesson back* in Settings shows it again), and each boss's page in the Book names its attack. Bosses use it every 8 to 10 seconds; a wounded boss (below half health) every 5.5 to 7 seconds, and bigger.
 
 | Boss | Deadly attack | What to do |
 | --- | --- | --- |

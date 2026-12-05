@@ -1,7 +1,7 @@
 // Offline support. The game is fetched from the network first, so updates arrive at once; when there is no
 // connection, the last copy saved here is used instead. Every file the game needs is saved on the first visit.
 'use strict';
-const CACHE='nawias-gate-v8';
+const CACHE='nawias-gate-v9';
 // Keep in step with index.html (a test checks this).
 const FILES=['./','index.html','css/style.css','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png',
   'js/core.js','js/lang.js','js/data.js','js/audio.js','js/state.js','js/progression.js','js/level.js','js/keys.js','js/input.js','js/screens.js','js/combat.js','js/enemies.js','js/deadly.js','js/traps.js',

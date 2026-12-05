@@ -2,17 +2,24 @@
 // Step out of the marked zone, or dash through it at the last moment. A wounded boss uses its attack more often,
 // and makes it bigger. Kinds of zone: a circle, a lane (a long strip), and the whole room except a few safe spots.
 'use strict';
-let dangers=[];
+let dangers=[],deadlyTipT=0;
+// The first deadly attack a player ever sees comes with a word from the Domowik, which fades after a few seconds.
+function deadlyTip(){
+  if(lsGet('gierka_deadly')||practice)return;lsSet('gierka_deadly','1');deadlyTipT=6;tipEl.hidden=false;
+  tipEl.innerHTML=`<span class="who">Domowik</span><p>${tr('A mark on the floor! When a boss shouts and the ground lights up, <b>step out</b> before it fills, or <b>dash</b> through it at the last moment.','Znak na ziemi! Gdy bestia krzyczy, a podłoga się rozświetla, <b>wyjdź z niego</b>, zanim się wypełni, albo przemknij przez niego <b>zrywem</b> w ostatniej chwili.')}</p>`;
+}
 const DEADLY={
-  boss:['MORTAR DROP','UDERZENIE MOŹDZIERZA','157,255,106'],
-  giant:['ROCKFALL','LAWINA KAMIENI','200,168,120'],
-  rusalka:['DROWNING TIDE','TOPIEL','111,208,224'],
-  koschei:['DEATHLESS GAZE','SPOJRZENIE NIEŚMIERTELNEGO','210,170,255'],
-  licho:['ILL FATE','ZŁY LOS','224,160,255'],
-  smok:['FIRESTORM','OGNISTA BURZA','255,140,60'],
-  marzanna:['FROST SPEARS','LODOWE WŁÓCZNIE','159,232,255'],
-  marzanna2:["WINTER'S JUDGMENT",'SĄD ZIMY','220,240,255']};
+  boss:['Mortar Drop','Uderzenie moździerza','157,255,106'],
+  giant:['Rockfall','Lawina kamieni','200,168,120'],
+  rusalka:['Drowning Tide','Topiel','111,208,224'],
+  koschei:['Deathless Gaze','Spojrzenie Nieśmiertelnego','210,170,255'],
+  licho:['Ill Fate','Zły los','224,160,255'],
+  smok:['Firestorm','Ognista burza','255,140,60'],
+  marzanna:['Frost Spears','Lodowe włócznie','159,232,255'],
+  marzanna2:["Winter's Judgment",'Sąd Zimy','220,240,255']};
 // A new zone. t: seconds until it strikes; delay: seconds before it appears (it then centres on the hero if follow is set).
+// For the Book: the boss's deadly attack(s) by name.
+const deadlyNames=id=>(id==='marzanna'?['marzanna','marzanna2']:DEADLY[id]?[id]:[]).map(k=>tr(DEADLY[k][0],DEADLY[k][1])).join(tr(', then ',', potem '));
 function danger(o){o.t0=o.t;o.flash=0;dangers.push(o);return o}
 function inDanger(z,x,y,r){
   if(z.kind==='circle')return Math.hypot(x-z.x,y-z.y)<z.r+r*.6;
@@ -29,6 +36,7 @@ function strikeDanger(z){
   if(inDanger(z,p.x,p.y,p.r)){damagePlayer(z.dmg,z.from);buzz(80)}
 }
 function updateDangers(dt){
+  if(deadlyTipT>0&&(deadlyTipT-=dt)<=0&&!tut)tipEl.hidden=true;
   for(const z of dangers){
     if(z.owner&&z.owner.dead&&!z.struck){z.gone=true;continue}
     if(z.delay>0){z.delay-=dt;if(z.delay<=0&&z.follow){z.x=player.x;z.y=player.y;Sfx.play('windup')}continue}
@@ -44,7 +52,7 @@ function deadlyTick(e,dt){
   if((e.deadlyT-=dt)>0)return;
   const w=!!e.wounded;e.deadlyT=w?rand(5.5,7):rand(8,10);
   const k=e.type==='marzanna'&&e.p2?'marzanna2':e.type,[en,pl,c]=DEADLY[k]||DEADLY.boss,p=player,dmg=e.dmg,from=e.type;
-  addText(clamp(e.x,WALL+170,W-WALL-170),Math.max(WALL+60,e.y-e.r-30),tr(en,pl)+'!',`rgb(${c})`,24);texts[texts.length-1].life=texts[texts.length-1].max=1.4;Sfx.play('windup');screenFlash(c,.15);
+  deadlyTip();addText(clamp(e.x,WALL+170,W-WALL-170),Math.max(WALL+60,e.y-e.r-30),tr(en,pl).toUpperCase()+'!',`rgb(${c})`,24);texts[texts.length-1].life=texts[texts.length-1].max=1.4;Sfx.play('windup');screenFlash(c,.15);
   const Z=o=>danger(Object.assign({owner:e,c,from,dmg:dmg*1.5},o));
   const lanes=(x,y,as,o)=>{for(const a of as)Z(Object.assign({kind:'lane',x:x-Math.cos(a)*W,y:y-Math.sin(a)*W,a,len:W*2,w:80,t:1.1},o))};
   if(e.type==='boss'){

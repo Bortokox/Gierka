@@ -20,7 +20,7 @@ function botControl(){
   const w=b.build==='dex'?1:b.build==='mag'&&p.mana>=MANA_COST?2:b.build==='luk'?1:0;// combos: after a hit with the main weapon, switch to the next one for its combo strike, then back
   const n=nextW(w),armed=p.combo===p.weapon&&p.comboT>0;
   if(armed&&p.weapon!==w){}
-  else if(!solo()&&p.weapon===w&&p.comboWin>0&&p.lastHitW===w&&n!==w&&n!==p.stolen&&(n!==2||p.mana>=MANA_COST)&&(n!==0||bd<100))setWeapon(n);
+  else if(!solo()&&p.weapon===w&&p.comboWin>0&&p.lastHitW===w&&n!==w&&n!==p.stolen&&(n!==2||p.mana>=MANA_COST)&&(n!==0||bd<100)&&(w!==1||n!==2||(t&&t.arrows>=3)))setWeapon(n);
   else if(p.weapon!==w&&w!==p.stolen&&canUse(w))setWeapon(w);
   let mx=0,my=0;
   if(t){const dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy)||1;mouse.x=t.x;mouse.y=t.y;

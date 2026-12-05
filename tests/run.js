@@ -391,6 +391,11 @@ test('deadly boss attacks: every boss marks the floor, then strikes the hero who
     return out});
   for(const k of['boss','giant','rusalka','koschei','licho','smok','marzanna','marzanna2']){ok(r[k].n>0,k+' marks the floor');ok(r[k].lost>0,k+' strikes the hero: '+r[k].lost);eq(r[k].left,0,k+' zones clear')}
   eq(r.safe,0,'outside the zone is safe');eq(r.ownerDead,0,'a dead boss strikes no more');
+  const h=await go(()=>{lsDel('gierka_deadly');newGame(false);setState('play');enemies=[];const e=makeEnemy('giant',200,200);enemies.push(e);e.deadlyT=0;deadlyTick(e,1/60);
+    const shown=!tipEl.hidden&&tipEl.textContent.includes('Domowik');for(let i=0;i<420;i++)updateDangers(1/60);const gone=tipEl.hidden;
+    tipEl.hidden=true;dangers=[];e.deadlyT=0;deadlyTick(e,1/60);const again=!tipEl.hidden;
+    book.giant=1;book.marzanna=1;openBook();const t=overlay.textContent;return{shown,gone,again,rock:t.includes('Deadly attack: Rockfall'),mz:t.includes("Frost Spears, then Winter's Judgment")}});
+  ok(h.shown,'the Domowik explains the first deadly attack');ok(h.gone,'the hint fades');ok(!h.again,'only once');ok(h.rock&&h.mz,'the Book names each boss attack');
 });
 
 test('many enemy shots are drawn in one go, and the count is capped',async({go})=>{

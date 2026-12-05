@@ -70,7 +70,7 @@ const COMBOS=[{name:tr('Spellblade','Zaklęte ostrze'),c:'#ff9a3c',desc:tr('Arca
 
 function derived(s){return{
   maxHp:80+s.str*12, swordDmg:12+s.str*5,
-  bowDmg:7+s.dex*3.5, atkSpeed:1+s.dex*.05, speed:170+s.dex*7, pierce:Math.floor(s.dex/4),
+  bowDmg:7+s.dex*3.5, atkSpeed:1+s.dex*.05, speed:170+s.dex*7, pierce:Math.floor(s.dex/3),
   spellDmg:14+s.mag*5, spellRadius:55+s.mag*4, maxMana:40+s.mag*12, manaRegen:5+s.mag*1.5,
   crit:Math.min(.6,.05+s.luk*.03), dodge:Math.min(.35,s.luk*.02),
   drop:Math.min(.4,.06+s.luk*.02), rare:Math.min(.6,.1+s.luk*.04), fortuneMax:2+Math.floor(s.luk/2),

@@ -54,7 +54,8 @@ function callingMods(d){
   d.maxHp=Math.round(d.maxHp);
 }
 // One-weapon callings: every eighth hit readies the combo strike of their weapon (the mastery strike).
+const MASTERY_HITS=8;
 function masteryHit(src){
   const p=player;if(!solo()||src!==p.weapon||(p.combo===p.weapon&&p.comboT>0))return;
-  if(++p.mastN>=8){p.mastN=0;p.combo=p.weapon;p.comboT=COMBO_ARMED;const c=COMBOS[p.weapon];addText(p.x,p.y-34,tr('MASTERY: ','MISTRZOSTWO: ')+c.name.toUpperCase(),c.c,15);burst(p.x,p.y,c.c,14,160,3);Sfx.play('combo')}
+  if(++p.mastN>=MASTERY_HITS){p.mastN=0;p.combo=p.weapon;p.comboT=COMBO_ARMED;const c=COMBOS[p.weapon];addText(p.x,p.y-34,tr('MASTERY: ','MISTRZOSTWO: ')+c.name.toUpperCase(),c.c,15);burst(p.x,p.y,c.c,14,160,3);Sfx.play('combo')}
 }

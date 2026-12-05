@@ -299,6 +299,8 @@ function drawHud(){
     const armed=p.combo===i&&p.comboT>0,hint=!armed&&p.comboWin>0&&p.lastHitW===p.weapon&&i===nextW(p.weapon)&&!solo();
     if(armed||hint){const pulse=Math.floor(performance.now()/120)%2;ctx.fillStyle=armed?COMBOS[i].c:'rgba(255,255,255,.7)';for(let k=0;k<58;k+=8)if((k/8+pulse)%2===0){ctx.fillRect(x+k,y-6,4,4);ctx.fillRect(x+k,y+60,4,4)}
       if(armed){ctx.textAlign='center';ctx.font='700 9px Silkscreen,monospace';ctx.fillStyle=COMBOS[i].c;ctx.fillText(COMBOS[i].name.toUpperCase(),x+29,y-10)}}
+    // one-weapon callings: a pip for each hit towards the mastery strike
+    else if(sel&&solo())for(let k=0;k<MASTERY_HITS;k++){ctx.fillStyle=k<p.mastN?w.c:'#ffffff22';ctx.fillRect(x+2+k*7,y-8,5,4)}
     if(sel&&p.cd>0){const max=i===0?.42/d.atkSpeed:i===1?.5/d.atkSpeed:.6/(1+p.stats.mag*.03);ctx.fillStyle='#0008';ctx.fillRect(x,y,58,58*clamp(p.cd/max,0,1))}
     ctx.save();ctx.globalAlpha=noMana?.35:1;ctx.translate(x+29,y+30);ctx.rotate(-Math.PI/4);drawSpr([SPR.sword,SPR.bow,SPR.staff][i],0,0,i===1?1.5:1.6);ctx.restore();
     ctx.textAlign='center';ctx.fillStyle=noMana?'#666':w.c;ctx.font='700 10px Inter,system-ui,sans-serif';ctx.fillText(w.name,x+29,y+54);

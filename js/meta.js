@@ -41,7 +41,7 @@ overlay.addEventListener('input',e=>{
   if(el.type==='checkbox')SET[k]=el.checked;else{SET[k]=+el.value;const o=el.parentNode.querySelector('output');if(o)o.textContent=SET[k]+'%'}
   saveSet();applySettings();if(k==='bigText')applyBigText();
 });
-overlay.addEventListener('click',e=>{if(e.target.closest('[data-tutset]')){lsSet('gierka_tutorial','0');return openSettings()}const lb=e.target.closest('[data-lang]');if(lb){if(lb.dataset.lang!==LANG){SET.lang=lb.dataset.lang;saveSet();location.reload()}return}const b=e.target.closest('[data-speed]');if(!b)return;SET.speed=+b.dataset.speed;saveSet();openSettings()});
+overlay.addEventListener('click',e=>{if(e.target.closest('[data-tutset]')){lsSet('gierka_tutorial','0');lsDel('gierka_deadly');return openSettings()}const lb=e.target.closest('[data-lang]');if(lb){if(lb.dataset.lang!==LANG){SET.lang=lb.dataset.lang;saveSet();location.reload()}return}const b=e.target.closest('[data-speed]');if(!b)return;SET.speed=+b.dataset.speed;saveSet();openSettings()});
 function metaBack(){
   if(metaFrom==='paused')setState('paused');else setState('title');
 }
@@ -197,7 +197,7 @@ function openBook(){
   if(state!=='settings'&&state!=='book'&&state!=='chronicle')metaFrom=state;state='book';mouse.down=false;overlay.className='';
   overlay.innerHTML=`<h2>${tr('The Book of the Cellar','Księga Piwnicy')}</h2><p>${tr(`${bookCount()} of ${BOOK_N} pages. A page fills in the first time you meet what it describes.`,`Strony: ${bookCount()} z ${BOOK_N}. Strona wypełnia się, gdy po raz pierwszy spotkasz to, co opisuje.`)}</p>
     ${BOOK.map(([title,list])=>`<h3 class="bookh">${title}</h3><div class="book">${list.map(([id,name,lore,tip,hint])=>{const seen=book[id],[img,dark]=bookImg(id);
-      return seen?`<div class="page"><img src="${img}" alt=""><div><b>${name}</b><p>${lore}</p><p class="tip">${tip}</p></div></div>`
+      return seen?`<div class="page"><img src="${img}" alt=""><div><b>${name}</b><p>${lore}</p><p class="tip">${tip}</p>${isBoss({type:id})&&deadlyNames(id)?`<p class="tip">${tr('Deadly attack: ','Zabójczy atak: ')}<b>${deadlyNames(id)}</b></p>`:''}</div></div>`
         :`<div class="page locked"><img src="${dark}" alt=""><div><b>???</b><p>${hint||tr('Not met yet.','Jeszcze nie spotkane.')}</p></div></div>`}).join('')}</div>`).join('')}
     <button class="btn" data-act="meta-back">${tr('Back','Wróć')} · Esc</button>`;
   overlay.querySelector('.btn').focus();overlay.scrollTop=0;
