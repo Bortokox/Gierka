@@ -19,6 +19,7 @@ function runSummary(){
   const ci=r.combo.indexOf(Math.max(...r.combo)),secs=lv.reduce((a,x)=>a+x.t,0);
   const tile=(label,val,sub)=>`<div class="tile"><span>${label}</span><b>${val}</b>${sub?`<i>${sub}</i>`:''}</div>`;
   const tiles=[
+    tile(tr('Calling','Powołanie'),CALLS[CALL()].name,daily?tr("today's daily calling",'dzisiejsze powołanie dnia'):''),
     tile(tr('Damage dealt','Zadane obrażenia'),Math.round(r.dealt).toLocaleString(LANG)),
     tile(tr('Damage taken','Otrzymane obrażenia'),Math.round(r.taken).toLocaleString(LANG)),
     tile(tr('Time down there','Czas na dole'),`${Math.floor(secs/60)} min ${secs%60} s`),

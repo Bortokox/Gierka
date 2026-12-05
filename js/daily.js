@@ -14,7 +14,7 @@ function shareText(){
   const grid=[];for(let i=0;i<sq.length;i+=10)grid.push(sq.slice(i,i+10).join(''));
   let url='';try{if(/^https?:$/.test(location.protocol)&&window.top===window)url=location.origin+location.pathname}catch(_){}
   return[`${tr("Nawia's Gate","Brama Nawii")} · ${tr('daily dungeon','loch dnia')} ${dailyKey}`,
-    `${e.won?tr('Closed the gate','Brama zamknięta'):tr('Level','Poziom')+' '+e.level} · ${e.kills} ${tr('kills','zabitych')} · ${fmtTime(e.time)}`,
+    `${CALLS[CALL()].name} · ${e.won?tr('Closed the gate','Brama zamknięta'):tr('Level','Poziom')+' '+e.level} · ${e.kills} ${tr('kills','zabitych')} · ${fmtTime(e.time)}`,
     ...grid,url].filter(Boolean).join('\n');
 }
 async function shareResult(btn){

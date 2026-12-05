@@ -76,7 +76,9 @@ Menus and choice screens are tapped like buttons.
 
 A one-weapon calling can't switch weapons and has no combos. Instead, every eighth hit with its weapon readies a **mastery strike** (eight pips above the weapon slot count the hits): the combo strike of that weapon (a burning swing, a pinning shot, or a free blast). The Runeblade and the Volkhv chain combos between their two weapons, in either order. The Kikimora never comes for a one-weapon hero, and relics that only help a weapon the calling can't use are not offered.
 
-The choice is remembered. The daily dungeon always sends a Wanderer, so everyone plays the same game.
+The choice is remembered. The daily dungeon sends everyone the **same calling each day**, picked from the date, even one you have not unlocked yet; the button on the title screen names it.
+
+**The calling challenge.** Close the gate with every calling. Each calling that has done it gets a ★ on its title-screen button and in the Chronicle, and its own achievement; all six together earn *Every road home*.
 
 The Wanderer is open from the start. The others unlock in this browser: the **Warrior** when you reach level 5, the **Archer** once you have slain 300 enemies across all runs, the **Mage** at level 10, and the **Runeblade** and **Volkhv** once you have closed the gate of Nawia. A locked calling's button says what it needs. Saves from an older version that chose the Hunter, Herbalist or Seer become an Archer, Mage or Wanderer.
 
@@ -110,7 +112,9 @@ In bot tests (`node tools/callings.js`, 80 runs per row on Hero), every calling 
 
 **The run summary.** When a run ends, in death or at the gate, the screen shows how it went: damage dealt and taken, the time spent, the enemy that hurt you most, the one you slew most, your favourite combo, and a chart of how low your health fell on each level. Hover a bar for the details, or open the table. One line underneath says where the run turned.
 
-**The Chronicle** (on the title screen) remembers every run made in this browser: how many runs and closed gates, the deepest level, the time spent in the cellar, a table for each difficulty with its success rate, a chart of what kills you most, and the last eight runs. It also lists the **21 achievements**, such as beating Baba Jaga without being hit on her level, defeating Marzanna without the spring rite, closing the gate carrying no relics, slaying 10 elites in one run or reaching level 40. A small card appears in the corner when you earn one.
+**The Chronicle** (on the title screen) remembers every run made in this browser: how many runs and closed gates, the deepest level, the time spent in the cellar, a table for each difficulty with its success rate, a table for each calling (runs, gates closed, best level), a chart of what kills you most, and the last eight runs with the calling each one played. It also lists the **29 achievements**, such as beating Baba Jaga without being hit on her level, defeating Marzanna without the spring rite, closing the gate carrying no relics, slaying 10 elites in one run or reaching level 40. A small card appears in the corner when you earn one.
+
+**What's new.** After an update, a player who has played before finds a short list of what changed at the top of the title screen's buttons, once; *Got it* puts it away. A new player does not see it.
 
 ## Saving, the Book and settings
 
@@ -133,6 +137,7 @@ In bot tests (`node tools/callings.js`, 80 runs per row on Hero), every calling 
   - screen shake on or off
   - screen flashes on or off
   - **attack warnings**: a red ring around enemies about to attack, such as a boss winding up, a goose about to swoop or a shooter about to fire
+  - **lighter effects**: fewer particles, sparks and lights for slower phones. It also turns on by itself when the game runs slowly for a few seconds
   - **colour-blind-safe colours**: orange, sky blue, pink and yellow for the four stats and weapons
   - **game speed**: 100%, 85% or 75%
   - **larger text** in every menu and screen of text
@@ -290,7 +295,7 @@ Building everything costs 840 silver. Village bonuses do not apply in the daily 
 
 ## Daily dungeon
 
-Choose **Daily dungeon** on the title screen to play the same rooms as everyone else today: the room layouts, enemy waves, doors, merchant visits and card offers come from a seed based on the date. Your best level for each day is saved in this browser only. After each daily run, the death or victory screen lists **today's tries** in this browser (level, kills and time), and **Share the result** copies a short summary for a chat: the date, how deep you went, and a row of squares, one per level (green: came through easily, yellow: close, red: very close, a crown for a boss, a skull where you fell). On a phone it opens the phone's share menu. A shared online leaderboard would need a server, so it is not included.
+Choose **Daily dungeon** on the title screen to play the same rooms, with the same calling, as everyone else today: the room layouts, enemy waves, doors, merchant visits and card offers come from a seed based on the date. Your best level for each day is saved in this browser only. After each daily run, the death or victory screen lists **today's tries** in this browser (level, kills and time), and **Share the result** copies a short summary for a chat: the date, the calling, how deep you went, and a row of squares, one per level (green: came through easily, yellow: close, red: very close, a crown for a boss, a skull where you fell). On a phone it opens the phone's share menu. A shared online leaderboard would need a server, so it is not included.
 
 ## Spirits of the cellar
 
@@ -437,7 +442,7 @@ Walking into a boss hurts half as much as its real attacks and shoves you away, 
 | **Marzanna**, goddess of winter and death | Everyone (level 30) | Fans of ice shards that chill you, rings of frost, summons upiory. Below half health **winter falls**: she gets faster and blinks, and her straw effigy appears in the room. Carry it to the river at the bottom and drown it, as the villages do every spring: she loses a quarter of her health and is slowed. Starts wounded if you broke Koschei's needle |
 | Licho | Luck | Rolls a die for each attack: a teleport slam, a ring of bolts, wisps, healing, a spray, or a jinx that takes away your crits and dodges (or it fumbles a coin) |
 
-**Deadly attacks.** Every boss also has a signature attack. It shouts its name, marks the floor, and the mark fills up for about a second before it strikes hard (1.3 to 2.2 times the boss's normal hit). Step out of the mark, or dash through it at the last moment: a dash makes you untouchable for an instant. The first time you ever see one, the Domowik explains it (*Bring the lesson back* in Settings shows it again), and each boss's page in the Book names its attack. Bosses use it every 8 to 10 seconds; a wounded boss (below half health) every 5.5 to 7 seconds, and bigger.
+**Deadly attacks.** Every boss also has a signature attack. It shouts its name, marks the floor, and the mark fills up for about a second before it strikes hard (1.3 to 2.2 times the boss's normal hit). Step out of the mark, or dash through it at the last moment: a dash makes you untouchable for an instant. The first time you ever see one, the Domowik explains it (*Bring the lesson back* in Settings shows it again), and each boss's page in the Book names its attack. Bosses use it every 8 to 10 seconds; a wounded boss (below half health) every 5.5 to 7 seconds, bigger, and **alternating with a second deadly attack**.
 
 | Boss | Deadly attack | What to do |
 | --- | --- | --- |
@@ -449,6 +454,17 @@ Walking into a boss hurts half as much as its real attacks and shoves you away, 
 | Licho | **Ill Fate**: seven circles of bad luck, one on you, the rest anywhere. Wounded: ten | Look before you step |
 | Marzanna | **Frost Spears**: four lines of ice through you, like a star | Leave the star |
 | Marzanna, once winter falls | **Winter's Judgment**: the whole room freezes except three warm patches, and the frost hits for more than twice her normal blow | Run to a warm patch |
+
+The second deadly attacks, which a wounded boss uses every other time:
+
+| Boss | Second attack | What to do |
+| --- | --- | --- |
+| Baba Jaga | **Witch's Circle**: a ring of fire closes around you with one gap in it, and the middle burns too | Run through the gap, or dash over the ring |
+| Smok Wawelski | **Wing Buffet**: everything near him is thrown back, and a river of fire follows you | Keep your distance and step sideways |
+| Olbrzym | **Earthquake**: the floor cracks in three rows across the room | Stand between the rows |
+| Rusałka | **Whirlpool**: a wide whirlpool opens under you | Run, or dash out |
+| Koszczej | **Bone Cage**: bones rise everywhere except two gaps | Get to a gap |
+| Licho | **Snake Eyes**: two big evil eyes, one on you and one beside you, then two more where you went | Keep moving |
 
 Every boss drops a **boss relic**. You can take it or leave it: boss relics are strong but each has a drawback.
 
@@ -544,6 +560,7 @@ js/meta.js        saving and resuming a run, the Book of the Cellar, settings
 js/callings.js    the five callings chosen on the title screen
 js/daily.js       today's daily tries and the share text
 js/feel.js        boss intro cards, room fades, gamepad, larger text, slow-device mode
+js/news.js        What's new: a short list on the title screen, once per version, for players who have played before
 js/seasons.js     the feast-day floors and the spring ending
 js/savecode.js    save codes to move progress between browsers
 js/practice.js    the practice yard
@@ -565,7 +582,7 @@ The scripts are plain scripts, not ES modules, and share one global scope, so th
 
 ### Tests
 
-`npm test` runs the automated tests in `tests/run.js`: 53 end-to-end checks in a headless browser, from the title screen, rooms, bosses, realms and the ending to saving, the Book, settings, difficulty, elites, the first lesson, the danger signals, auto-attack, the Chronicle and achievements, touch controls, full screen, the Polish version, callings, hit-stop, the daily board and share text, boss intros, the gamepad, feast days, the spring ending, the new Book pages, save codes, calling unlocks and relics, the death replay, the practice yard, key rebinding, the bosses' deadly attacks, drawing many shots at once and the offline file list. Any error the page throws fails the test. `npm test -- elite` runs only the tests whose name contains "elite". A GitHub check runs them on every push and pull request (`.github/workflows/test.yml`). First time: `npm install`, then `npx playwright install chromium`.
+`npm test` runs the automated tests in `tests/run.js`: 54 end-to-end checks in a headless browser, from the title screen, rooms, bosses, realms and the ending to saving, the Book, settings, difficulty, elites, the first lesson, the danger signals, auto-attack, the Chronicle and achievements, touch controls, full screen, the Polish version, callings, hit-stop, the daily board and share text, boss intros, the gamepad, feast days, the spring ending, the new Book pages, save codes, calling unlocks and relics, the death replay, the practice yard, key rebinding, the bosses' deadly attacks, callings in the records, the daily calling, What's new, Lighter effects, drawing many shots at once and the offline file list. Any error the page throws fails the test. `npm test -- elite` runs only the tests whose name contains "elite". A GitHub check runs them on every push and pull request (`.github/workflows/test.yml`). First time: `npm install`, then `npx playwright install chromium`.
 
 ### Checking on a real phone
 

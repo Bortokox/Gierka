@@ -2,7 +2,7 @@
 'use strict';
 
 // ---------- settings ----------
-const SET={lang:LANG,music:60,sfx:100,shake:true,flash:true,warn:false,cb:false,speed:1,touch:'auto',autoFull:true,vibe:true,autoAtk:true,bigText:false};
+const SET={lang:LANG,music:60,sfx:100,shake:true,flash:true,warn:false,cb:false,speed:1,touch:'auto',autoFull:true,vibe:true,autoAtk:true,bigText:false,lite:false};
 Object.assign(SET,lsJSON('gierka_settings',{}));
 const saveSet=()=>{lsSet('gierka_settings',SET)};
 // Colour-blind-safe stat and weapon colours (after the Okabe-Ito palette).
@@ -26,6 +26,7 @@ function openSettings(){
     ${rng2('music',tr('Music volume','Głośność muzyki'))}${rng2('sfx',tr('Sound effects volume','Głośność efektów'))}
     ${tog('shake',tr('Screen shake','Wstrząsy ekranu'),tr('The screen shakes on big hits and explosions','Ekran drży przy mocnych ciosach i wybuchach'))}${tog('flash',tr('Screen flashes','Błyski ekranu'),tr('White and red flashes when you hit hard or get hurt','Białe i czerwone błyski, gdy mocno trafiasz albo obrywasz'))}
     ${tog('warn',tr('Attack warnings','Ostrzeżenia przed atakiem'),tr('A red ring around enemies that are about to attack','Czerwony krąg wokół wrogów, którzy zaraz zaatakują'))}${tog('cb',tr('Colour-blind-safe colours','Kolory dla daltonistów'),tr('Orange, sky blue, pink and yellow for the four stats and weapons','Pomarańczowy, błękitny, różowy i żółty dla czterech cech i broni'))}
+    ${tog('lite',tr('Lighter effects','Lżejsze efekty'),tr('Fewer particles, sparks and lights, for slower phones. Turns on by itself if the game runs slowly','Mniej cząsteczek, iskier i świateł, dla wolniejszych telefonów. Włącza się sama, gdy gra zwalnia'))}
     ${tog('bigText',tr('Larger text','Większy tekst'),tr('Bigger letters on every menu and screen of text','Większe litery we wszystkich menu i ekranach z tekstem'))}
     <div class="set"><span><b>${tr('Game speed','Szybkość gry')}</b>${tr('Slower gives you more time to react','Wolniej daje więcej czasu na reakcję')}</span><div class="fort">${[1,.85,.75].map(v=>`<button class="btn alt${SET.speed===v?' on':''}" data-speed="${v}">${Math.round(v*100)}%</button>`).join('')}</div></div>
     <div class="set"><span><b>${tr('Touch controls','Sterowanie dotykowe')}</b>${tr('On-screen sticks and buttons. Auto shows them on phones and tablets, or once you touch the screen','Gałki i przyciski na ekranie. Auto pokazuje je na telefonach i tabletach albo po dotknięciu ekranu')}</span><div class="fort">${['auto','on','off'].map(v=>`<button class="btn alt${SET.touch===v?' on':''}" data-touchset="${v}">${PL?{auto:'Auto',on:'Wł.',off:'Wył.'}[v]:v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div></div>
@@ -39,7 +40,7 @@ function openSettings(){
 overlay.addEventListener('input',e=>{
   const el=e.target.closest('[data-set]');if(!el)return;const k=el.dataset.set;
   if(el.type==='checkbox')SET[k]=el.checked;else{SET[k]=+el.value;const o=el.parentNode.querySelector('output');if(o)o.textContent=SET[k]+'%'}
-  saveSet();applySettings();if(k==='bigText')applyBigText();
+  saveSet();applySettings();if(k==='bigText')applyBigText();if(k==='lite')lowFx=SET.lite;
 });
 overlay.addEventListener('click',e=>{if(e.target.closest('[data-tutset]')){lsSet('gierka_tutorial','0');lsDel('gierka_deadly');return openSettings()}const lb=e.target.closest('[data-lang]');if(lb){if(lb.dataset.lang!==LANG){SET.lang=lb.dataset.lang;saveSet();location.reload()}return}const b=e.target.closest('[data-speed]');if(!b)return;SET.speed=+b.dataset.speed;saveSet();openSettings()});
 function metaBack(){

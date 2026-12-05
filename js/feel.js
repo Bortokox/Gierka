@@ -16,7 +16,7 @@ let bossCard=null,roomFade=0;
 const DEATH_T=1.6;let deathT=0,deathBy='';
 function deathReplay(){deathT=DEATH_T;deathBy=killerName();overlay.classList.add('later')}
 // A slow device (under about 40 frames a second for three seconds of play) keeps fewer particles for the rest of the session.
-let lowFx=false,fxEma=1/60,fxSlow=0;
+let lowFx=!!SET.lite,fxEma=1/60,fxSlow=0;
 function bossIntro(e){
   if(!isBoss(e)||!BOSS_CARD[e.type]||(player.introSeen&&player.introSeen===level+':'+e.type))return;
   player.introSeen=level+':'+e.type;const c=BOSS_CARD[e.type];

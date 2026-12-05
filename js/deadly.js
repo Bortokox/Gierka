@@ -16,10 +16,17 @@ const DEADLY={
   licho:['Ill Fate','Zły los','224,160,255'],
   smok:['Firestorm','Ognista burza','255,140,60'],
   marzanna:['Frost Spears','Lodowe włócznie','159,232,255'],
-  marzanna2:["Winter's Judgment",'Sąd Zimy','220,240,255']};
+  marzanna2:["Winter's Judgment",'Sąd Zimy','220,240,255'],
+  // second attacks, which a wounded boss alternates with its first
+  boss2:["Witch's Circle",'Krąg wiedźmy','157,255,106'],
+  giant2:['Earthquake','Trzęsienie ziemi','200,168,120'],
+  rusalka2:['Whirlpool','Wir','111,208,224'],
+  koschei2:['Bone Cage','Kościana klatka','210,170,255'],
+  licho2:['Snake Eyes','Oczy węża','224,160,255'],
+  smok2:['Wing Buffet','Uderzenie skrzydeł','255,140,60']};
 // A new zone. t: seconds until it strikes; delay: seconds before it appears (it then centres on the hero if follow is set).
 // For the Book: the boss's deadly attack(s) by name.
-const deadlyNames=id=>(id==='marzanna'?['marzanna','marzanna2']:DEADLY[id]?[id]:[]).map(k=>tr(DEADLY[k][0],DEADLY[k][1])).join(tr(', then ',', potem '));
+const deadlyNames=id=>(DEADLY[id+'2']?[id,id+'2']:DEADLY[id]?[id]:[]).map(k=>tr(DEADLY[k][0],DEADLY[k][1])).join(tr(', then ',', potem '));
 function danger(o){o.t0=o.t;o.flash=0;dangers.push(o);return o}
 function inDanger(z,x,y,r){
   if(z.kind==='circle')return Math.hypot(x-z.x,y-z.y)<z.r+r*.6;
@@ -51,10 +58,12 @@ function deadlyTick(e,dt){
   if(dangers.some(z=>z.owner===e))return;
   if((e.deadlyT-=dt)>0)return;
   const w=!!e.wounded;e.deadlyT=w?rand(5.5,7):rand(8,10);
-  const k=e.type==='marzanna'&&e.p2?'marzanna2':e.type,[en,pl,c]=DEADLY[k]||DEADLY.boss,p=player,dmg=e.dmg,from=e.type;
+  const second=w&&e.type!=='marzanna'&&!!DEADLY[e.type+'2']&&(e.alt=!e.alt);
+  const k=second?e.type+'2':e.type==='marzanna'&&e.p2?'marzanna2':e.type,[en,pl,c]=DEADLY[k]||DEADLY.boss,p=player,dmg=e.dmg,from=e.type;
   deadlyTip();addText(clamp(e.x,WALL+170,W-WALL-170),Math.max(WALL+60,e.y-e.r-30),tr(en,pl).toUpperCase()+'!',`rgb(${c})`,24);texts[texts.length-1].life=texts[texts.length-1].max=1.4;Sfx.play('windup');screenFlash(c,.15);
   const Z=o=>danger(Object.assign({owner:e,c,from,dmg:dmg*1.5},o));
   const lanes=(x,y,as,o)=>{for(const a of as)Z(Object.assign({kind:'lane',x:x-Math.cos(a)*W,y:y-Math.sin(a)*W,a,len:W*2,w:80,t:1.1},o))};
+  if(second)return deadlySecond(e,Z,lanes,p,dmg);
   if(e.type==='boss'){
     // Baba Jaga rides her mortar up and crashes where the hero stands; wounded, she drops three times
     for(let i=0;i<(w?3:1);i++)Z({kind:'circle',x:p.x,y:p.y,r:95,t:1.1,delay:i*.75,follow:i>0,dmg:dmg*1.6,
@@ -83,6 +92,29 @@ function deadlyTick(e,dt){
     const spots=[];for(let i=0;i<3;i++){let s;for(let j=0;j<30;j++){const a=rng()*TAU,r=rand(120,260);s={x:clamp(p.x+Math.cos(a)*r,WALL+80,W-WALL-80),y:clamp(p.y+Math.sin(a)*r,WALL+80,H-WALL-80),r:72};if(!obstacles.some(o=>s.x>o.x-40&&s.x<o.x+o.w+40&&s.y>o.y-40&&s.y<o.y+o.h+40))break}spots.push(s)}
     Z({kind:'room',spots,t:2.3,dmg:dmg*2.2});e.deadlyT=w?rand(7,8.5):rand(9,11)}
   else Z({kind:'circle',x:p.x,y:p.y,r:90,t:1.1});
+}
+// The second deadly attacks, used by wounded bosses every other time.
+function deadlySecond(e,Z,lanes,p,dmg){
+  if(e.type==='boss'){
+    // a ring of fire closes around the hero with one gap in it, and the middle burns too
+    const n=10,gap=randi(0,n-1),off=rng()*TAU;Z({kind:'circle',x:p.x,y:p.y,r:62,t:1.3,dmg:dmg*1.4});
+    for(let i=0;i<n;i++)if(i!==gap){const a=off+i*TAU/n;Z({kind:'circle',x:p.x+Math.cos(a)*135,y:p.y+Math.sin(a)*135,r:48,t:1.3,dmg:dmg*1.4})}}
+  else if(e.type==='giant'){
+    // the floor cracks in three rows: stand between them
+    for(const dy of[-150,0,150])Z({kind:'lane',x:WALL,y:p.y+dy,a:0,len:W-WALL*2,w:72,t:1.2,dmg:dmg*1.3})}
+  else if(e.type==='rusalka'){
+    // a whirlpool opens under the hero: run, or dash out
+    Z({kind:'circle',x:p.x,y:p.y,r:150,t:1.6,dmg:dmg*1.5})}
+  else if(e.type==='koschei'){
+    // bones rise everywhere but in two gaps
+    const spots=[];for(let i=0;i<2;i++){let s;for(let j=0;j<30;j++){const a=rng()*TAU,r=rand(150,280);s={x:clamp(p.x+Math.cos(a)*r,WALL+80,W-WALL-80),y:clamp(p.y+Math.sin(a)*r,WALL+80,H-WALL-80),r:70};if(!obstacles.some(o=>s.x>o.x-40&&s.x<o.x+o.w+40&&s.y>o.y-40&&s.y<o.y+o.h+40))break}spots.push(s)}
+    Z({kind:'room',spots,t:2.2,dmg:dmg*1.6})}
+  else if(e.type==='licho'){
+    // two big evil eyes, one on the hero and one beside; then two more where the hero went
+    for(let i=0;i<4;i++){const a=rng()*TAU,o=i%2?160:0;Z({kind:'circle',x:p.x+Math.cos(a)*o,y:p.y+Math.sin(a)*o,r:105,t:1.2,delay:i<2?0:.85,follow:i===2,dmg:dmg*1.5})}}
+  else if(e.type==='smok'){
+    // a beat of his wings throws back everything around him, and fire follows the hero
+    Z({kind:'circle',x:e.x,y:e.y,r:180,t:1.1,dmg:dmg*1.4});const a=Math.atan2(p.y-e.y,p.x-e.x);Z({kind:'lane',x:e.x,y:e.y,a,len:W*1.2,w:80,t:1.3,dmg:dmg*1.5})}
 }
 function drawDangers(){
   const now=performance.now();

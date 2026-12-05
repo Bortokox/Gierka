@@ -149,7 +149,7 @@ test('the run summary counts damage, kills and levels',async({go})=>{
     const e=makeEnemy('grunt',300,300);enemies.push(e);hit(e,1e6,0,0,0);damagePlayer(10,'archer');nextLevel();
     player.inv=0;player.d.dodge=0;player.fortune=0;player.devilLife=false;damagePlayer(1e7,'brute');
     return{tiles:[...overlay.querySelectorAll('.tile b')].map(b=>b.textContent),bars:overlay.querySelectorAll('.hpc .bar').length}});
-  eq(r.bars,2,'two levels charted');eq(r.tiles.length,6,'six tiles');
+  eq(r.bars,2,'two levels charted');eq(r.tiles.length,7,'seven tiles, with the calling');
 });
 
 // ---------------------------------------------------------------- phones
@@ -260,7 +260,7 @@ test('weapon feel: a sword hit pauses the action for a moment, and bosses can be
     return{stop,kb:b.kvx}});
   ok(r.stop>=.04,'hit-stop after a sword hit: '+r.stop);ok(r.kb>=90,'a critical hit pushes a boss back: '+r.kb);
 });
-test('callings: picked on the title screen, each changes the hero, and the daily dungeon always sends a Wanderer',async({go,pg})=>{
+test('callings: picked on the title screen, each changes the hero, and the daily dungeon sends today\'s calling',async({go,pg})=>{
   await go(()=>{for(const k in CALL_NEED)CALL_NEED[k]=()=>true;setState('title')});await pg.click('[data-call=warrior]');
   const w=await go(()=>{newGame(false);const base=derived(player.stats).maxHp;return{c:player.calling,str:player.stats.str,wpn:player.weapon,hp:player.d.maxHp,base,saved:localStorage.getItem('gierka_calling'),on:document.querySelector('[data-call=warrior]')}});
   eq(w.c,'warrior','calling');eq(w.str,2,'+1 Strength');eq(w.wpn,0,'sword');ok(w.hp>w.base,'more health');eq(w.saved,'warrior','remembered');
@@ -272,7 +272,7 @@ test('callings: picked on the title screen, each changes the hero, and the daily
   const rb=await go(()=>{setCalling('runeblade');newGame(false);setState('play');const ws=[player.weapon];cycleWeapon(1);ws.push(player.weapon);cycleWeapon(1);ws.push(player.weapon);
     player.lastHitW=0;player.comboWin=1;setWeapon(2);return{ws,combo:player.combo}});
   eq(rb.ws,[0,2,0],'runeblade cycles sword and magic');eq(rb.combo,2,'sword then magic is a combo');
-  eq(await go(()=>{newGame(true);return player.calling}),'wanderer','daily dungeon is always a Wanderer');
+  eq(await go(()=>{newGame(true);return[player.calling===dailyCalling(),CALLS[dailyCalling()]!=null]}),[true,true],"the daily dungeon sends today's calling");
   const res=await go(()=>{setCalling('warrior');newGame(false);setState('play');saveRun();const c0=player.calling;player=newPlayer();resumeRun();return[c0,player.calling,player.stats.str]});
   eq(res,['warrior','warrior',2],'a resumed run keeps its calling');
 });
@@ -388,9 +388,14 @@ test('deadly boss attacks: every boss marks the floor, then strikes the hero who
     danger({kind:'circle',x:player.x+300,y:player.y,r:60,t:.2,dmg:50,c:'255,0,0',owner:e});const hp=player.hp;for(let i=0;i<40;i++)updateDangers(1/60);
     out.safe=hp-player.hp;
     danger({kind:'circle',x:player.x,y:player.y,r:60,t:.2,dmg:50,c:'255,0,0',owner:e});e.dead=true;for(let i=0;i<40;i++)updateDangers(1/60);out.ownerDead=hp-player.hp;
+    out.second={};
+    for(const type of['boss','giant','rusalka','koschei','licho','smok']){newGame(false);setState('play');enemies=[];player.d.dodge=0;player.hp=player.d.maxHp=1e5;
+      const b=makeEnemy(type,player.x+300,player.y);b.wounded=true;enemies.push(b);b.deadlyT=0;deadlyTick(b,1/60);const n=dangers.length,hp0=player.hp;
+      for(let i=0;i<300&&dangers.length;i++){player.inv=0;updateDangers(1/60)}const hit=hp0-player.hp;b.deadlyT=0;deadlyTick(b,1/60);const back=dangers.length;dangers=[];out.second[type]={n,hit,back,alt:b.alt}}
     return out});
   for(const k of['boss','giant','rusalka','koschei','licho','smok','marzanna','marzanna2']){ok(r[k].n>0,k+' marks the floor');ok(r[k].lost>0,k+' strikes the hero: '+r[k].lost);eq(r[k].left,0,k+' zones clear')}
-  eq(r.safe,0,'outside the zone is safe');eq(r.ownerDead,0,'a dead boss strikes no more');
+  eq(r.safe,0,'outside the zone is safe');
+  for(const k in r.second){ok(r.second[k].n>0&&r.second[k].hit>0,k+': the second attack marks the floor and strikes: '+JSON.stringify(r.second[k]));ok(r.second[k].back>0&&r.second[k].alt===false,k+' alternates back to the first')}eq(r.ownerDead,0,'a dead boss strikes no more');
   const h=await go(()=>{lsDel('gierka_deadly');newGame(false);setState('play');enemies=[];const e=makeEnemy('giant',200,200);enemies.push(e);e.deadlyT=0;deadlyTick(e,1/60);
     const shown=!tipEl.hidden&&tipEl.textContent.includes('Domowik');for(let i=0;i<420;i++)updateDangers(1/60);const gone=tipEl.hidden;
     tipEl.hidden=true;dangers=[];e.deadlyT=0;deadlyTick(e,1/60);const again=!tipEl.hidden;
@@ -404,6 +409,28 @@ test('many enemy shots are drawn in one go, and the count is capped',async({go})
     const orig=CanvasRenderingContext2D.prototype.drawImage;let calls=0;CanvasRenderingContext2D.prototype.drawImage=function(...a){calls++;return orig.apply(this,a)};
     draw();CanvasRenderingContext2D.prototype.drawImage=orig;return{n,calls,clear:shotPx.every(v=>v===0)}});
   ok(r.n<=351,'enemy shots capped: '+r.n);ok(r.calls<80,'one draw for all the shots, '+r.calls+' image draws in the frame');ok(r.clear,'the shot buffer is cleared after drawing');
+});
+
+test('callings in the records: the Chronicle by calling, a star for each calling that closed the gate, the daily calling, What\'s new and Lighter effects',async({go,pg})=>{
+  const r=await go(()=>{for(const k in CALL_NEED)CALL_NEED[k]=()=>true;const out={};
+    calling='archer';newGame(false);setState('play');level=31;chronRecord(true);out.star=callWon('archer');out.other=callWon('mage');out.ach=!!ach.call_archer;
+    for(const k of Object.keys(CALLS))if(k!=='archer'){calling=k;newGame(false);level=31;chronRecord(true)}out.all=!!ach.callings_all;
+    calling='mage';newGame(false);level=7;chronRecord(false);out.mage=chron.tot.calls.mage;out.lastCall=chron.runs[0].call;
+    openChronicle();out.chron=overlay.textContent.includes('By calling')&&overlay.innerHTML.includes('Archer ★');
+    setState('title');out.btn=overlay.querySelector('[data-call=archer]').textContent.includes('★');out.daily=overlay.querySelector('[data-act=daily]').textContent.includes(CALLS[dailyCalling()].name);
+    out.days=new Set(['2026-01-01','2026-01-02','2026-01-03','2026-01-04','2026-01-05','2026-01-06','2026-01-07','2026-01-08'].map(d=>Object.keys(CALLS)[hashStr('call'+d)%6])).size;
+    return out});
+  ok(r.star&&!r.other&&r.ach,'closing the gate as an Archer earns its star and achievement');ok(r.all,'all six earn Every road home');
+  eq([r.mage.runs,r.mage.wins,r.mage.best],[2,1,31],'the Chronicle counts runs, gates and best level per calling');eq(r.lastCall,'mage','each run remembers its calling');
+  ok(r.chron,'the Chronicle has a By calling table with stars');ok(r.btn,'the title button shows the star');ok(r.daily,"the daily button names today's calling");ok(r.days>=3,'the daily calling changes from day to day: '+r.days);
+  // What's new: only for players who have played before, once
+  const n=await go(()=>{lsDel('gierka_news');setState('title');const shown=!!overlay.querySelector('.news');overlay.querySelector('[data-news]').click();return{shown,after:!!overlay.querySelector('.news'),v:lsNum('gierka_news')===NEWS_V}});
+  ok(n.shown&&!n.after&&n.v,"What's new shows once, then goes");
+  await pg.evaluate(()=>{localStorage.clear()});await pg.reload();await pg.waitForTimeout(300);
+  ok(await go(()=>!overlay.querySelector('.news')),"a brand-new player gets no What's new");
+  // Lighter effects
+  const l=await go(()=>{openSettings();overlay.querySelector('[data-set=lite]').click();const on=lowFx&&SET.lite;overlay.querySelector('[data-set=lite]').click();return{on,off:!lowFx&&!SET.lite}});
+  ok(l.on&&l.off,'Lighter effects switches the light mode on and off');
 });
 
 // ---------------------------------------------------------------- runner

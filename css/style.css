@@ -175,3 +175,8 @@ body.bigtext #overlay{zoom:1.2}body.bigtext #tip{zoom:1.15}
 #saverow{flex-wrap:wrap}#saverow .sharebox{flex-basis:100%;max-width:none;margin-top:6px}#saverow>.btn{margin-top:6px}#saverow .savemsg{flex-basis:100%;margin:6px 0 0;font-size:13px}
 #overlay.later{opacity:0}#overlay{transition:opacity .35s}
 .keybind{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:560px}.keybind .btn{padding:6px 10px;font-size:13px}.keybind small{color:var(--dim);font-weight:500;margin-right:4px}#keyrow{flex-wrap:wrap}
+/* What's new, once per version on the title screen */
+#overlay .news{max-width:560px;width:100%;margin:2px auto 10px;padding:10px 14px;text-align:left;background:linear-gradient(#2a2216ee,#1a1510ee);border:2px solid #b8955a;border-radius:10px}
+#overlay .news b{font:400 16px 'Ruslan Display',Cinzel,serif;color:#ffd45e}#overlay .news ul{margin:6px 0 8px;padding-left:18px;font-size:13px;color:var(--ink)}#overlay .news li{margin:3px 0}
+#overlay .news .btn{padding:6px 14px;font-size:13px}
+#overlay p.cnote{font-size:12px;color:var(--dim);margin:-4px 0 6px}
