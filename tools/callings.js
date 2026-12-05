@@ -2,7 +2,7 @@
 // and prints how deep each got on average and how many closed the gate. Needs Node and Playwright.
 //   node tools/callings.js [runs per row=8] [difficulty=hero] [pages=4]
 const path=require('path'),{chromium}=require('playwright');
-const ROWS=[['wanderer','str'],['warrior','str'],['wanderer','dex'],['archer','dex'],['volkhv','dex'],['wanderer','mag'],['mage','mag'],['runeblade','mag']];
+const ROWS=[['wanderer','str'],['warrior','str'],['wanderer','dex'],['archer','dex'],['volkhv','dex'],['wanderer','mag'],['mage','mag'],['runeblade','mag'],['runeblade','str'],['volkhv','mag']];
 (async()=>{
   const runs=+process.argv[2]||8,diffK=process.argv[3]||'hero',nPages=+process.argv[4]||4;
   const b=await chromium.launch(),jobs=[];for(const r of ROWS)for(let i=0;i<runs;i++)jobs.push(r);

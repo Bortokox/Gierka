@@ -113,7 +113,7 @@ const BOOK=[
   ['Ways and feasts',[
     ['c_warrior','Warrior','A child of the smithy, raised on hammer blows and black bread. Warriors go down the stairs first and come up last.','The sword only. Every eighth hit readies a burning mastery swing.','Choose this calling on the title screen to meet it.'],
     ['c_archer','Archer','Born in the forest, where you eat only what you can hit from far away.','The bow only. Arrows go through one more enemy; every eighth hit readies a pinning shot.','Choose this calling on the title screen to meet it.'],
-    ['c_mage','Mage','A student of the volkhvs who never finished, and left with the books.','Magic only. More mana, faster; every eighth hit readies a free, stronger blast.','Choose this calling on the title screen to meet it.'],
+    ['c_mage','Mage','A student of the volkhvs who never finished, and left with the books.','Magic only. Every eighth hit readies a free blast.','Choose this calling on the title screen to meet it.'],
     ['c_runeblade','Runeblade','A smith who carved Swarog\'s runes into the blade, and found that the blade listened.','Sword and magic, with combos between the two.','Close the gate of Nawia, then choose this calling to meet it.'],
     ['c_volkhv','Volkhv','The old pagan priests and sorcerers of the forest, who spoke with the gods and shot like hunters.','Bow and magic, with combos between the two.','Close the gate of Nawia, then choose this calling to meet it.'],
     ['f_kupala','Kupala Night','The shortest night of the year, when the fern blooms once and the bold go into the forest to find it.','On June 23 and 24 the fern flower blooms on one floor. It gives +1 to every stat.','It comes on the shortest night of the year.'],
@@ -164,7 +164,7 @@ if(PL){const P={
   Object.assign(P,{
   c_warrior:['Wojownik','Dziecko kuźni, wychowane na uderzeniach młota i czarnym chlebie. Wojownicy schodzą po schodach pierwsi, a wracają ostatni.','Tylko miecz. Co ósme trafienie szykuje płonące cięcie mistrzowskie.','Wybierz to powołanie na ekranie tytułowym, by je poznać.'],
   c_archer:['Łucznik','Urodzony w lesie, gdzie je się tylko to, co trafi się z daleka.','Tylko łuk. Strzały przebijają jednego wroga więcej; co ósme trafienie szykuje strzał przyszpilający.','Wybierz to powołanie na ekranie tytułowym, by je poznać.'],
-  c_mage:['Mag','Uczeń wołchwów, który nigdy nie skończył nauki i odszedł z księgami.','Tylko magia. Więcej many, szybciej; co ósme trafienie szykuje darmowy, silniejszy czar.','Wybierz to powołanie na ekranie tytułowym, by je poznać.'],
+  c_mage:['Mag','Uczeń wołchwów, który nigdy nie skończył nauki i odszedł z księgami.','Tylko magia. Co ósme trafienie szykuje darmowy czar.','Wybierz to powołanie na ekranie tytułowym, by je poznać.'],
   c_runeblade:['Runomistrz','Kowal, który wyrył w ostrzu runy Swaroga i odkrył, że ostrze słucha.','Miecz i magia, z kombo między nimi.','Zamknij bramę Nawii, a potem wybierz to powołanie, by je poznać.'],
   c_volkhv:['Wołchw','Dawni pogańscy kapłani i czarownicy lasu, którzy rozmawiali z bogami i strzelali jak myśliwi.','Łuk i magia, z kombo między nimi.','Zamknij bramę Nawii, a potem wybierz to powołanie, by je poznać.'],
   f_kupala:['Noc Kupały','Najkrótsza noc w roku, gdy paproć kwitnie raz, a śmiali idą do lasu jej szukać.','23 i 24 czerwca na jednym piętrze kwitnie kwiat paproci. Daje +1 do każdej cechy.','Przychodzi w najkrótszą noc roku.'],

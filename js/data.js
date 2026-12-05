@@ -107,7 +107,7 @@ const RELICS={
   quiver:{name:"Leshy's Quiver",g:'LQ',c:'#9df59d',max:1,call:'archer',desc:()=>'Arrows deal 35% more damage to enemies far away. Archers only.'},
   mortar:{name:"Herbalist's Mortar",g:'HM',c:'#7d9bff',max:1,call:'mage',desc:()=>'Healing herbs also fill your mana, and magic kills sometimes leave a herb. Mages only.'},
   wax:{name:"Volkhv's Wax",g:'VW',c:'#c8a0ff',max:1,call:'volkhv',desc:()=>'Cleared rooms give 2 fortune instead of 1, and you dodge 5% more often. Volkhvs only.'},
-  rune:{name:'Runestone of Swarog',g:'RS',c:'#ff9a3c',max:1,call:'runeblade',desc:()=>'Sword hits restore 2 mana, and arcane blasts deal 20% more damage. Runeblades only.'},
+  rune:{name:'Runestone of Swarog',g:'RS',c:'#ff9a3c',max:1,call:'runeblade',desc:()=>'Sword hits restore 1 mana, and arcane blasts deal 10% more damage. Runeblades only.'},
   // boss relics: dropped by bosses, strong, each with a drawback
   witch:{name:"Witch's Brew",g:'WB',c:'#9dff6a',max:1,boss:true,desc:()=>'Arcane blasts leave a poison cloud for 3 seconds. Drawback: 25% less max mana.'},
   club:{name:"Giant's Club",g:'GC',c:'#c8a878',max:1,boss:true,desc:()=>'+60% sword damage and 40% more sword reach. Drawback: 50% less bow damage.'},
@@ -121,7 +121,7 @@ if(PL)for(const[id,name,desc]of[
   ['quiver','Kołczan Leszego',()=>'Strzały zadają o 35% więcej obrażeń dalekim wrogom. Tylko dla łuczników.'],
   ['mortar','Moździerz zielarza',()=>'Lecznicze zioła napełniają też manę, a zabójstwa magią czasem zostawiają zioło. Tylko dla magów.'],
   ['wax','Wosk wołchwa',()=>'Oczyszczone komnaty dają 2 fortuny zamiast 1, a unikasz o 5% częściej. Tylko dla wołchwów.'],
-  ['rune','Kamień runiczny Swaroga',()=>'Trafienia mieczem przywracają 2 many, a wybuchy czaru zadają o 20% więcej obrażeń. Tylko dla runomistrzów.'],
+  ['rune','Kamień runiczny Swaroga',()=>'Trafienia mieczem przywracają 1 many, a wybuchy czaru zadają o 10% więcej obrażeń. Tylko dla runomistrzów.'],
   ['split','Strzały Trzygłowa',n=>`Każdy strzał z łuku wypuszcza ${1+2*n} strzał wachlarzem.`],
   ['ricochet','Lotki kruka',n=>`Strzały po trafieniu odbijają się do ${n} ${plN(n,'kolejnego wroga','kolejnych wrogów','kolejnych wrogów')}.`],
   ['wave','Ostrze Dadźboga',n=>`Cięcia miecza wypuszczają przebijającą falę, która zadaje ${50*n}% obrażeń miecza.`],

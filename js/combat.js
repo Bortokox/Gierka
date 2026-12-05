@@ -34,8 +34,8 @@ function hit(e,base,kx,ky,src,pure){
   if(e.shockT>0)dmg*=1+.15*Math.max(1,R('shock'));
   if(e.type==='koschei'&&hunt===4)dmg*=1.5;
   if(p.bardBoss&&isBoss(e))dmg*=1.15;
-  if(src===0&&R('rune'))p.mana=Math.min(p.d.maxMana,p.mana+2);
-  if(src===2&&R('rune'))dmg*=1.2;
+  if(src===0&&R('rune'))p.mana=Math.min(p.d.maxMana,p.mana+1);
+  if(src===2&&R('rune'))dmg*=1.1;
   if(src===1&&R('quiver')&&Math.hypot(e.x-p.x,e.y-p.y)>220)dmg*=1.35;
   dmg*=feudMult(e)*eliteArmor(e,src);
   const warded=e.type==='koschei'&&e.shieldT>0&&src!==0&&!pure;if(warded)dmg*=.2;
@@ -154,7 +154,7 @@ function attack(){
     else if(p.mana<MANA_COST){p.cd=.3;addText(p.x,p.y-24,tr('Not enough mana','Za mało many'),'#7d9bff',13);Sfx.play('nomana');return}
     else p.mana-=MANA_COST;p.cd=.6/(1+p.stats.mag*.03);Sfx.play('cast');
     const tgt=Math.max(40,Math.hypot(mouse.x-p.x,mouse.y-p.y));
-    projs.push({owner:'p',type:'orb',x:p.x+ca*18,y:p.y+sa*18,vx:ca*430,vy:sa*430,r:combo&&solo()?11:8,dmg:d.spellDmg*(combo&&solo()?1.3:1),maxTrav:tgt,trav:0,life:3});
+    projs.push({owner:'p',type:'orb',x:p.x+ca*18,y:p.y+sa*18,vx:ca*430,vy:sa*430,r:combo&&solo()?11:8,dmg:d.spellDmg,maxTrav:tgt,trav:0,life:3});
   }
 }
 function explode(x,y,mult=1,echo=false){

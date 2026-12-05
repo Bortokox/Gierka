@@ -5,19 +5,19 @@
 'use strict';
 const CALLS={
   wanderer:{name:'Wanderer',c:'#e8dcc0',weapons:[0,1,2],desc:'Sword, bow and magic, chained into combos: the hero of the old tales'},
-  warrior:{name:'Warrior',c:'#ff8a6a',weapons:[0],stats:['str'],desc:'The sword only. +1 Strength, 10% more health. Every eighth hit readies a burning mastery swing'},
+  warrior:{name:'Warrior',c:'#ff8a6a',weapons:[0],stats:['str'],desc:'The sword only. +1 Strength, 25% more health and sword damage. Every eighth hit readies a burning mastery swing'},
   archer:{name:'Archer',c:'#9df59d',weapons:[1],stats:['dex'],desc:'The bow only. +1 Dexterity, arrows go through one more enemy. Every eighth hit readies a pinning mastery shot'},
-  mage:{name:'Mage',c:'#7d9bff',weapons:[2],stats:['mag'],desc:'Magic only. +1 Magic, 20% more mana, mana returns 25% faster. Every eighth hit readies a free, stronger mastery blast'},
-  runeblade:{name:'Runeblade',c:'#ff9a3c',weapons:[0,2],stats:['str','mag'],desc:'Sword and magic. +1 Strength and +1 Magic. Combos: magic then sword, sword then magic'},
-  volkhv:{name:'Volkhv',c:'#c8a0ff',weapons:[1,2],stats:['dex','mag'],desc:'Bow and magic, a forest sorcerer. +1 Dexterity and +1 Magic. Combos: bow then magic, magic then bow'}
+  mage:{name:'Mage',c:'#7d9bff',weapons:[2],stats:['mag'],desc:'Magic only. +1 Magic, but 20% less health. Every eighth hit readies a free mastery blast'},
+  runeblade:{name:'Runeblade',c:'#ff9a3c',weapons:[0,2],stats:['str'],desc:'Sword and magic. +1 Strength, 5% less health. Combos: magic then sword, sword then magic'},
+  volkhv:{name:'Volkhv',c:'#c8a0ff',weapons:[1,2],stats:['dex'],desc:'Bow and magic, a forest sorcerer. +1 Dexterity, 5% less health. Combos: bow then magic, magic then bow'}
 };
 if(PL)for(const[k,name,desc]of[
   ['wanderer','Wędrowiec','Miecz, łuk i magia, łączone w kombo: bohater ze starych opowieści'],
-  ['warrior','Wojownik','Tylko miecz. +1 do Siły, 10% więcej zdrowia. Co ósme trafienie szykuje płonące cięcie mistrzowskie'],
+  ['warrior','Wojownik','Tylko miecz. +1 do Siły, 25% więcej zdrowia i obrażeń od miecza. Co ósme trafienie szykuje płonące cięcie mistrzowskie'],
   ['archer','Łucznik','Tylko łuk. +1 do Zręczności, strzały przebijają jednego wroga więcej. Co ósme trafienie szykuje mistrzowski strzał przyszpilający'],
-  ['mage','Mag','Tylko magia. +1 do Magii, 20% więcej many, mana wraca o 25% szybciej. Co ósme trafienie szykuje darmowy, silniejszy czar mistrzowski'],
-  ['runeblade','Runomistrz','Miecz i magia. +1 do Siły i +1 do Magii. Kombo: magia, potem miecz; miecz, potem magia'],
-  ['volkhv','Wołchw','Łuk i magia, leśny czarownik. +1 do Zręczności i +1 do Magii. Kombo: łuk, potem magia; magia, potem łuk']])Object.assign(CALLS[k],{name,desc});
+  ['mage','Mag','Tylko magia. +1 do Magii, ale 20% mniej zdrowia. Co ósme trafienie szykuje darmowy czar mistrzowski'],
+  ['runeblade','Runomistrz','Miecz i magia. +1 do Siły, 5% mniej zdrowia. Kombo: magia, potem miecz; miecz, potem magia'],
+  ['volkhv','Wołchw','Łuk i magia, leśny czarownik. +1 do Zręczności, 5% mniej zdrowia. Kombo: łuk, potem magia; magia, potem łuk']])Object.assign(CALLS[k],{name,desc});
 // Each calling opens with a milestone in this browser. The mixed ones open once the gate has been closed.
 const CALL_NEED={warrior:()=>best>=5,archer:()=>chron.tot.kills>=300,mage:()=>best>=10,runeblade:()=>sealedBefore()>0,volkhv:()=>sealedBefore()>0};
 const CALL_HOW={warrior:['Reach level 5 to unlock','Dotrzyj do poziomu 5, by odblokować'],archer:['Slay 300 enemies across all runs to unlock','Pokonaj 300 wrogów we wszystkich wyprawach, by odblokować'],
@@ -47,9 +47,10 @@ function applyCalling(){const p=player,k=daily?'wanderer':callNow(),c=CALLS[k];p
 // Called from recalc, on the freshly derived stats.
 function callingMods(d){
   const k=CALL();
-  if(k==='warrior'){d.maxHp*=1.1}
+  if(k==='warrior'){d.maxHp*=1.25;d.swordDmg*=1.25}
   else if(k==='archer'){d.pierce+=1}
-  else if(k==='mage'){d.maxMana=Math.round(d.maxMana*1.2);d.manaRegen*=1.25}
+  else if(k==='mage')d.maxHp*=.8;
+  else if(k==='runeblade'||k==='volkhv')d.maxHp*=.95;
   d.maxHp=Math.round(d.maxHp);
 }
 const herbHeal=()=>1;

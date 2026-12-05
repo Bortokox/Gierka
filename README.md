@@ -68,13 +68,13 @@ Menus and choice screens are tapped like buttons.
 | Calling | Weapons | Gift |
 |---|---|---|
 | **Wanderer** | sword, bow and magic | combos: hit with one weapon, then switch to the next |
-| **Warrior** | sword only | +1 Strength, 10% more health |
+| **Warrior** | sword only | +1 Strength, 25% more health and sword damage |
 | **Archer** | bow only | +1 Dexterity, arrows go through one more enemy |
-| **Mage** | magic only | +1 Magic, 20% more mana, mana returns 25% faster |
-| **Runeblade** | sword and magic | +1 Strength and +1 Magic; combos between the two |
-| **Volkhv** | bow and magic | +1 Dexterity and +1 Magic; combos between the two |
+| **Mage** | magic only | +1 Magic, but 20% less health |
+| **Runeblade** | sword and magic | +1 Strength, 5% less health; combos between the two |
+| **Volkhv** | bow and magic | +1 Dexterity, 5% less health; combos between the two |
 
-A one-weapon calling can't switch weapons and has no combos. Instead, every eighth hit with its weapon readies a **mastery strike**: the combo strike of that weapon (a burning swing, a pinning shot, or a free blast that hits 30% harder). The Runeblade and the Volkhv chain combos between their two weapons, in either order. The Kikimora never comes for a one-weapon hero, and relics that only help a weapon the calling can't use are not offered.
+A one-weapon calling can't switch weapons and has no combos. Instead, every eighth hit with its weapon readies a **mastery strike**: the combo strike of that weapon (a burning swing, a pinning shot, or a free blast). The Runeblade and the Volkhv chain combos between their two weapons, in either order. The Kikimora never comes for a one-weapon hero, and relics that only help a weapon the calling can't use are not offered.
 
 The choice is remembered. The daily dungeon always sends a Wanderer, so everyone plays the same game.
 
@@ -87,10 +87,10 @@ Each calling except the Wanderer also has a relic that only it can find, offered
 | **Smith's Anvil** | Warrior | +15% sword damage, and sword hits stagger ordinary enemies for a moment |
 | **Leshy's Quiver** | Archer | Arrows deal 35% more damage to enemies far away |
 | **Herbalist's Mortar** | Mage | Healing herbs also fill your mana, and magic kills sometimes leave a herb |
-| **Runestone of Swarog** | Runeblade | Sword hits restore 2 mana, and spells deal 20% more damage |
+| **Runestone of Swarog** | Runeblade | Sword hits restore 1 mana, and spells deal 10% more damage |
 | **Volkhv's Wax** | Volkhv | Cleared rooms give 2 fortune instead of 1, and you dodge 5% more often |
 
-In bot tests (`node tools/callings.js`, 50 runs per row on Hero), the one-weapon callings get deeper than a Wanderer played by the same bot. The bot never switches weapons, so it gets nothing from the Wanderer's combos or from relics for its other weapons. Given the same conditions, the Wanderer bot comes within about four to six levels of the Warrior and the Archer, and within one level of the Mage.
+In bot tests (`node tools/callings.js`, 80 runs per row on Hero), every calling on its best build reaches an average level between 28 and 31, about the same as the Wanderer (29.5); the gap is within the bot's run-to-run noise. The bot uses combos, chases the Kikimora and picks relics for its own weapon, like a player would. The Runeblade and Volkhv do best with a Magic build.
 
 **The practice yard.** From the village, the practice yard has three straw dummies that never fall and a damage-per-second meter. Your hero has your current calling and +3 to every stat, cannot die, and nothing is saved or recorded. Esc or *Leave the yard* on the pause screen goes back to the village.
 
