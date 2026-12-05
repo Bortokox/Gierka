@@ -3,12 +3,11 @@
 
 // ---------- the family line: each new hero is the heir of the last one ----------
 const HOUSES=['Wilk','Sokół','Dąb','Mróz','Grom','Kruk','Jastrząb','Lis','Niedźwiedź','Żuraw','Kowal','Bartnik'];
-let fam=null;try{fam=JSON.parse(localStorage.getItem('gierka_family')||'null')}catch(e){}
+let fam=lsJSON('gierka_family',null);
 if(!fam||!fam.house)fam={house:HOUSES[Math.floor(Math.random()*HOUSES.length)],gen:0,parent:null,killers:[],feud:null};
-const saveFam=()=>{try{localStorage.setItem('gierka_family',JSON.stringify(fam))}catch(e){}};
+const saveFam=()=>{lsSet('gierka_family',fam)};
 // The house name after 'rodu' in Polish: ród Wilka, ród Dębu.
 const HOUSE_GEN={Wilk:'Wilka',Sokół:'Sokoła',Dąb:'Dębu',Mróz:'Mrozu',Grom:'Gromu',Kruk:'Kruka',Jastrząb:'Jastrzębia',Lis:'Lisa',Niedźwiedź:'Niedźwiedzia',Żuraw:'Żurawia',Kowal:'Kowala',Bartnik:'Bartnika'};
-const houseOf=h=>PL?'rodu '+(HOUSE_GEN[h]||h):'the House of '+h;
 const LINE={str:'the Strong',dex:'the Swift',mag:'the Wise',luk:'the Lucky'};
 
 // Called from newGame. Daily runs leave the family out, so everyone starts equal.

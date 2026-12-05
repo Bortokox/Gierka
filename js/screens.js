@@ -13,11 +13,12 @@ function setState(s){state=s;mouse.down=false;
   else if(s==='paused')overlay.innerHTML=`<h2>${tr('Paused','Pauza')}</h2>${proverb()}${statLine()}${comboList()}${fusionList()}${relicList()}<div class="fort"><button class="btn" data-act="resume">${tr('Resume','Wznów')}</button>${practice?`<button class="btn alt" data-act="leave-yard">${tr('Leave the yard','Opuść plac')}</button>`:''}<button class="btn alt" data-act="book">${tr('The Book','Księga')}</button><button class="btn alt" data-act="settings">${tr('Settings','Ustawienia')}</button><button class="btn alt" data-act="full">${fullTxt()}</button></div><p>${tr('Your run is saved each time you step through a door.','Wyprawa zapisuje się za każdym razem, gdy przechodzisz przez drzwi.')}</p>`;
   else if(s==='dead'){
     Sfx.play('dead');deathReplay();domDeath();clearRun();chronRecord(false);
-    if(level>best){best=level;try{localStorage.setItem('gierka_best',best)}catch(e){}}
-    const p=player,earned=Math.round((p.sealed?Math.max(0,level-GATE_LEVEL)*5:level*3+p.bosses*15+p.secrets*8+(p.legend?100:0))*D().silver);vil.silver+=earned;saveVil();
-    if(!p.sealed){const graves=loadGraves();graves.unshift({name:heroTitle(),level,killer:killerName(),legend:!!p.legend,gen:p.gen,diff:p.diff});familyDeath();try{localStorage.setItem('gierka_graves',JSON.stringify(graves.slice(0,6)))}catch(e){}}
+    saveBest();
+    // past the gate, only the levels beyond it pay
+    const p=player;let earned;if(p.sealed){earned=Math.round(Math.max(0,level-GATE_LEVEL)*5*D().silver);vil.silver+=earned;saveVil()}else earned=earnSilver();
+    if(!p.sealed){addGrave({killer:killerName()});familyDeath()}
     let dline='';
-    if(daily){const db=Math.max(level,dailyBest());try{localStorage.setItem('gierka_daily_'+dailyKey,db)}catch(e){}dline=`<p style="color:#ffd45e">${tr('Daily dungeon','Loch dnia')} ${dailyKey} · ${tr('your best today: level','twój dzisiejszy rekord: poziom')} ${db}</p>${dailyBoard()}`}
+    if(daily){const db=saveDaily();dline=`<p style="color:#ffd45e">${tr('Daily dungeon','Loch dnia')} ${dailyKey} · ${tr('your best today: level','twój dzisiejszy rekord: poziom')} ${db}</p>${dailyBoard()}`}
     else saveGhost();
     overlay.innerHTML=`<h2>${tr('You have fallen',gv('Poległeś','Poległaś'))}</h2>${proverb()}${dline}${journal()}${runSummary()}<p style="color:#c9c4d6">${tr(`+${earned} silver for the village (you have ${vil.silver})`,`+${earned} srebra dla wioski (masz ${vil.silver})`)}</p>${relicRow()}<div class="fort"><button class="btn" data-act="again">${tr('Try again','Spróbuj ponownie')}</button><button class="btn alt" data-act="village">${tr('The village','Wioska')}</button><button class="btn alt" data-act="start">${daily?tr('Normal run','Zwykła wyprawa'):tr('New run','Nowa wyprawa')}</button></div><p>${daily?tr('Enter to try the daily dungeon again','Enter, by spróbować lochu dnia ponownie'):tr('Enter to try again','Enter, by spróbować ponownie')}</p>`;
   }

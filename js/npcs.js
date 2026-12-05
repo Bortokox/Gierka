@@ -50,8 +50,8 @@ if(PL)RIDDLES.splice(0,RIDDLES.length,
   ['Ma łoże, a nigdy nie śpi, ma usta, a nigdy nie je.','Rzeka','Studnia','Grób']);
 
 // ---------- the Domowik remembers you between runs ----------
-let dom={met:0,fed:0,grudge:0,deaths:0};try{Object.assign(dom,JSON.parse(localStorage.getItem('gierka_domowik')||'{}'))}catch(e){}
-const saveDom=()=>{try{localStorage.setItem('gierka_domowik',JSON.stringify(dom))}catch(e){}};
+let dom={met:0,fed:0,grudge:0,deaths:0};Object.assign(dom,lsJSON('gierka_domowik',{}));
+const saveDom=()=>{lsSet('gierka_domowik',dom)};
 function domDeath(){dom.deaths++;saveDom()}
 
 // ---------- appearance ----------

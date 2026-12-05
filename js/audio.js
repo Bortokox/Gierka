@@ -86,7 +86,7 @@ const Sfx={ac:null,out:null,noiseBuf:null,muted:false,last:{},
     }
   }
 };
-try{Sfx.muted=localStorage.getItem('gierka_muted')==='1'}catch(e){}
+Sfx.muted=lsGet('gierka_muted')==='1';
 // procedural folk music: a buzzing drone, a plucked melody in a folk mode, and a frame drum that joins in when the fight heats up
 const Music={on:true,bus:null,dr:null,step:0,next:0,inten:0,vol:-1,lastRoot:0,A:null,B:null,
   init(){const a=Sfx.ac;this.bus=a.createGain();this.bus.gain.value=0;this.bus.connect(a.destination);
@@ -127,12 +127,12 @@ const Music={on:true,bus:null,dr:null,step:0,next:0,inten:0,vol:-1,lastRoot:0,A:
   }
 };
 const muteBtn=document.getElementById('mute');
-function setMuted(m){Sfx.muted=m;muteBtn.textContent=tr('Sound: ','Dźwięk: ')+(m?tr('off','wył.'):tr('on','wł.'));try{localStorage.setItem('gierka_muted',m?'1':'0')}catch(e){}}
+function setMuted(m){Sfx.muted=m;muteBtn.textContent=tr('Sound: ','Dźwięk: ')+(m?tr('off','wył.'):tr('on','wł.'));lsSet('gierka_muted',m?'1':'0')}
 setMuted(Sfx.muted);
 muteBtn.addEventListener('click',()=>{Sfx.init();setMuted(!Sfx.muted);muteBtn.blur()});
 const musicBtn=document.getElementById('music');
-function setMusic(m){Music.on=m;musicBtn.textContent=tr('Music: ','Muzyka: ')+(m?tr('on','wł.'):tr('off','wył.'));try{localStorage.setItem('gierka_music',m?'1':'0')}catch(e){}}
-try{setMusic(localStorage.getItem('gierka_music')!=='0')}catch(e){setMusic(true)}
+function setMusic(m){Music.on=m;musicBtn.textContent=tr('Music: ','Muzyka: ')+(m?tr('on','wł.'):tr('off','wył.'));lsSet('gierka_music',m?'1':'0')}
+setMusic(lsGet('gierka_music')!=='0');
 musicBtn.addEventListener('click',()=>{Sfx.init();setMusic(!Music.on);musicBtn.blur()});
 addEventListener('pointerdown',()=>Sfx.init(),{capture:true});
 addEventListener('keydown',()=>Sfx.init(),{capture:true});

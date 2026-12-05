@@ -25,7 +25,7 @@ const CALL_HOW={warrior:['Reach level 5 to unlock','Dotrzyj do poziomu 5, by odb
 const callOpen=k=>!CALL_NEED[k]||CALL_NEED[k]();
 // Callings of an earlier version of the game, mapped to today's.
 const CALL_OLD={hunter:'archer',herbalist:'mage',seer:'wanderer'};
-let calling='wanderer';try{calling=localStorage.getItem('gierka_calling')||'wanderer'}catch(e){}
+let calling=lsGet('gierka_calling')||'wanderer';
 calling=CALL_OLD[calling]||calling;if(!CALLS[calling])calling='wanderer';
 const callNow=()=>CALLS[calling]&&callOpen(calling)?calling:'wanderer';
 const CALL=()=>{const k=(player&&player.calling)||'wanderer';return CALLS[k]?k:CALL_OLD[k]||'wanderer'};
@@ -33,7 +33,7 @@ const CALL=()=>{const k=(player&&player.calling)||'wanderer';return CALLS[k]?k:C
 const canUse=i=>CALLS[CALL()].weapons.includes(i);
 const solo=()=>CALLS[CALL()].weapons.length===1;
 function nextW(i,dir=1){const ws=CALLS[CALL()].weapons;if(ws.length===3)return(i+dir+3)%3;const j=ws.indexOf(i);return ws[((j<0?0:j+dir)%ws.length+ws.length)%ws.length]}
-function setCalling(k){if(!CALLS[k]||!callOpen(k))return;calling=k;try{localStorage.setItem('gierka_calling',k)}catch(e){}Sfx.play('select');setState('title')}
+function setCalling(k){if(!CALLS[k]||!callOpen(k))return;calling=k;lsSet('gierka_calling',k);Sfx.play('select');setState('title')}
 function callRow(){
   const locked=Object.keys(CALL_NEED).filter(k=>!callOpen(k)),how=k=>tr(...CALL_HOW[k]).replace(/,? (to unlock|by odblokować)$/,'').replace(/^./,c=>c.toLowerCase());
   return`<div class="diff calls"><span>${tr('Calling','Powołanie')}</span>${Object.entries(CALLS).map(([k,c])=>{const open=callOpen(k);return`<button class="btn alt${callNow()===k?' on':''}" data-call="${k}" style="--dc:${c.c}" ${open?'':`disabled title="${tr(...CALL_HOW[k])}"`}>${open?'':'🔒 '}${c.name}</button>`}).join('')}</div><p class="diffdesc">${CALLS[callNow()].desc}${locked.length?' · '+locked.map(k=>CALLS[k].name+': '+how(k)).join(' · '):''}</p>`;
@@ -53,7 +53,6 @@ function callingMods(d){
   else if(k==='runeblade'||k==='volkhv')d.maxHp*=.95;
   d.maxHp=Math.round(d.maxHp);
 }
-const herbHeal=()=>1;
 // One-weapon callings: every eighth hit readies the combo strike of their weapon (the mastery strike).
 function masteryHit(src){
   const p=player;if(!solo()||src!==p.weapon||(p.combo===p.weapon&&p.comboT>0))return;

@@ -1,5 +1,12 @@
 // Collision and enemy AI, including every boss.
 'use strict';
+// ---------- shared boss moves ----------
+// A ring of n shots (turned by off), a fan of 2k+1 shots around the angle a, minions that appear after a short warning,
+// and whether a charging enemy has hit the wall.
+const shotRing=(e,n,spd,dmg,c,off=0,r=5)=>{for(let i=0;i<n;i++)enemyShot(e,off+i*TAU/n,spd,dmg,c,r)};
+const shotFan=(e,k,step,spd,dmg,c,r=5,a=e.face)=>{for(let i=-k;i<=k;i++)enemyShot(e,a+i*step,spd,dmg,c,r)};
+const summon=(type,n,minD)=>{for(let i=0;i<n;i++){const pt=freePoint(minD);pending.push({x:pt.x,y:pt.y,type,t:.9,max:.9})}};
+const atWall=e=>e.x<=WALL+e.r+1||e.x>=W-WALL-e.r-1||e.y<=WALL+e.r+1||e.y>=H-WALL-e.r-1;
 // ---------- update ----------
 function resolve(o){
   for(const r of obstacles){const cx=clamp(o.x,r.x,r.x+r.w),cy=clamp(o.y,r.y,r.y+r.h),dx=o.x-cx,dy=o.y-cy,d2=dx*dx+dy*dy;
@@ -26,47 +33,47 @@ function updateEnemy(e,dt){
     if(e.phase==='chase'){chase();if(e.timer<=0){e.phase='windup';e.timer=.9;e.dir={x:dx/d,y:dy/d};Sfx.play('windup')}}
     else if(e.phase==='windup'){spd=0;if(e.timer<=0){e.phase='charge';e.timer=.6}}
     else if(e.phase==='charge'){vx=e.dir.x;vy=e.dir.y;spd=500*slow;burst(e.x,e.y,'#9dff6a',1,60,3);
-      if(e.timer<=0||e.x<=WALL+e.r+1||e.x>=W-WALL-e.r-1||e.y<=WALL+e.r+1||e.y>=H-WALL-e.r-1){
+      if(e.timer<=0||atWall(e)){
         e.phase='chase';e.timer=rand(2,3);e.cycle++;shake=Math.max(shake,6);Sfx.play('burst');
-        const n=10+Math.min(10,level),off=Math.random()*TAU;for(let i=0;i<n;i++)enemyShot(e,off+i*TAU/n,200,e.dmg*.4,'#9dff6a');
-        if(e.cycle%2===0)for(let i=0;i<2+Math.floor(level/5);i++){const p=freePoint(120);pending.push({x:p.x,y:p.y,type:'swarm',t:.9,max:.9})}
+        const n=10+Math.min(10,level),off=Math.random()*TAU;shotRing(e,n,200,e.dmg*.4,'#9dff6a',off);
+        if(e.cycle%2===0)summon('swarm',2+Math.floor(level/5),120)
       }}
   }else if(e.type==='giant'){
     e.timer-=dt;
     if(e.phase==='chase'){chase();if(e.timer<=0){e.phase='windup';e.timer=.8;Sfx.play('windup')}}
     else{spd=0;if(e.timer<=0){e.phase='chase';e.timer=rand(2.2,3.2);e.cycle++;shake=Math.max(shake,10);Sfx.play('burst');
       ring(e.x,e.y+e.r*.6,120,['255,230,190','200,168,120','120,90,60']);if(d<120+player.r)damagePlayer(e.dmg*.8,'giant');
-      const n=14+Math.min(10,Math.floor(level/2)),off=rng()*TAU;for(let i=0;i<n;i++)enemyShot(e,off+i*TAU/n,190,e.dmg*.45,'#c8a878');
-      if(e.cycle%2===0)for(let i=-1;i<=1;i++)enemyShot(e,e.face+i*.25,250,e.dmg*.8,'#8a8f7a',11)}}
+      const n=14+Math.min(10,Math.floor(level/2)),off=rng()*TAU;shotRing(e,n,190,e.dmg*.45,'#c8a878',off);
+      if(e.cycle%2===0)shotFan(e,1,.25,250,e.dmg*.8,'#8a8f7a',11)}}
   }else if(e.type==='rusalka'){
     e.timer-=dt;e.blinkCd-=dt;
     if(e.phase==='chase'){
       if(d>260||!e.los)chase();else if(d<160){vx=-dx/d;vy=-dy/d}else{vx=-dy/d*e.strafe;vy=dx/d*e.strafe;if(rng()<dt*.6)e.strafe*=-1}
       if(d<95&&e.blinkCd<=0){blink(e,240);e.blinkCd=2.4}
-      e.fireCd-=dt*slow;if(e.fireCd<=0&&e.los){for(let i=-2;i<=2;i++)enemyShot(e,e.face+i*.18,280,e.dmg*.55,'#6fd0e0');e.fireCd=rand(1.3,1.9);Sfx.play('eshot')}
+      e.fireCd-=dt*slow;if(e.fireCd<=0&&e.los){shotFan(e,2,.18,280,e.dmg*.55,'#6fd0e0');e.fireCd=rand(1.3,1.9);Sfx.play('eshot')}
       if(e.timer<=0){e.phase='windup';e.timer=.4;e.dir={x:dx/d,y:dy/d};Sfx.play('windup')}}
     else if(e.phase==='windup'){spd=0;if(e.timer<=0){e.phase='charge';e.timer=.4}}
     else{vx=e.dir.x;vy=e.dir.y;spd=620*slow;burst(e.x,e.y,'#6fd0e0',1,60,3);
-      if(e.timer<=0||e.x<=WALL+e.r+1||e.x>=W-WALL-e.r-1||e.y<=WALL+e.r+1||e.y>=H-WALL-e.r-1){e.phase='chase';e.timer=rand(2.5,3.5);Sfx.play('wave');for(let i=-3;i<=3;i++)enemyShot(e,e.face+i*.3,240,e.dmg*.5,'#6fd0e0')}}
+      if(e.timer<=0||atWall(e)){e.phase='chase';e.timer=rand(2.5,3.5);Sfx.play('wave');shotFan(e,3,.3,240,e.dmg*.5,'#6fd0e0')}}
   }else if(e.type==='koschei'){
     e.timer-=dt;e.shieldT-=dt;e.spiralT+=dt;
     if(d>320||!e.los)chase();else if(d<200){vx=-dx/d;vy=-dy/d}else{vx=-dy/d*e.strafe*.5;vy=dx/d*e.strafe*.5}
     if(e.shieldT>0)spd*=.4;
     e.fireCd-=dt;if(e.fireCd<=0){e.fireCd=.2;if(e.spiralT%4<2.2){e.spiralA+=.5;for(let k=0;k<2;k++)enemyShot(e,e.spiralA+k*Math.PI,200,e.dmg*.4,'#cfe8a0');Sfx.play('eshot')}}
     if(e.timer<=0){e.shieldT=2.6;e.timer=rand(5.5,7);e.cycle++;Sfx.play('block');addText(e.x,e.y-e.r-24,tr('WARDED','OSŁONA'),'#d2aaff',15);
-      if(enemies.length<8)for(let i=0;i<2;i++){const pt=freePoint(150);pending.push({x:pt.x,y:pt.y,type:'archer',t:.9,max:.9})}}
+      if(enemies.length<8)summon('archer',2,150)}
   }else if(e.type==='licho'){
     e.timer-=dt;
     if(e.phase==='slam'){spd=0;if(e.timer<=0){e.phase='chase';shake=Math.max(shake,9);Sfx.play('burst');ring(e.x,e.y,90,['240,200,255','200,120,255','120,60,180']);
-      if(d<90+player.r)damagePlayer(e.dmg,'licho');for(let i=0;i<12;i++)enemyShot(e,i*TAU/12,210,e.dmg*.5,'#e0a0ff')}}
+      if(d<90+player.r)damagePlayer(e.dmg,'licho');shotRing(e,12,210,e.dmg*.5,'#e0a0ff')}}
     else{
       if(d>220||!e.los)chase();else{vx=-dy/d*e.strafe*.7;vy=dx/d*e.strafe*.7;if(rng()<dt*.5)e.strafe*=-1}
       if(e.timer<=0){const roll=randi(1,6);e.timer=rand(2,2.8);addText(e.x,e.y-e.r-34,tr('ROLLS ','RZUT ')+roll,'#e0a0ff',18);Sfx.play('reel');
         if(roll===1){blink(e,70);e.phase='slam';e.timer=.6}
-        else if(roll===2){const off=rng()*TAU;for(let i=0;i<16;i++)enemyShot(e,off+i*TAU/16,200,e.dmg*.5,'#e0a0ff')}
-        else if(roll===3){for(let i=0;i<4;i++){const pt=freePoint(120);pending.push({x:pt.x,y:pt.y,type:'swarm',t:.9,max:.9})}}
+        else if(roll===2){const off=rng()*TAU;shotRing(e,16,200,e.dmg*.5,'#e0a0ff',off)}
+        else if(roll===3){summon('swarm',4,120)}
         else if(roll===4){const h=Math.round(e.maxHp*.08);e.hp=Math.min(e.maxHp,e.hp+h);addText(e.x,e.y-e.r-14,'+'+h,'#6be07a',16)}
-        else if(roll===5){for(let i=-4;i<=4;i++)enemyShot(e,e.face+i*.14,260,e.dmg*.5,'#e0a0ff')}
+        else if(roll===5){shotFan(e,4,.14,260,e.dmg*.5,'#e0a0ff')}
         else if(rng()<.5){player.jinxT=5;addText(player.x,player.y-36,tr('JINXED','URZECZONY'),'#e0a0ff',16);Sfx.play('lose')}
         else{pickups.push({x:e.x,y:e.y,type:'coin',t:15});addText(e.x,e.y-e.r-14,tr('fumbles a coin','gubi monetę'),'#ffd45e',13)}}}
   }else if(e.type==='marzanna'){
@@ -75,9 +82,9 @@ function updateEnemy(e,dt){
     if(!e.p2&&e.hp<e.maxHp*.5)marzannaWinter(e);
     if(d>300||!e.los)chase();else if(d<180){vx=-dx/d;vy=-dy/d}else{vx=-dy/d*e.strafe*.7;vy=dx/d*e.strafe*.7;if(rng()<dt*.5)e.strafe*=-1}
     if(d<100)player.chillT=Math.max(player.chillT,.4);
-    if(e.fireCd<=0&&e.los){const n=e.p2?3:2;for(let i=-n;i<=n;i++)enemyShot(e,e.face+i*.16,e.p2?300:260,e.dmg*.45,'#cfe8ff');e.fireCd=e.p2?rand(1,1.3):rand(1.4,1.8);Sfx.play('eshot')}
-    if(e.timer<=0){e.timer=e.p2?rand(3.5,4.5):rand(5,6);e.cycle++;const n=e.p2?24:18,off=rng()*TAU;for(let i=0;i<n;i++)enemyShot(e,off+i*TAU/n,180,e.dmg*.4,'#9fe8ff');ring(e.x,e.y,90,['235,250,255','160,220,255','110,180,240']);Sfx.play('frost');
-      if(e.cycle%2===0&&enemies.length<7)for(let i=0;i<2;i++){const pt=freePoint(150);pending.push({x:pt.x,y:pt.y,type:'upior',t:.9,max:.9})}
+    if(e.fireCd<=0&&e.los){const n=e.p2?3:2;shotFan(e,n,.16,e.p2?300:260,e.dmg*.45,'#cfe8ff');e.fireCd=e.p2?rand(1,1.3):rand(1.4,1.8);Sfx.play('eshot')}
+    if(e.timer<=0){e.timer=e.p2?rand(3.5,4.5):rand(5,6);e.cycle++;const n=e.p2?24:18,off=rng()*TAU;shotRing(e,n,180,e.dmg*.4,'#9fe8ff',off);ring(e.x,e.y,90,['235,250,255','160,220,255','110,180,240']);Sfx.play('frost');
+      if(e.cycle%2===0&&enemies.length<7)summon('upior',2,150)
       if(e.p2&&e.cycle%2)blink(e,rand(200,260))}
     if(e.p2&&Math.random()<.5)particles.push({x:rand(WALL,W-WALL),y:WALL,vx:rand(-30,10),vy:rand(80,140),life:3,max:3,c:'#e8f4ff',size:3});
   }else if(e.type==='ghost'||e.type==='upior'){
@@ -89,7 +96,7 @@ function updateEnemy(e,dt){
       if(!e.los||d>300)chase();else if(d<180){vx=-dx/d;vy=-dy/d}else{vx=-dy/d*e.strafe*.6;vy=dx/d*e.strafe*.6;if(rng()<dt*.5)e.strafe*=-1}
       e.fireCd-=dt*slow;if(e.fireCd<=0&&e.los){
         if(e.gw===1){enemyShot(e,e.face,380,e.dmg*.8,'#bfe6ff');e.fireCd=rand(.8,1.1);Sfx.play('bow')}
-        else{for(let i=-2;i<=2;i++)enemyShot(e,e.face+i*.2,230,e.dmg*.6,'#9fb4ff');e.fireCd=rand(1.6,2);Sfx.play('cast')}}}
+        else{shotFan(e,2,.2,230,e.dmg*.6,'#9fb4ff');e.fireCd=rand(1.6,2);Sfx.play('cast')}}}
   }else if(e.type==='hare'||e.type==='duck'||e.type==='kiki'){
     e.escT-=dt;e.timer-=dt;
     if(e.timer<=0){e.timer=rand(.35,.8);const a=Math.atan2(-dy,-dx)+rand(-1.2,1.2);e.dir={x:Math.cos(a),y:Math.sin(a)}}
@@ -100,7 +107,7 @@ function updateEnemy(e,dt){
     // the devil keeps his distance, throws hellfire and blinks around; he escapes with your soul if you are too slow
     e.escT-=dt;e.timer-=dt;e.fireCd-=dt*slow;
     if(d<160){vx=-dx/d;vy=-dy/d}else if(d>260)chase();else{vx=-dy/d*e.strafe;vy=dx/d*e.strafe}
-    if(e.fireCd<=0&&e.los){for(let i=-1;i<=1;i++)enemyShot(e,e.face+i*.22,260,e.dmg*.7,'#ff3b3b');e.fireCd=rand(1.1,1.6);Sfx.play('eshot')}
+    if(e.fireCd<=0&&e.los){shotFan(e,1,.22,260,e.dmg*.7,'#ff3b3b');e.fireCd=rand(1.1,1.6);Sfx.play('eshot')}
     if(e.timer<=0){e.timer=rand(2.5,3.5);blink(e,rand(170,240))}
     if(e.escT<=0){e.dead=true;burst(e.x,e.y,'#ff3b3b',30,220,4);addText(e.x,e.y-24,tr('Escaped!','Uciekł!'),'#ff6b5e',15);borutaEscaped();return}
   }else if(e.type==='smok'){
@@ -118,7 +125,7 @@ function updateEnemy(e,dt){
     else if(e.phase==='windup'){spd=0;if(e.timer<=0){e.phase='breath';e.timer=.9;e.cycle++;e.fireCd=0}}
     else if(e.phase==='breath'){spd=0;e.fireCd-=dt;
       if(e.fireCd<=0){e.fireCd=.18;for(let i=-3;i<=3;i++)enemyShot(e,e.face+i*.13+rand(-.04,.04),300,e.dmg*.45,'#ff7a3c',7);Sfx.play('flame')}
-      if(e.timer<=0){e.phase='chase';e.timer=rand(2,3);if(e.cycle%3===0){const n=18,off=rng()*TAU;for(let i=0;i<n;i++)enemyShot(e,off+i*TAU/n,200,e.dmg*.4,'#ffd45e')}}}
+      if(e.timer<=0){e.phase='chase';e.timer=rand(2,3);if(e.cycle%3===0){const n=18,off=rng()*TAU;shotRing(e,n,200,e.dmg*.4,'#ffd45e',off)}}}
   }else if(e.type==='goose'){
     // the geese-swans circle the hero, honk, then swoop straight through where the hero stood
     e.timer-=dt;
@@ -130,7 +137,7 @@ function updateEnemy(e,dt){
   }else if(e.type==='hatch'){
     // dragon hatchlings keep a short distance and spit a fan of embers
     if(!e.los||d>220)chase();else if(d<120){vx=-dx/d;vy=-dy/d}else{vx=-dy/d*e.strafe*.5;vy=dx/d*e.strafe*.5;if(rng()<dt*.5)e.strafe*=-1}
-    e.fireCd-=dt*slow;if(e.fireCd<=0&&e.los&&d<260){for(let i=-1;i<=1;i++)enemyShot(e,e.face+i*.25,230,e.dmg*.8,'#ff7a3c');e.fireCd=rand(1.8,2.4);Sfx.play('flame')}
+    e.fireCd-=dt*slow;if(e.fireCd<=0&&e.los&&d<260){shotFan(e,1,.25,230,e.dmg*.8,'#ff7a3c');e.fireCd=rand(1.8,2.4);Sfx.play('flame')}
   }else if(e.type==='kchest'||e.type==='cage'){spd=0
   }else if(e.type==='mimic'){chase();if(e.los&&d<200)spd*=1.6}
   else chase();

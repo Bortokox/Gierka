@@ -5,14 +5,14 @@
 let tut=null;
 const tipEl=document.getElementById('tip');
 // '1' once the lesson is done or skipped, '0' when Settings asks for it again. Players who already reached level 3 skip it.
-const tutDone=()=>{try{const k=localStorage.getItem('gierka_tutorial');return k==='1'||k===null&&best>=3}catch(e){return true}};
+const tutDone=()=>{const k=lsGet('gierka_tutorial');return k==='1'||k===null&&best>=3};
 const tutHold=()=>!!tut&&tut.step<4;
 function tutStart(){
   tut=null;tipEl.hidden=true;
   if(level!==1||daily||tutDone()||CALL()!=='wanderer'||practice)return;
   tut={step:0,t:0,dist:0,x:player.x,y:player.y,shown:-1};
 }
-function tutFinish(){tut=null;tipEl.hidden=true;try{localStorage.setItem('gierka_tutorial','1')}catch(e){}}
+function tutFinish(){tut=null;tipEl.hidden=true;lsSet('gierka_tutorial','1')}
 // A Utopiec that walks slowly and does no harm.
 function tutDummy(){
   const pt=freePoint(220),e=makeEnemy('grunt',pt.x,pt.y);e.dmg=0;e.speed*=.45;e.hp=e.maxHp=Math.round(e.maxHp*.8);e.tut=true;
@@ -47,7 +47,7 @@ function tutNext(){
   tut.step++;tut.at=tut.t;Sfx.play('select');const p=player;
   if(tut.step===1)tutDummy();
   if(tut.step===2){p.usage=[p.usage[0],0,0];tutDummy();tutDummy()}
-  if(tut.step===4){for(const e of enemies)if(e.tut&&!e.dead){e.dead=true;burst(e.x,e.y,'#b9a6ff',12,120,3)}spawnTimer=1.5;try{localStorage.setItem('gierka_tutorial','1')}catch(e){}}
+  if(tut.step===4){for(const e of enemies)if(e.tut&&!e.dead){e.dead=true;burst(e.x,e.y,'#b9a6ff',12,120,3)}spawnTimer=1.5;lsSet('gierka_tutorial','1')}
 }
 tipEl.addEventListener('click',e=>{if(e.target.closest('[data-tut="skip"]')){if(tut&&tut.step<4){tut.step=3;tutNext()}tutFinish()}});
 // Hide the tip whenever a menu is open.

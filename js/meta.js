@@ -3,8 +3,8 @@
 
 // ---------- settings ----------
 const SET={lang:LANG,music:60,sfx:100,shake:true,flash:true,warn:false,cb:false,speed:1,touch:'auto',autoFull:true,vibe:true,autoAtk:true,bigText:false};
-try{Object.assign(SET,JSON.parse(localStorage.getItem('gierka_settings')||'{}'))}catch(e){}
-const saveSet=()=>{try{localStorage.setItem('gierka_settings',JSON.stringify(SET))}catch(e){}};
+Object.assign(SET,lsJSON('gierka_settings',{}));
+const saveSet=()=>{lsSet('gierka_settings',SET)};
 // Colour-blind-safe stat and weapon colours (after the Okabe-Ito palette).
 const BASE_C={str:SI.str.c,dex:SI.dex.c,mag:SI.mag.c,luk:SI.luk.c},CB_C={str:'#ff8c3c',dex:'#56b4e9',mag:'#d07ab0',luk:'#f0e442'};
 function applySettings(){
@@ -41,7 +41,7 @@ overlay.addEventListener('input',e=>{
   if(el.type==='checkbox')SET[k]=el.checked;else{SET[k]=+el.value;const o=el.parentNode.querySelector('output');if(o)o.textContent=SET[k]+'%'}
   saveSet();applySettings();if(k==='bigText')applyBigText();
 });
-overlay.addEventListener('click',e=>{if(e.target.closest('[data-tutset]')){try{localStorage.setItem('gierka_tutorial','0')}catch(_){}return openSettings()}const lb=e.target.closest('[data-lang]');if(lb){if(lb.dataset.lang!==LANG){SET.lang=lb.dataset.lang;saveSet();location.reload()}return}const b=e.target.closest('[data-speed]');if(!b)return;SET.speed=+b.dataset.speed;saveSet();openSettings()});
+overlay.addEventListener('click',e=>{if(e.target.closest('[data-tutset]')){lsSet('gierka_tutorial','0');return openSettings()}const lb=e.target.closest('[data-lang]');if(lb){if(lb.dataset.lang!==LANG){SET.lang=lb.dataset.lang;saveSet();location.reload()}return}const b=e.target.closest('[data-speed]');if(!b)return;SET.speed=+b.dataset.speed;saveSet();openSettings()});
 function metaBack(){
   if(metaFrom==='paused')setState('paused');else setState('title');
 }
@@ -52,10 +52,10 @@ const RUN_KEY='gierka_run';
 function saveRun(){
   if(daily)return;
   const data={v:1,level,kills,runLog,hunt,lastAdapt,pendingCurse,ghostRec,ghostLevel,fernLevel,sheepLevel,seasonLevel,seasonKind,player};
-  try{localStorage.setItem(RUN_KEY,JSON.stringify(data,(k,v)=>k==='dashHit'||k==='collecting'?undefined:v instanceof Set?{__set:[...v]}:v))}catch(e){}
+  lsSet(RUN_KEY,JSON.stringify(data,(k,v)=>k==='dashHit'||k==='collecting'?undefined:v instanceof Set?{__set:[...v]}:v));
 }
-function loadRun(){try{return JSON.parse(localStorage.getItem(RUN_KEY)||'null',(k,v)=>v&&v.__set?new Set(v.__set):v)}catch(e){return null}}
-const clearRun=()=>{try{localStorage.removeItem(RUN_KEY)}catch(e){}};
+function loadRun(){return lsJSON(RUN_KEY,null,(k,v)=>v&&v.__set?new Set(v.__set):v)}
+const clearRun=()=>{lsDel(RUN_KEY)};
 function savedRunLine(){const r=loadRun();return r&&r.player?{name:r.player.name,level:r.level}:null}
 function resumeRun(){
   const r=loadRun();if(!r||!r.player)return newGame(false);
@@ -177,10 +177,10 @@ if(PL){const P={
 }
 const BOOK_IMG={c_warrior:()=>heroSprite({str:9,dex:1,mag:1,luk:1}),c_archer:()=>heroSprite({str:1,dex:9,mag:1,luk:1}),c_mage:()=>heroSprite({str:1,dex:1,mag:9,luk:1}),c_runeblade:()=>heroSprite({str:9,dex:1,mag:9,luk:1}),c_volkhv:()=>heroSprite({str:1,dex:9,mag:9,luk:1}),f_kupala:'fern',f_dziady:'ghost',f_gody:()=>PROPS.candle,f_jare:'potionHp',spring:'marzanna',dom:'domowik',dziad:'dziad',r_boss:()=>PROPS.birch,r_smok:'coin',r_giant:()=>PROPS.boulder,r_rusalka:()=>PROPS.reeds,r_koschei:'cage',r_licho:()=>PROPS.cat,r_nawia:'tomb',elite:()=>SPR.icons.crown};
 const BOOK_N=BOOK.reduce((s,[,l])=>s+l.length,0);
-let book={};try{book=JSON.parse(localStorage.getItem('gierka_book')||'{}')}catch(e){}
+let book=lsJSON('gierka_book',{});
 const bookName=id=>{for(const[,l]of BOOK)for(const x of l)if(x[0]===id)return x[1];return null};
 function bookSee(id,force){
-  if(book[id]||!bookName(id)||(state==='title'&&!force))return;book[id]=1;try{localStorage.setItem('gierka_book',JSON.stringify(book))}catch(e){}
+  if(book[id]||!bookName(id)||(state==='title'&&!force))return;book[id]=1;lsSet('gierka_book',book);
   if(player)addText(player.x,player.y-48,tr('NEW PAGE: ','NOWA STRONA: ')+bookName(id).toUpperCase(),'#e8d090',12);
 }
 const bookCount=()=>Object.keys(book).filter(bookName).length;
@@ -217,10 +217,10 @@ if(PL)Object.assign(DIFF.pilgrim,{name:'Pielgrzym',desc:'10% więcej zdrowia, ot
   Object.assign(DIFF.hero,{name:'Bohater',desc:'Piwnica taka, jaka miała być. Niewielu zamyka bramę za pierwszym razem'}),
   Object.assign(DIFF.bogatyr,{name:'Bohatyr',desc:'Wrogowie są twardsi, szybsi i biją mocniej od pierwszej komnaty. Dla mistrzów. 150% srebra'});
 const bogatyrOpen=()=>sealedBefore()>0;
-let diff='hero';try{diff=localStorage.getItem('gierka_diff')||'hero'}catch(e){}
+let diff=lsGet('gierka_diff')||'hero';
 if(!DIFF[diff]||(diff==='bogatyr'&&!bogatyrOpen()))diff='hero';
 const D=()=>DIFF[(player&&player.diff)||'hero']||DIFF.hero;
-function setDiff(k){if(!DIFF[k]||(k==='bogatyr'&&!bogatyrOpen()))return;diff=k;try{localStorage.setItem('gierka_diff',k)}catch(e){}Sfx.play('select');setState('title')}
+function setDiff(k){if(!DIFF[k]||(k==='bogatyr'&&!bogatyrOpen()))return;diff=k;lsSet('gierka_diff',k);Sfx.play('select');setState('title')}
 function diffRow(){
   return`<div class="diff"><span>${tr('Difficulty','Trudność')}</span>${Object.entries(DIFF).map(([k,d])=>{const locked=k==='bogatyr'&&!bogatyrOpen();
     return`<button class="btn alt${diff===k?' on':''}" data-diff="${k}" ${locked?`disabled title="${tr('Close the gate of Nawia to unlock','Zamknij bramę Nawii, by odblokować')}"`:''} style="--dc:${d.c}">${locked?'🔒 ':''}${d.name}</button>`}).join('')}</div>

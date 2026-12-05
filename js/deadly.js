@@ -50,7 +50,7 @@ function deadlyTick(e,dt){
   if(e.type==='boss'){
     // Baba Jaga rides her mortar up and crashes where the hero stands; wounded, she drops three times
     for(let i=0;i<(w?3:1);i++)Z({kind:'circle',x:p.x,y:p.y,r:95,t:1.1,delay:i*.75,follow:i>0,dmg:dmg*1.6,
-      onStrike:z=>{e.x=clamp(z.x,WALL+e.r,W-WALL-e.r);e.y=clamp(z.y,WALL+e.r,H-WALL-e.r);resolve(e);for(let j=0;j<8;j++)enemyShot(e,j*TAU/8,200,dmg*.4,'#9dff6a')}})}
+      onStrike:z=>{e.x=clamp(z.x,WALL+e.r,W-WALL-e.r);e.y=clamp(z.y,WALL+e.r,H-WALL-e.r);resolve(e);shotRing(e,8,200,dmg*.4,'#9dff6a')}})}
   else if(e.type==='giant'){
     // boulders fall from the ceiling: one on the hero, the rest scattered around
     const n=w?9:6;for(let i=0;i<n;i++){const a=rng()*TAU,r=i?rand(60,220):0;

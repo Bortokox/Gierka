@@ -86,7 +86,7 @@ function kill(e){
   else if(e.type==='ghost'){
     const own=((ghostRec&&ghostRec.relics)||[]).filter(id=>RELICS[id]&&R(id)<RELICS[id].max&&!(id==='phoenix'&&p.usedPhoenix));
     const id=own.length?own[Math.floor(Math.random()*own.length)]:null;if(id||relicPool().length)pickups.push({x:e.x,y:e.y,type:'relic',id,t:40});
-    try{localStorage.removeItem('gierka_ghost')}catch(_){}const gn=(ghostRec&&ghostRec.name)||tr('a fallen hero','poległy bohater');ghostRec=null;banner={text:tr('Laid to rest','Spoczywa w pokoju'),sub:tr(`The ghost of ${gn} leaves a relic behind`,`Duch (${gn}) zostawia relikwię`),t:2};log(tr(`Laid the ghost of ${gn} to rest`,`Duch zaznał spokoju: ${gn}`));Sfx.play('ghost');
+    lsDel('gierka_ghost');const gn=(ghostRec&&ghostRec.name)||tr('a fallen hero','poległy bohater');ghostRec=null;banner={text:tr('Laid to rest','Spoczywa w pokoju'),sub:tr(`The ghost of ${gn} leaves a relic behind`,`Duch (${gn}) zostawia relikwię`),t:2};log(tr(`Laid the ghost of ${gn} to rest`,`Duch zaznał spokoju: ${gn}`));Sfx.play('ghost');
   }
   else if(!big&&relicPool().length&&Math.random()<.008+p.stats.luk*.003)pickups.push({x:e.x,y:e.y,type:'relic',t:20});
   if(e.type!=='mimic'&&Math.random()<(big?1:.02+p.stats.luk*.004))pickups.push({x:e.x+rand(-10,10),y:e.y+rand(-10,10),type:'coin',t:15});

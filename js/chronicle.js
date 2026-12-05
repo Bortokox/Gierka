@@ -34,7 +34,7 @@ if(PL){const P={boss1:['Pierwszy z wielu','Pokonaj swojego pierwszego bossa'],ja
   daily10:['Codzienny gość','Przejdź poziom 10 w lochu dnia'],gen5:['Długi ród','Dotrzyj do 5. pokolenia swojego rodu'],runs10:['Uparty','Zejdź do piwnicy 10 razy'],kills1000:['Tysiąc poległych','Zabij 1000 wrogów we wszystkich wyprawach']};
   for(const a of ACH)if(P[a[0]])[a[1],a[2]]=P[a[0]]}
 const ACH_BY=Object.fromEntries(ACH.map(a=>[a[0],a]));
-const loadJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},saveJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const loadJ=(k,d)=>lsJSON(k,d)||d,saveJ=lsSet;
 let ach=loadJ('gierka_ach',{}),chron=loadJ('gierka_chron',{runs:[],tot:{runs:0,wins:0,kills:0,time:0,deepest:0,by:{},killers:{}}});
 const achCount=()=>ACH.filter(a=>ach[a[0]]).length;
 

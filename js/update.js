@@ -66,7 +66,7 @@ function update(dt){
       else if(k.type==='fern')takeFern();
       else if(k.type==='sheep')takeSheep();
       else if(k.type==='egg'){hunt=4;banner={text:tr("Koschei's needle",'Igła Koszczeja'),sub:tr('Inside the egg lies the needle that holds his death. The next boss is Koszczej, and now he can die','W jaju leży igła, w której kryje się jego śmierć. Następnym bossem jest Koszczej i teraz może umrzeć'),t:3.4,keep:true};log(tr("Found the needle of Koschei's death",'Znaleziona igła ze śmiercią Koszczeja'));Sfx.play('relic');burst(p.x,p.y,'#e8e8ff',30,220,4)}
-      else if(k.type==='hp'){const h=Math.round(p.d.maxHp*.15*herbHeal());if(R('mortar'))p.mana=p.d.maxMana;p.hp=Math.min(p.d.maxHp,p.hp+h);addText(p.x,p.y-22,'+'+h+' HP','#6be07a',14);Sfx.play('pickup')}
+      else if(k.type==='hp'){const h=Math.round(p.d.maxHp*.15);if(R('mortar'))p.mana=p.d.maxMana;p.hp=Math.min(p.d.maxHp,p.hp+h);addText(p.x,p.y-22,'+'+h+' HP','#6be07a',14);Sfx.play('pickup')}
       else{const m=Math.round(p.d.maxMana*.3);p.mana=Math.min(p.d.maxMana,p.mana+m);addText(p.x,p.y-22,'+'+m+tr(' mana',' many'),'#7d9bff',14);Sfx.play('pickup')}}}
   pickups=pickups.filter(k=>k.t>0);
 

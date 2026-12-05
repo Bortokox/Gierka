@@ -1,10 +1,16 @@
 // Saved progress, run state, the player, derived stats and run setup.
 'use strict';
-let best=0;try{best=+localStorage.getItem('gierka_best')||0}catch(e){}
-let vil={silver:0,smith:0,shrine:0,herb:0};try{Object.assign(vil,JSON.parse(localStorage.getItem('gierka_village')||'{}'))}catch(e){}
-const saveVil=()=>{try{localStorage.setItem('gierka_village',JSON.stringify(vil))}catch(e){}};
-const loadGraves=()=>{try{return JSON.parse(localStorage.getItem('gierka_graves')||'[]')}catch(e){return[]}};
-const dailyBest=()=>{try{return +localStorage.getItem('gierka_daily_'+today())||0}catch(e){return 0}};
+let best=lsNum('gierka_best');
+let vil={silver:0,smith:0,shrine:0,herb:0};Object.assign(vil,lsJSON('gierka_village',{}));
+const saveVil=()=>{lsSet('gierka_village',vil)};
+const loadGraves=()=>lsJSON('gierka_graves',[]);
+const dailyBest=()=>lsNum('gierka_daily_'+today());
+// What every finished run keeps, whether the hero fell or closed the gate.
+function saveBest(){if(level>best){best=level;lsSet('gierka_best',best)}}
+function addGrave(g){const p=player,graves=loadGraves();graves.unshift({name:heroTitle(),level,legend:!!p.legend,gen:p.gen,diff:p.diff,...g});lsSet('gierka_graves',graves.slice(0,6))}
+function saveDaily(){const db=Math.max(level,dailyBest());lsSet('gierka_daily_'+dailyKey,db);return db}
+// Silver for the village: depth, bosses, secrets and a legend, plus a bonus (closing the gate gives 200).
+function earnSilver(bonus=0){const p=player,n=Math.round((level*3+p.bosses*15+p.secrets*8+(p.legend?100:0)+bonus)*D().silver);vil.silver+=n;saveVil();return n}
 
 // ---------- state ----------
 let state='title',player,level,kills,enemies,projs,effects,pickups,particles,texts,obstacles,pending,spawnQueue,spawnTimer,hazards=[],gambling=false,doors=null,merchant=null,blasts=[],curse=null,pendingCurse=null,offer={},runLog=[],ghostRec=null,ghostLevel=-1,levelBoss=null,adapt=-1,lastAdapt=-1,bonusPick=false,bossOffer=null,daily=false,dailyKey='',seedCount=0,secret=null,illuCv=null,hunt=0,cleared,clearTimer,shake,flowTimer,banner,cards,relicCards,delayed,floorCv;
@@ -49,8 +55,8 @@ function newGame(d=false){
 }
 function reseed(tag){rng=daily?mulberry32(hashStr(dailyKey+'|'+tag+'|'+(seedCount++))):Math.random}
 const log=t=>runLog.push({lv:level,t});
-function loadGhost(){try{return JSON.parse(localStorage.getItem('gierka_ghost')||'null')}catch(e){return null}}
-function saveGhost(){if(level<3)return;const rel=RELIC_IDS.filter(id=>R(id)&&!RELICS[id].boss);try{localStorage.setItem('gierka_ghost',JSON.stringify({level,stats:player.stats,relics:rel,weapon:favIdx(),name:heroTitle()}))}catch(e){}}
+function loadGhost(){return lsJSON('gierka_ghost',null)}
+function saveGhost(){if(level<3)return;const rel=RELIC_IDS.filter(id=>R(id)&&!RELICS[id].boss);lsSet('gierka_ghost',{level,stats:player.stats,relics:rel,weapon:favIdx(),name:heroTitle()})}
 function favIdx(){const u=player.usage;return u[1]>u[0]&&u[1]>=u[2]?1:u[2]>u[0]&&u[2]>u[1]?2:0}
 function adaptFav(){const u=player.usage,t=u[0]+u[1]+u[2];if(t<40)return -1;const f=favIdx();return u[f]/t>.45?f:-1}
 const weaponShare=i=>{const u=player.usage,t=u[0]+u[1]+u[2];return t<20?0:u[i]/t};

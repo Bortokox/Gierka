@@ -3,11 +3,11 @@
 // The Domowik tells the tale between bosses. Levels 26-29 are Nawia itself; Marzanna waits on level 30.
 'use strict';
 const GATE_LEVEL=30;
-const sealedBefore=()=>{try{return+localStorage.getItem('gierka_sealed')||0}catch(e){return 0}};
+const sealedBefore=()=>lsNum('gierka_sealed');
 
 // ---------- the prologue, shown on the very first run ----------
 function prologue(){
-  try{if(localStorage.getItem('gierka_prologue'))return;localStorage.setItem('gierka_prologue','1')}catch(e){return}
+  if(lsGet('gierka_prologue'))return;lsSet('gierka_prologue','1');
   npc=null;
   if(PL)return showTalk([[null,'Dawno temu Perun gromowładny powalił Welesa, pana podziemi. Weles wpełzł z powrotem w korzenie drzewa świata, gdzie w Nawii żyją umarli.'],
     [null,'Wioskę zbudowano na tych korzeniach. A pewnej jesieni, kopiąc piwnicę na zimową rzepę, wieśniacy wykopali za głęboko.'],
@@ -142,12 +142,11 @@ function ending(){
 // Called from setState('won'): the run's reward and memory.
 function wonScreen(){
   const p=player,first=!sealedBefore();p.sealed=true;Sfx.play('win');
-  if(level>best){best=level;try{localStorage.setItem('gierka_best',best)}catch(e){}}
-  const earned=Math.round((level*3+p.bosses*15+p.secrets*8+(p.legend?100:0)+200)*D().silver);vil.silver+=earned;saveVil();
-  try{localStorage.setItem('gierka_sealed',sealedBefore()+1)}catch(e){}
-  const graves=loadGraves();graves.unshift({name:heroTitle(),level,killer:'',legend:!!p.legend,sealed:true,gen:p.gen,diff:p.diff});try{localStorage.setItem('gierka_graves',JSON.stringify(graves.slice(0,6)))}catch(e){}
+  saveBest();const earned=earnSilver(200);
+  lsSet('gierka_sealed',sealedBefore()+1);
+  addGrave({killer:'',sealed:true});
   if(!daily){fam.gen=p.gen;fam.parent={name:heroTitle(),dom:domStat()};fam.sealed=(fam.sealed||0)+1;saveFam()}
-  else{const db=Math.max(level,dailyBest());try{localStorage.setItem('gierka_daily_'+dailyKey,db)}catch(e){}}
+  else saveDaily();
   log(tr('Closed the gate of Nawia','Brama Nawii zamknięta'));
   const end=p.spring?tr('Dziewanna closed the gate herself, and spring walked home with you.','Dziewanna sama zamknęła bramę, a wiosna wróciła z tobą do domu.'):PL?(p.god==='perun'?'Grom Peruna zapieczętował bramę.':p.god==='weles'?'Weles odebrał swoją bramę i swoich umarłych.':`${gv('Zamknąłeś','Zamknęłaś')} bramę od drugiej strony.`)
     :p.god==='perun'?"Perun's thunder sealed the gate.":p.god==='weles'?'Weles took back his gate and his dead.':'You closed the gate from the other side.';

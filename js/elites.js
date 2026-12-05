@@ -20,7 +20,7 @@ function maybeElite(e){
   e.elite=k;e.maxHp=e.hp=Math.round(e.maxHp*2.2);e.r=Math.round(e.r*1.12);e.dmg*=1.15;e.kb=Math.min(.9,(e.kb||0)+.2);
   if(k==='swift')e.speed*=1.45;
   addText(e.x,e.y-e.r-34,t.name.toUpperCase(),t.c,13);
-  let seen=true;try{seen=!!localStorage.getItem('gierka_elites');if(!seen)localStorage.setItem('gierka_elites','1')}catch(_){}
+  const seen=!!lsGet('gierka_elites');if(!seen)lsSet('gierka_elites','1');
   if(!seen)banner={text:tr('An elite','Elita'),sub:tr(`Elites have a crown, twice the health and one trait. This one is ${t.name}: it ${t.desc}`,`Elity mają koronę, podwójne zdrowie i jedną cechę. Ten jest ${t.name}: ${t.desc}`),t:3.4,keep:true};
   bookSee('elite');
   return e;
@@ -34,7 +34,7 @@ const eliteArmor=(e,src)=>e.elite==='armored'&&src!==0?.5:1;
 function eliteDeath(e){
   if(!e.elite)return;const t=ELITES[e.elite];
   if(e.elite==='splitting')for(let i=0;i<3;i++){const a=i*TAU/3;pending.push({x:clamp(e.x+Math.cos(a)*24,WALL+12,W-WALL-12),y:clamp(e.y+Math.sin(a)*24,WALL+12,H-WALL-12),type:'swarm',t:.2,max:.2})}
-  if(e.elite==='vengeful'){for(let i=0;i<10;i++)enemyShot(e,i*TAU/10,190,e.dmg*.5,t.c,6);Sfx.play('boom')}
+  if(e.elite==='vengeful'){shotRing(e,10,190,e.dmg*.5,t.c,0,6);Sfx.play('boom')}
   if(curse!=='noheal'&&!saltRoom()&&rng()<.3)pickups.push({x:e.x,y:e.y,type:'hp',t:12});
   burst(e.x,e.y,t.c,24,240,4);
 }

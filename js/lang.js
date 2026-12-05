@@ -2,7 +2,7 @@
 // data tables are built in that language; switching it in Settings reloads the page. A new player gets Polish
 // if the browser is set to Polish. tr('English','Polski') picks the text to show.
 'use strict';
-const LANG=(()=>{try{const s=JSON.parse(localStorage.getItem('gierka_settings')||'{}');if(s.lang==='pl'||s.lang==='en')return s.lang}catch(e){}
+const LANG=(()=>{const s=lsJSON('gierka_settings',{});if(s.lang==='pl'||s.lang==='en')return s.lang;
   return/^pl\b/i.test(navigator.language||'')?'pl':'en'})(),PL=LANG==='pl';
 const tr=(en,pl)=>PL?pl:en;
 // Polish nouns take three forms after a number: 1 wróg, 2 wrogowie, 5 wrogów.
@@ -13,7 +13,6 @@ function plN(n,one,few,many){
   return a===1?one:t>=2&&t<=4&&(h<12||h>14)?few:many;
 }
 // "5 enemies" / "5 wrogów"
-const nN=(n,en1,enN,p1,p2,p5)=>n+' '+(PL?plN(n,p1,p2,p5):n===1?en1:enN);
 document.documentElement.lang=LANG;
 if(PL){
   document.title='Brama Nawii';
