@@ -74,23 +74,23 @@ function startLevel(){
   if(offer.npc==='skarb'){offer.npc=null;spawnNpc('skarb')}
   const fern=placeFern();
   if(levelBoss&&state!=='title')Sfx.play('boss');
-  const subs=[];banner={text:levelBoss?ENAME[levelBoss]:'Level '+level,sub:'',t:2.4};
-  if(levelBoss)subs.push('Level '+level+' · '+BOSS_INFO[levelBoss]);
+  const subs=[];banner={text:levelBoss?ENAME[levelBoss]:tr('Level ','Poziom ')+level,sub:'',t:2.4};
+  if(levelBoss)subs.push(tr('Level ','Poziom ')+level+' · '+BOSS_INFO[levelBoss]);
   else if(level%5===1)subs.push(floorName());
-  if(curse){banner.text='Cursed: '+CURSES[curse].name;subs.push(CURSES[curse].desc[0].toUpperCase()+CURSES[curse].desc.slice(1));Sfx.play('curse')}
-  if(adapt>=0&&adapt!==lastAdapt){subs.push('The dungeon learns '+ADAPT[adapt].txt);log('The dungeon adapted to your '+WEAPONS[adapt].name.toLowerCase());lastAdapt=adapt}
-  if(player.mimicDebt){player.mimicDebt=false;spawnQueue.unshift('mimic');subs.push('A mimic followed you from the relic chamber');Sfx.play('mimic')}
-  if(level===ghostLevel&&ghostRec){spawnQueue.unshift('ghost');subs.push(`The ghost of ${ghostRec.name||'a fallen hero'} haunts this room`);Sfx.play('ghost')}
+  if(curse){banner.text=tr('Cursed: ','Klątwa: ')+CURSES[curse].name;subs.push(CURSES[curse].desc[0].toUpperCase()+CURSES[curse].desc.slice(1));Sfx.play('curse')}
+  if(adapt>=0&&adapt!==lastAdapt){subs.push(tr('The dungeon learns ','Loch poznaje ')+ADAPT[adapt].txt);log(tr('The dungeon adapted to your '+WEAPONS[adapt].name.toLowerCase(),'Loch dostosował się do twojego '+['miecza','łuku','czaru'][adapt]));lastAdapt=adapt}
+  if(player.mimicDebt){player.mimicDebt=false;spawnQueue.unshift('mimic');subs.push(tr('A mimic followed you from the relic chamber','Mimik poszedł za tobą z komnaty relikwii'));Sfx.play('mimic')}
+  if(level===ghostLevel&&ghostRec){spawnQueue.unshift('ghost');subs.push(tr(`The ghost of ${ghostRec.name||'a fallen hero'} haunts this room`,`W tej komnacie straszy duch: ${ghostRec.name||'poległy bohater'}`));Sfx.play('ghost')}
   if(!levelBoss&&hunt<3){const h=HUNT[hunt];if(level>=h.min&&(rng()<.45||level>=h.max||level%5===4)){spawnQueue.unshift(h.type);subs.push(h.sub)}}
-  if(player.ward>0){player.ward--;player.wardUp=true;subs.push('The Domowik watches over you')}
+  if(player.ward>0){player.ward--;player.wardUp=true;subs.push(tr('The Domowik watches over you','Domowik czuwa nad tobą'))}
   if(level===1&&heirLine())subs.push(heirLine());
   startSmok(subs);storyStart(subs);placeSheep(subs);borutaDue(subs);
   realmStart(subs);
-  if(npc&&npc.kind==='skarb')subs.push('The Skarbnik is watching. Clear this room without a scratch and his hoard is yours');
-  if(!levelBoss&&level>=3&&rng()<.12){spawnQueue.splice(randi(0,Math.min(3,spawnQueue.length)),0,'kiki');subs.push('Something giggles behind the barrels')}
-  if(fern)subs.push('It is Kupala Night. The fern flower blooms somewhere in this room');
-  if(secret)subs.push('You sense a secret in this room');
-  if(traps.length&&level===2)subs.push('Beware the traps. They hurt enemies too');
+  if(npc&&npc.kind==='skarb')subs.push(tr('The Skarbnik is watching. Clear this room without a scratch and his hoard is yours','Skarbnik patrzy. Oczyść tę komnatę bez draśnięcia, a jego skarb będzie twój'));
+  if(!levelBoss&&level>=3&&rng()<.12){spawnQueue.splice(randi(0,Math.min(3,spawnQueue.length)),0,'kiki');subs.push(tr('Something giggles behind the barrels','Coś chichocze za beczkami'))}
+  if(fern)subs.push(tr('It is Kupala Night. The fern flower blooms somewhere in this room','Jest Noc Kupały. Gdzieś w tej komnacie kwitnie kwiat paproci'));
+  if(secret)subs.push(tr('You sense a secret in this room','Wyczuwasz w tej komnacie sekret'));
+  if(traps.length&&level===2)subs.push(tr('Beware the traps. They hurt enemies too','Uważaj na pułapki. Ranią też wrogów'));
   banner.sub=subs.join(' · ');
   flushFusion();
 }

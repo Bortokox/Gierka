@@ -132,7 +132,7 @@ function drawMerchant(){
   shadow(m.x,m.y+14,14);pixGlow(ctx,m.x+18,m.y-2,28,'255,200,110',.35,2,3);
   drawSpr(SPR.dziad,m.x,m.y-8+(Math.floor(now/400)%2?-2:0),3);
   ctx.fillStyle='#3a2410';ctx.fillRect(Math.round(m.x)+16,Math.round(m.y)-8,6,10);ctx.fillStyle=Math.floor(now/180)%3?'#ffd45e':'#ffe98a';ctx.fillRect(Math.round(m.x)+18,Math.round(m.y)-6,2,6);
-  const t=near?'F · TRADE':'DZIAD';ctx.textAlign='center';ctx.font='700 10px Silkscreen,monospace';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(t,m.x,m.y-40);ctx.fillStyle=near?'#ffd45e':'#c9c4d6';ctx.fillText(t,m.x,m.y-40);
+  const t=near?tr('F · TRADE','F · HANDEL'):'DZIAD';ctx.textAlign='center';ctx.font='700 10px Silkscreen,monospace';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(t,m.x,m.y-40);ctx.fillStyle=near?'#ffd45e':'#c9c4d6';ctx.fillText(t,m.x,m.y-40);
 }
 function drawDoors(){
   const now=performance.now();
@@ -145,7 +145,7 @@ function drawDoors(){
     if(cur)drawSpr(SPR.skull,x,14,3);
     ctx.fillStyle=cur?'#ff5a6a':'#ffb347';const ay=WALL+26+bob;
     ctx.fillRect(x-1,ay,2,2);ctx.fillRect(x-3,ay+2,6,2);ctx.fillRect(x-5,ay+4,10,2);ctx.fillRect(x-1,ay+6,2,6);
-    const lab=cur?'CURSED: '+CURSES[dr.curse].name.toUpperCase():'ONWARD';ctx.textAlign='center';ctx.font='700 10px Silkscreen,monospace';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(lab,x,WALL+56);ctx.fillText(lab,x,WALL+56);
+    const lab=cur?tr('CURSED: ','KLĄTWA: ')+CURSES[dr.curse].name.toUpperCase():tr('ONWARD','DALEJ');ctx.textAlign='center';ctx.font='700 10px Silkscreen,monospace';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(lab,x,WALL+56);ctx.fillText(lab,x,WALL+56);
   }
 }
 function drawWeapon(p){
@@ -224,30 +224,30 @@ function drawHud(){
   const p=player,d=p.d;ctx.textAlign='left';ctx.font='600 13px Inter,system-ui,sans-serif';
   ctx.fillStyle='#000a';ctx.fillRect(30,30,236,44);
   bar(36,36,224,16,p.hp/d.maxHp,'#d8443c','#3a1414');bar(36,56,224,10,p.mana/d.maxMana,'#5a7cff','#141a3a');
-  ctx.fillStyle='#fff';ctx.fillText(`HP ${Math.ceil(p.hp)} / ${d.maxHp}`,42,49);
-  ctx.textAlign='center';ctx.font="400 20px 'Ruslan Display',Cinzel,serif";ctx.fillStyle='#ffb347';ctx.fillText('Level '+level,W/2,52);
+  ctx.fillStyle='#fff';ctx.fillText(`${tr('HP','ŻYCIE')} ${Math.ceil(p.hp)} / ${d.maxHp}`,42,49);
+  ctx.textAlign='center';ctx.font="400 20px 'Ruslan Display',Cinzel,serif";ctx.fillStyle='#ffb347';ctx.fillText(tr('Level ','Poziom ')+level,W/2,52);
   const left=enemies.length+pending.length+spawnQueue.length;
-  ctx.font='600 13px Inter,system-ui,sans-serif';ctx.fillStyle='#c9c4d6';ctx.fillText(left?`${left} enemies remain`:'',W/2,70);
+  ctx.font='600 13px Inter,system-ui,sans-serif';ctx.fillStyle='#c9c4d6';ctx.fillText(left?tr(`${left} enemies remain`,`Pozostali wrogowie: ${left}`):'',W/2,70);
   ctx.textAlign='right';ctx.fillStyle='#000a';ctx.fillRect(W-158,30,128,44);
   STATS.forEach((s,i)=>{ctx.fillStyle=SI[s].c;ctx.fillText(`${SI[s].short} ${p.stats[s]}`,W-36-(1-i%2)*62,48+Math.floor(i/2)*18)});
-  ctx.textAlign='left';ctx.fillStyle='#c9c4d6';ctx.fillText(`Kills ${kills}`,36,H-38);
-  if(hunt>0){ctx.fillStyle='#000a';ctx.fillRect(30,H-92,132,38);ctx.font='700 8px Silkscreen,monospace';ctx.fillStyle=hunt>=5?'#ffd45e':'#d2aaff';ctx.fillText(hunt>=5?'THE DEATHLESS IS DEAD':"KOSCHEI'S DEATH",36,H-82);
+  ctx.textAlign='left';ctx.fillStyle='#c9c4d6';ctx.fillText(`${tr('Kills','Zabici')} ${kills}`,36,H-38);
+  if(hunt>0){ctx.fillStyle='#000a';ctx.fillRect(30,H-92,132,38);ctx.font='700 8px Silkscreen,monospace';ctx.fillStyle=hunt>=5?'#ffd45e':'#d2aaff';ctx.fillText(hunt>=5?tr('THE DEATHLESS IS DEAD','NIEŚMIERTELNY NIE ŻYJE'):tr("KOSCHEI'S DEATH",'ŚMIERĆ KOSZCZEJA'),36,H-82);
     [SPR.kchest,SPR.hare,SPR.duck,SPR.icons.needle].forEach((sp,i)=>{ctx.globalAlpha=hunt>i?1:.25;drawSpr(sp,48+i*30,H-66,sp.w>10?1.5:2);ctx.globalAlpha=1})}
-  const fm=d.fortuneMax;ctx.fillStyle='#000a';ctx.fillRect(30,76,Math.max(130,64+fm*20),24);ctx.fillStyle='#ffd45e';ctx.font='700 10px Silkscreen,monospace';ctx.textAlign='left';ctx.fillText('FORTUNE',36,92);
-  for(let i=0;i<fm;i++)drawSpr(i<p.fortune?SPR.coin:SPR.coinEmpty,104+i*20,88,2);
-  ctx.fillStyle='#000a';ctx.fillRect(30,102,90,14);bar(33,105,84,8,1-clamp(p.dashCd/d.dashCd,0,1),'#c8f7ff','#1c2a30');ctx.fillStyle='#c8f7ff';ctx.font='600 11px Inter,system-ui,sans-serif';ctx.fillText('Dash',126,113);
+  ctx.font='700 10px Silkscreen,monospace';const fm=d.fortuneMax,fLab=tr('FORTUNE','FORTUNA'),cx=Math.max(104,Math.ceil(36+ctx.measureText(fLab).width+16));ctx.fillStyle='#000a';ctx.fillRect(30,76,Math.max(130,cx-40+fm*20),24);ctx.fillStyle='#ffd45e';ctx.textAlign='left';ctx.fillText(fLab,36,92);
+  for(let i=0;i<fm;i++)drawSpr(i<p.fortune?SPR.coin:SPR.coinEmpty,cx+i*20,88,2);
+  ctx.fillStyle='#000a';ctx.fillRect(30,102,90,14);bar(33,105,84,8,1-clamp(p.dashCd/d.dashCd,0,1),'#c8f7ff','#1c2a30');ctx.fillStyle='#c8f7ff';ctx.font='600 11px Inter,system-ui,sans-serif';ctx.fillText(tr('Dash','Zryw'),126,113);
   ctx.font='700 10px Silkscreen,monospace';
-  if(curse){const t='CURSE: '+CURSES[curse].name.toUpperCase();ctx.fillStyle='#000a';ctx.fillRect(30,120,ctx.measureText(t).width+14,18);ctx.fillStyle='#ff5a6a';ctx.fillText(t,37,133)}
-  if(p.jinxT>0){ctx.fillStyle='#e0a0ff';ctx.fillText('JINXED: NO CRITS OR DODGES',36,154)}
-  if(p.wardUp){ctx.fillStyle='#e0b070';ctx.fillText("DOMOWIK'S WARD",36,p.jinxT>0?170:154)}
-  if(effigy&&effigy.held&&!effigy.done){ctx.fillStyle='#d8b860';ctx.fillText("CARRYING MARZANNA'S EFFIGY: TO THE RIVER",36,186)}
-  if(p.sheep){ctx.fillStyle='#ffd45e';ctx.fillText('CARRYING THE SULFUR SHEEP',36,186)}
-  if(realm==='licho'&&dieRoll&&!cleared){ctx.fillStyle=DIE[dieRoll].bad?'#e0a0ff':'#ffd45e';ctx.fillText(`LICHO'S DIE: ${dieRoll} · ${DIE[dieRoll].t.toUpperCase()}`,36,218)}
-  if(p.debts.length){ctx.fillStyle='#ff6b5e';ctx.fillText('IN DEBT TO BORUTA: LEVEL '+p.debts.map(d=>d.due).join(', '),36,202)}
+  if(curse){const t=tr('CURSE: ','KLĄTWA: ')+CURSES[curse].name.toUpperCase();ctx.fillStyle='#000a';ctx.fillRect(30,120,ctx.measureText(t).width+14,18);ctx.fillStyle='#ff5a6a';ctx.fillText(t,37,133)}
+  if(p.jinxT>0){ctx.fillStyle='#e0a0ff';ctx.fillText(tr('JINXED: NO CRITS OR DODGES','URZECZONY: BEZ KRYTYKÓW I UNIKÓW'),36,154)}
+  if(p.wardUp){ctx.fillStyle='#e0b070';ctx.fillText(tr("DOMOWIK'S WARD",'OPIEKA DOMOWIKA'),36,p.jinxT>0?170:154)}
+  if(effigy&&effigy.held&&!effigy.done){ctx.fillStyle='#d8b860';ctx.fillText(tr("CARRYING MARZANNA'S EFFIGY: TO THE RIVER",'NIESIESZ KUKŁĘ MARZANNY: DO RZEKI'),36,186)}
+  if(p.sheep){ctx.fillStyle='#ffd45e';ctx.fillText(tr('CARRYING THE SULFUR SHEEP','NIESIESZ SIARCZANĄ OWCĘ'),36,186)}
+  if(realm==='licho'&&dieRoll&&!cleared){ctx.fillStyle=DIE[dieRoll].bad?'#e0a0ff':'#ffd45e';ctx.fillText(`${tr("LICHO'S DIE",'KOŚĆ LICHA')}: ${dieRoll} · ${DIE[dieRoll].t.toUpperCase()}`,36,218)}
+  if(p.debts.length){ctx.fillStyle='#ff6b5e';ctx.fillText(tr('IN DEBT TO BORUTA: LEVEL ','DŁUG U BORUTY: POZIOM ')+p.debts.map(d=>d.due).join(', '),36,202)}
   ctx.fillStyle='#000a';ctx.fillRect(W-158,76,128,26);['str','dex','mag'].forEach((s,i)=>bar(W-152+i*40,81,36,6,p.aff[s]/affThr(s),SI[s].c,'#2a2a36'));
-  ctx.font='700 8px Silkscreen,monospace';ctx.fillStyle='#9a96a8';ctx.textAlign='left';ctx.fillText('WEAPON AFFINITY',W-152,98);
+  ctx.font='700 8px Silkscreen,monospace';ctx.fillStyle='#9a96a8';ctx.textAlign='left';ctx.fillText(tr('WEAPON AFFINITY','WPRAWA W BRONI'),W-152,98);
   const fl=FUSIONS.filter(f=>F(f.id));if(fl.length){ctx.fillStyle='#000a';ctx.fillRect(W-158,104,128,8+fl.length*12);fl.forEach((f,i)=>{ctx.fillStyle=f.c;ctx.fillText(f.name.toUpperCase(),W-152,117+i*12)})}
-  if(daily){ctx.textAlign='center';ctx.font='700 10px Silkscreen,monospace';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText('DAILY '+dailyKey,W/2,18);ctx.fillStyle='#ffd45e';ctx.fillText('DAILY '+dailyKey,W/2,18)}
+  if(daily){ctx.textAlign='center';ctx.font='700 10px Silkscreen,monospace';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(tr('DAILY ','LOCH DNIA ')+dailyKey,W/2,18);ctx.fillStyle='#ffd45e';ctx.fillText(tr('DAILY ','LOCH DNIA ')+dailyKey,W/2,18)}
   ctx.textAlign='left';
   const own=RELIC_IDS.filter(id=>R(id));
   own.forEach((id,i)=>{const x=W-58-(i%8)*32,y=H-58-Math.floor(i/8)*32,r=RELICS[id];
@@ -264,7 +264,7 @@ function drawHud(){
     ctx.textAlign='center';ctx.fillStyle=noMana?'#666':w.c;ctx.font='700 10px Inter,system-ui,sans-serif';ctx.fillText(w.name,x+29,y+54);
     ctx.fillStyle='#888';ctx.font='600 11px Inter,system-ui,sans-serif';ctx.fillText(i+1,x+29,y+14);if(i===2){ctx.textAlign='right';ctx.fillText(MANA_COST,x+54,y+14)}});
   const boss=enemies.find(isBoss);
-  if(boss){ctx.fillStyle='#000a';ctx.fillRect(W/2-204,84,408,22);bar(W/2-200,88,400,14,boss.hp/boss.maxHp,'#c0202e','#300a0e');ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='700 11px Inter,system-ui,sans-serif';ctx.fillText(ENAME[boss.type].toUpperCase()+(boss.type==='koschei'?(hunt===4?' · MORTAL':' · DEATHLESS'):''),W/2,99)}
+  if(boss){ctx.fillStyle='#000a';ctx.fillRect(W/2-204,84,408,22);bar(W/2-200,88,400,14,boss.hp/boss.maxHp,'#c0202e','#300a0e');ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='700 11px Inter,system-ui,sans-serif';ctx.fillText(ENAME[boss.type].toUpperCase()+(boss.type==='koschei'?(hunt===4?tr(' · MORTAL',' · ŚMIERTELNY'):tr(' · DEATHLESS',' · NIEŚMIERTELNY')):''),W/2,99)}
   if(banner&&banner.t>0){const a=Math.min(1,banner.t*1.5);ctx.globalAlpha=a;ctx.textAlign='center';ctx.font="400 44px 'Ruslan Display',Cinzel,serif";ctx.lineWidth=6;ctx.strokeStyle='#000';ctx.strokeText(banner.text,W/2,H/2-60);ctx.fillStyle='#ffb347';ctx.fillText(banner.text,W/2,H/2-60);
     if(banner.sub){ctx.font='600 16px Inter,system-ui,sans-serif';ctx.fillStyle='#ece6d6';wrapText(banner.sub,W-160).forEach((l,i)=>ctx.fillText(l,W/2,H/2-30+i*22))}ctx.globalAlpha=1}
 }

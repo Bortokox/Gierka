@@ -6,11 +6,11 @@
 const touch={on:false,mx:0,my:0,move:null,aim:null,held:false};
 const touchEl=document.getElementById('touch');
 touchEl.innerHTML=`<div class="stick" data-s="move"><i></i></div><div class="stick" data-s="aim"><i></i></div>
-  <button type="button" data-t="pause" aria-label="Pause">II</button>
-  <button type="button" data-t="full" aria-label="Full screen">⛶</button>
-  <button type="button" data-t="swap" aria-label="Next weapon"><span></span></button>
-  <button type="button" data-t="dash">Dash</button>
-  <button type="button" data-t="talk" hidden>Talk</button>`;
+  <button type="button" data-t="pause" aria-label="${tr('Pause','Pauza')}">II</button>
+  <button type="button" data-t="full" aria-label="${tr('Full screen','Pełny ekran')}">⛶</button>
+  <button type="button" data-t="swap" aria-label="${tr('Next weapon','Następna broń')}"><span></span></button>
+  <button type="button" data-t="dash">${tr('Dash','Zryw')}</button>
+  <button type="button" data-t="talk" hidden>${tr('Talk','Mów')}</button>`;
 const STICK_R=52,DEAD=10;
 // Several signs, because browsers disagree: some phones report a fine pointer, especially inside a frame.
 function touchLikely(){
@@ -89,6 +89,8 @@ const _setState=setState;setState=function(s){if(s!=='play')stickUp();return _se
 
 // The controls list on the title screen, for keys or for touch.
 function controlsHtml(){
+  if(PL&&touch.on)return`<div class="keys"><span>Lewy kciuk</span><span>Ruch: przeciągnij gdziekolwiek na lewej połowie</span><span>Prawy kciuk</span><span>${SET.autoAtk?'Bohater sam atakuje pobliskich wrogów. Przeciągnij, by celować: celownik przyciąga się do wrogów':'Przytrzymaj, by atakować najbliższego wroga, przeciągnij, by celować'}</span><span>Przycisk broni</span><span>Zmiana na następną broń. Kombo: traf, potem zmień</span><span>Zryw</span><span>Zryw, którego kształt zależy od twojej najwyższej cechy</span><span>Rozmowa</span><span>Pojawia się przy duchach i Dziadzie</span><span>II</span><span>Pauza</span></div>`;
+  if(PL)return`<div class="keys wide"><span>WASD</span><span>Ruch</span><span>Mysz</span><span>Celowanie, przytrzymaj lewy przycisk, by atakować</span><span>1 2 3</span><span>Miecz, Łuk, Czar</span><span>Q E / kółko</span><span>Zmiana broni</span><span>Kombo</span><span>Traf, potem zmień na następną broń</span><span>Fortuna</span><span>Ponowne losowanie, hazard, oszukanie śmierci</span><span>Spacja</span><span>Zryw, którego kształt zależy od twojej najwyższej cechy</span><span>F</span><span>Rozmowa z duchami, handel z Dziadem</span><span>M / N</span><span>Dźwięk / muzyka wł. lub wył.</span><span>P / Esc</span><span>Pauza</span></div>`;
   if(touch.on)return`<div class="keys"><span>Left thumb</span><span>Walk: drag anywhere on the left half</span><span>Right thumb</span><span>${SET.autoAtk?'Your hero attacks nearby enemies by itself. Drag to aim, it snaps to enemies':'Hold to attack the nearest enemy, drag to aim'}</span><span>Weapon button</span><span>Switch to the next weapon. Combo: hit, then switch</span><span>Dash</span><span>Dash, shaped by your highest stat</span><span>Talk</span><span>Appears near spirits and Dziad</span><span>II</span><span>Pause</span></div>`;
   return`<div class="keys wide"><span>WASD</span><span>Move</span><span>Mouse</span><span>Aim, hold left button to attack</span><span>1 2 3</span><span>Sword, Bow, Arcane blast</span><span>Q E / wheel</span><span>Cycle weapons</span><span>Combos</span><span>Hit, then switch to the next weapon</span><span>Fortune</span><span>Reroll, gamble, cheat death</span><span>Space</span><span>Dash, shaped by your highest stat</span><span>F</span><span>Talk to the spirits, trade with Dziad</span><span>M / N</span><span>Sound / music on or off</span><span>P / Esc</span><span>Pause</span></div>`;
 }

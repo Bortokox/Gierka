@@ -11,7 +11,7 @@ function makeSecret(kind){
 // try to open the secret with its stat; returns false and shows a hint if the stat is too low
 function trySecret(){
   const s=secret,p=player;if(!s||s.open)return;
-  if(p.stats[s.kind]<s.need){if(s.hintT<=0){s.hintT=1.5;addText(s.x+(s.side||0)*(s.kind==='str'?50:0),s.y+(s.kind==='dex'?s.side*40:0),{str:'The cracked wall holds',dex:'The rune ignores you',mag:'The illusion holds',luk:'Something glints here…'}[s.kind]+` (needs ${SI[s.kind].short} ${s.need})`,SI[s.kind].c,13);Sfx.play('deflect')}return}
+  if(p.stats[s.kind]<s.need){if(s.hintT<=0){s.hintT=1.5;addText(s.x+(s.side||0)*(s.kind==='str'?50:0),s.y+(s.kind==='dex'?s.side*40:0),(PL?{str:'Pęknięta ściana trzyma',dex:'Runa cię ignoruje',mag:'Iluzja trwa',luk:'Coś tu błyszczy…'}:{str:'The cracked wall holds',dex:'The rune ignores you',mag:'The illusion holds',luk:'Something glints here…'})[s.kind]+tr(` (needs ${SI[s.kind].short} ${s.need})`,` (potrzeba ${SI[s.kind].short} ${s.need})`),SI[s.kind].c,13);Sfx.play('deflect')}return}
   if(s.kind==='str'&&++s.hits<3){burst(s.x+s.side*8,s.y,'#a4a4b8',12,160,3);shake=Math.max(shake,3);Sfx.play('crack');return}
   openSecret();
 }
@@ -21,9 +21,9 @@ function openSecret(){
   if(k==='mag'){obstacles=obstacles.filter(o=>o!==s.rect);buildGrid();updateFlow()}
   if(k==='str')Sfx.play('crack');
   burst(rx,ry,SI[k].c,40,240,4);burst(rx,ry,'#ffffff',14,160,3);
-  if(rng()<.5){p.stats[k]++;recalc();banner={text:'Secret shrine',sub:`A forgotten shrine grants +1 ${SI[k].name}`,t:2.4,keep:true};log(`Found a hidden shrine: +1 ${SI[k].name}`)}
-  else{banner={text:'Secret found',sub:'A hidden cache of treasure',t:2.4,keep:true};if(relicPool().length)pickups.push({x:rx,y:ry,type:'relic',t:30});
-    for(let i=0;i<2;i++)pickups.push({x:rx+rand(-20,20),y:ry+rand(-20,20),type:'coin',t:20});pickups.push({x:rx+rand(-20,20),y:ry+rand(-20,20),type:'hp',t:20});log('Found a hidden treasure cache')}
+  if(rng()<.5){p.stats[k]++;recalc();banner={text:tr('Secret shrine','Ukryta kapliczka'),sub:tr(`A forgotten shrine grants +1 ${SI[k].name}`,`Zapomniana kapliczka daje +1 do ${SI[k].gen}`),t:2.4,keep:true};log(tr(`Found a hidden shrine: +1 ${SI[k].name}`,`Ukryta kapliczka: +1 do ${SI[k].gen}`))}
+  else{banner={text:tr('Secret found','Sekret odkryty'),sub:tr('A hidden cache of treasure','Ukryta skrytka ze skarbem'),t:2.4,keep:true};if(relicPool().length)pickups.push({x:rx,y:ry,type:'relic',t:30});
+    for(let i=0;i<2;i++)pickups.push({x:rx+rand(-20,20),y:ry+rand(-20,20),type:'coin',t:20});pickups.push({x:rx+rand(-20,20),y:ry+rand(-20,20),type:'hp',t:20});log(tr('Found a hidden treasure cache','Ukryta skrytka ze skarbem'))}
 }
 const setBanner=b=>{if(!(banner&&banner.keep&&banner.t>.4))banner=b};
 // dual-stat fusions: when two stats are both 6+ and within 2 of each other, a hybrid ability awakens for the rest of the run
@@ -33,10 +33,13 @@ const FUSIONS=[{id:'spellsword',a:'str',b:'mag',name:'Spellsword',c:'#c08aff',de
   {id:'arcanearrow',a:'dex',b:'mag',name:'Arcane Arrows',c:'#7fd0ff',desc:'Every fourth arrow explodes on impact for 50% of your spell damage.'},
   {id:'trick',a:'dex',b:'luk',name:'Trick Shots',c:'#d0f080',desc:'Arrow critical hits ricochet to another enemy. 15% chance to fire a double volley.'},
   {id:'wild',a:'mag',b:'luk',name:'Wild Magic',c:'#e08cff',desc:'Arcane blasts have a 30% chance to strike again at another enemy.'}];
+if(PL)for(const[i,name,desc]of[[0,'Czaromiecz','Co trzecie cięcie miecza wybucha magiczną siłą na czubku ostrza.'],[1,'Rytm wojownika','Przełączanie między mieczem a łukiem sprawia, że każdy atak zadaje 30% więcej obrażeń.'],
+  [2,'Farciarz zabijaka','Krytyczne trafienia miecza ogłuszają wrogów na 1 sekundę. Uderzenie zrywem zadaje podwójne obrażenia.'],[3,'Magiczne strzały','Co czwarta strzała wybucha przy trafieniu za 50% obrażeń twojego czaru.'],
+  [4,'Sztuczki łucznicze','Krytyczne trafienia strzał odbijają się do kolejnego wroga. 15% szansy na podwójną salwę.'],[5,'Dzika magia','Wybuchy czaru mają 30% szansy, by uderzyć jeszcze raz w innego wroga.']])Object.assign(FUSIONS[i],{name,desc});
 const fusOk=(st,f)=>st[f.a]>=6&&st[f.b]>=6&&Math.abs(st[f.a]-st[f.b])<=2;
 const F=id=>!!(player&&player.fus&&player.fus.has(id));
 let fusionNews=[];
-function flushFusion(){if(!fusionNews.length)return;const f=fusionNews.shift();banner={text:'Fusion: '+f.name,sub:f.desc,t:3.2,keep:true};Sfx.play('combo');burst(player.x,player.y,f.c,30,220,4);fusionNews=[]}
+function flushFusion(){if(!fusionNews.length)return;const f=fusionNews.shift();banner={text:tr('Fusion: ','Fuzja: ')+f.name,sub:f.desc,t:3.2,keep:true};Sfx.play('combo');burst(player.x,player.y,f.c,30,220,4);fusionNews=[]}
 function miniBlast(x,y,r,dmg,cs){ring(x,y,r,cs);burst(x,y,`rgb(${cs[1]})`,16,r*4,3);Sfx.play('thorns');
   for(const e of enemies){if(e.dead)continue;const dx=e.x-x,dy=e.y-y,d=Math.hypot(dx,dy)||1;if(d<=r+e.r)hit(e,dmg,dx/d*160,dy/d*160)}}
 // stat-shaped bodies: the hero's sprite changes at 5 and 9 points in each stat
@@ -68,4 +71,4 @@ function heroSprite(st,ghost=false){
 }
 const affThr=s=>20+10*player.affN[s];
 function gainAff(s,n){const p=player;p.aff[s]+=n;const thr=affThr(s);
-  if(p.aff[s]>=thr){p.aff[s]-=thr;p.affN[s]++;p.stats[s]++;recalc();addText(p.x,p.y-40,`+1 ${SI[s].short} (affinity)`,SI[s].c,15);burst(p.x,p.y,SI[s].c,20,180,3);Sfx.play('affinity');log(`Practice paid off: +1 ${SI[s].name}`)}}
+  if(p.aff[s]>=thr){p.aff[s]-=thr;p.affN[s]++;p.stats[s]++;recalc();addText(p.x,p.y-40,tr(`+1 ${SI[s].short} (affinity)`,`+1 ${SI[s].short} (wprawa)`),SI[s].c,15);burst(p.x,p.y,SI[s].c,20,180,3);Sfx.play('affinity');log(tr(`Practice paid off: +1 ${SI[s].name}`,`Ćwiczenie się opłaciło: +1 do ${SI[s].gen}`))}}

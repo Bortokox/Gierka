@@ -12,7 +12,7 @@ function dangerTick(dt){
 // A boss below half health: a sting, a flash, and it fights harder (Marzanna has her own second phase).
 function bossWounded(e){
   e.wounded=true;Sfx.play('sting');screenFlash('255,60,60',.25);shake=Math.max(shake,8);buzz(60);
-  if(e.type!=='marzanna'){e.speed*=1.2;addText(e.x,e.y-e.r-30,'ENRAGED','#ff5a5a',18)}
+  if(e.type!=='marzanna'){e.speed*=1.2;addText(e.x,e.y-e.r-30,tr('ENRAGED','WŚCIEKŁY'),'#ff5a5a',18)}
 }
 function bossTick(){for(const e of enemies)if(isBoss(e)&&!e.dead&&!e.wounded&&e.hp<e.maxHp*.5)bossWounded(e)}
 // Red edges that beat with the heart. Drawn over the room, under the HUD.

@@ -1,8 +1,10 @@
 // Game data: stats, enemies, bosses, curses, the Koschei hunt, village buildings, combos and relics.
 'use strict';
 const STATS=['str','dex','mag','luk'];
-const SI={str:{name:'Strength',short:'STR',c:'#ff6b5e'},dex:{name:'Dexterity',short:'DEX',c:'#6be07a'},mag:{name:'Magic',short:'MAG',c:'#7d9bff'},luk:{name:'Luck',short:'LCK',c:'#ffd45e'}};
-const WEAPONS=[{name:'Sword',c:'#ff6b5e'},{name:'Bow',c:'#6be07a'},{name:'Arcane',c:'#7d9bff'}];
+const SI={str:{name:tr('Strength','Siła'),short:tr('STR','SIŁ'),c:'#ff6b5e'},dex:{name:tr('Dexterity','Zręczność'),short:tr('DEX','ZRĘ'),c:'#6be07a'},mag:{name:tr('Magic','Magia'),short:'MAG',c:'#7d9bff'},luk:{name:tr('Luck','Szczęście'),short:tr('LCK','SZC'),c:'#ffd45e'}};
+// gen: the stat's name after 'do' in Polish (+1 do Siły); the plain name in English.
+for(const[k,g]of[['str','Siły'],['dex','Zręczności'],['mag','Magii'],['luk','Szczęścia']])SI[k].gen=PL?g:SI[k].name;
+const WEAPONS=[{name:tr('Sword','Miecz'),c:'#ff6b5e'},{name:tr('Bow','Łuk'),c:'#6be07a'},{name:tr('Arcane','Czar'),c:'#7d9bff'}];
 const MANA_COST=20;
 const ETYPES={
   grunt:{hp:32,speed:95,r:14,dmg:12,c:'#6fa89a'},
@@ -29,40 +31,42 @@ const ETYPES={
   cage:{hp:60,speed:0,r:16,dmg:0,c:'#8a8fa0',kb:1}
 };
 // Slavic folklore names for each enemy
-const ENAME={marzanna:'Marzanna',upior:'Upiór',goose:'Geese-swans',hatch:'Dragon hatchling',cage:'Prisoner cage',boruta:'Boruta',smok:'Smok Wawelski',kiki:'Kikimora',kchest:'Iron chest',hare:'Hare',duck:'Duck',grunt:'Utopiec',archer:'Strzyga',swarm:'Błędny ognik',brute:'Leszy',boss:'Baba Jaga',mimic:'Mimic',ghost:'Ghost of a fallen hero',giant:'Olbrzym',rusalka:'Rusałka',koschei:'Koszczej',licho:'Licho'};
+const ENAME={marzanna:'Marzanna',upior:'Upiór',goose:tr('Geese-swans','Gęsi-łabędzie'),hatch:tr('Dragon hatchling','Smocze pisklę'),cage:tr('Prisoner cage','Klatka z więźniem'),boruta:'Boruta',smok:'Smok Wawelski',kiki:'Kikimora',kchest:tr('Iron chest','Żelazna skrzynia'),hare:tr('Hare','Zając'),duck:tr('Duck','Kaczka'),grunt:'Utopiec',archer:'Strzyga',swarm:'Błędny ognik',brute:'Leszy',boss:'Baba Jaga',mimic:tr('Mimic','Mimik'),ghost:tr('Ghost of a fallen hero','Duch poległego bohatera'),giant:'Olbrzym',rusalka:'Rusałka',koschei:'Koszczej',licho:'Licho'};
 // bosses: Baba Jaga on level 5, later bosses counter your strongest stat
 const BOSSES=new Set(['marzanna','boss','giant','rusalka','koschei','licho','smok']),isBoss=e=>BOSSES.has(e.type);
-const BOSS_INFO={marzanna:'goddess of winter and death, she holds the gate of Nawia open',boss:'the witch flies in her mortar',giant:'he swats arrows out of the air',rusalka:'she slips away from your blade',koschei:'his wards turn back spells and arrows',licho:'one eye, and a die for every fate',smok:'he burns everything, and he is always hungry'};
+const BOSS_INFO=PL?{marzanna:'bogini zimy i śmierci, trzyma otwartą bramę Nawii',boss:'wiedźma lata w swoim moździerzu',giant:'odtrąca strzały w locie',rusalka:'wymyka się twojemu ostrzu',koschei:'jego osłony odbijają czary i strzały',licho:'jedno oko i kość do gry na każdy los',smok:'pali wszystko i zawsze jest głodny'}:{marzanna:'goddess of winter and death, she holds the gate of Nawia open',boss:'the witch flies in her mortar',giant:'he swats arrows out of the air',rusalka:'she slips away from your blade',koschei:'his wards turn back spells and arrows',licho:'one eye, and a die for every fate',smok:'he burns everything, and he is always hungry'};
 const BOSS_RELIC={boss:'witch',giant:'club',rusalka:'comb',koschei:'crown',licho:'eye'};
 const COUNTER={dex:'giant',str:'rusalka',mag:'koschei',luk:'licho'};
 // cursed rooms: an optional door that makes the next room harder, for an extra upgrade
-const CURSES={dark:{name:'Darkness',desc:'the torches die and you see only a small circle around you'},
-  noheal:{name:'Famine',desc:'no potions drop and nothing heals you'},
-  volatile:{name:'Volatile dead',desc:'slain enemies explode after a moment'},
-  frenzy:{name:'Frenzy',desc:'enemies move and attack 35% faster'},
-  snares:{name:'Snares',desc:'the floor is riddled with extra traps'}};
+const CURSES={dark:{name:tr('Darkness','Ciemność'),desc:tr('the torches die and you see only a small circle around you','pochodnie gasną i widzisz tylko mały krąg wokół siebie')},
+  noheal:{name:tr('Famine','Głód'),desc:tr('no potions drop and nothing heals you','nie wypadają mikstury i nic cię nie leczy')},
+  volatile:{name:tr('Volatile dead','Wybuchowi umarli'),desc:tr('slain enemies explode after a moment','pokonani wrogowie wybuchają po chwili')},
+  frenzy:{name:tr('Frenzy','Szał'),desc:tr('enemies move and attack 35% faster','wrogowie poruszają się i atakują o 35% szybciej')},
+  snares:{name:tr('Snares','Sidła'),desc:tr('the floor is riddled with extra traps','podłoga jest najeżona dodatkowymi pułapkami')}};
 const CURSE_IDS=Object.keys(CURSES);
 // the hunt for Koschei's death: the needle is in an egg, in a duck, in a hare, in an iron chest
-const HUNT=[{type:'kchest',min:2,max:4,sub:'An iron chest hangs on chains here. Something inside it is alive'},
-  {type:'hare',min:6,max:9,sub:'The hare from the iron chest is here! Catch it before it escapes'},
-  {type:'duck',min:11,max:14,sub:'The duck from the hare is here! Bring it down before it escapes'}];
-const LABEL={cage:['PRISONER','#e8d090'],boruta:['BORUTA','#ff6b5e'],kiki:['KIKIMORA','#a8d890'],mimic:['MIMIC','#ffd45e'],ghost:['GHOST','#bfe6ff'],kchest:['IRON CHEST','#c8c8d8'],hare:['HARE','#e0c090'],duck:['DUCK','#9fe0a0']};
+const HUNT=[{type:'kchest',min:2,max:4,sub:tr('An iron chest hangs on chains here. Something inside it is alive','Wisi tu na łańcuchach żelazna skrzynia. Coś w środku żyje')},
+  {type:'hare',min:6,max:9,sub:tr('The hare from the iron chest is here! Catch it before it escapes','Jest tu zając z żelaznej skrzyni! Złap go, zanim ucieknie')},
+  {type:'duck',min:11,max:14,sub:tr('The duck from the hare is here! Bring it down before it escapes','Jest tu kaczka z zająca! Strąć ją, zanim ucieknie')}];
+const LABEL={cage:[tr('PRISONER','WIĘZIEŃ'),'#e8d090'],boruta:['BORUTA','#ff6b5e'],kiki:['KIKIMORA','#a8d890'],mimic:[tr('MIMIC','MIMIK'),'#ffd45e'],ghost:[tr('GHOST','DUCH'),'#bfe6ff'],kchest:[tr('IRON CHEST','ŻELAZNA SKRZYNIA'),'#c8c8d8'],hare:[tr('HARE','ZAJĄC'),'#e0c090'],duck:[tr('DUCK','KACZKA'),'#9fe0a0']};
 // the graveyard and the village above the cellar
 const NAMES=['Bogdan','Mirosława','Radomir','Wiesława','Dobromir','Ludmiła','Wojsław','Bożena','Świętosław','Dobrawa','Mieszko','Lubomira','Sambor','Radosława','Jarogniew','Zlata'];
-const EPI={str:'the Strong',dex:'the Swift',mag:'the Wise',luk:'the Lucky'};
-const BUILD={smith:{name:'Smithy',c:'#ff6b5e',cost:[20,45,80],desc:l=>`+${5*l}% damage with every weapon`},
-  shrine:{name:'Shrine of Mokosh',c:'#ffd45e',cost:[25,60],desc:l=>`+${l} max fortune, and you start with ${l} more`},
-  herb:{name:'Herbalist',c:'#6be07a',cost:[15,35,70],desc:l=>`+${10*l} max HP`},
-  armor:{name:'Armorer',c:'#c8d0e0',cost:[30,60,100],desc:l=>`${4*l}% chance to block any hit`},
-  library:{name:'Library',c:'#7ec8ff',cost:[40,90],desc:l=>`start each run with +${l} to a stat of your choice`},
-  altar:{name:"Ancestors' Altar",c:'#e08cff',cost:[50,120],desc:l=>l>1?'start each run with a relic: choose one of three':'start each run with a random relic'}};
+// In Polish the epithet follows the hero: Bogdan Mocny, Bożena Mocna (women's names here end in -a).
+const EPI_F={str:'Mocna',dex:'Chyża',mag:'Mądra',luk:'Szczęśliwa'};
+const EPI=PL?{str:'Mocny',dex:'Chyży',mag:'Mądry',luk:'Szczęśliwy'}:{str:'the Strong',dex:'the Swift',mag:'the Wise',luk:'the Lucky'};
+const BUILD={smith:{name:tr('Smithy','Kuźnia'),c:'#ff6b5e',cost:[20,45,80],desc:l=>tr(`+${5*l}% damage with every weapon`,`+${5*l}% obrażeń każdą bronią`)},
+  shrine:{name:tr('Shrine of Mokosh','Kapliczka Mokoszy'),c:'#ffd45e',cost:[25,60],desc:l=>tr(`+${l} max fortune, and you start with ${l} more`,`+${l} do maks. fortuny i zaczynasz z ${l} więcej`)},
+  herb:{name:tr('Herbalist','Zielarka'),c:'#6be07a',cost:[15,35,70],desc:l=>tr(`+${10*l} max HP`,`+${10*l} maks. zdrowia`)},
+  armor:{name:tr('Armorer','Płatnerz'),c:'#c8d0e0',cost:[30,60,100],desc:l=>tr(`${4*l}% chance to block any hit`,`${4*l}% szansy na zablokowanie ciosu`)},
+  library:{name:tr('Library','Biblioteka'),c:'#7ec8ff',cost:[40,90],desc:l=>tr(`start each run with +${l} to a stat of your choice`,`każda wyprawa zaczyna się od +${l} do wybranej cechy`)},
+  altar:{name:tr("Ancestors' Altar",'Ołtarz przodków'),c:'#e08cff',cost:[50,120],desc:l=>l>1?tr('start each run with a relic: choose one of three','każda wyprawa zaczyna się od relikwii: wybierz jedną z trzech'):tr('start each run with a random relic','każda wyprawa zaczyna się od losowej relikwii')}};
 // the dungeon adapts to your favourite weapon
-const ADAPT=[{archer:2.2,swarm:1.4,txt:'your sword: more Strzygi keep their distance'},{swarm:2,brute:1.6,txt:'your bow: more wisps and Leshy'},{archer:1.6,brute:1.8,txt:'your magic: more Leshy and Strzygi'}];
+const ADAPT=[{archer:2.2,swarm:1.4,txt:tr('your sword: more Strzygi keep their distance','twój miecz: więcej Strzyg trzyma się z daleka')},{swarm:2,brute:1.6,txt:tr('your bow: more wisps and Leshy','twój łuk: więcej ogników i Leszych')},{archer:1.6,brute:1.8,txt:tr('your magic: more Leshy and Strzygi','twoją magię: więcej Leszych i Strzyg')}];
 // Combos: hit an enemy, then switch to the NEXT weapon (Sword → Bow → Arcane → Sword) within the window
 const COMBO_WINDOW=1.2,COMBO_ARMED=2.5;
-const COMBOS=[{name:'Spellblade',c:'#ff9a3c',desc:'Arcane, then Sword: a burning swing that leaves fire on the ground'},
-  {name:'Pinning Shot',c:'#ffd45e',desc:'Sword, then Bow: golden arrows that pin enemies in place'},
-  {name:'Detonation',c:'#9fb4ff',desc:'Bow, then Arcane: a free cast that blows up every arrow stuck in enemies'}];
+const COMBOS=[{name:tr('Spellblade','Zaklęte ostrze'),c:'#ff9a3c',desc:tr('Arcane, then Sword: a burning swing that leaves fire on the ground','Czar, potem Miecz: płonące cięcie, które zostawia ogień na ziemi')},
+  {name:tr('Pinning Shot','Strzał przyszpilający'),c:'#ffd45e',desc:tr('Sword, then Bow: golden arrows that pin enemies in place','Miecz, potem Łuk: złote strzały, które przyszpilają wrogów w miejscu')},
+  {name:tr('Detonation','Detonacja'),c:'#9fb4ff',desc:tr('Bow, then Arcane: a free cast that blows up every arrow stuck in enemies','Łuk, potem Czar: darmowy czar, który wysadza każdą strzałę tkwiącą we wrogach')}];
 
 function derived(s){return{
   maxHp:80+s.str*12, swordDmg:12+s.str*5,
@@ -73,10 +77,10 @@ function derived(s){return{
   wild:Math.min(.4,s.luk*.04), dashCd:1.4
 }}
 const PREVIEW={
-  str:[['Max HP','maxHp'],['Sword damage','swordDmg']],
-  dex:[['Bow damage','bowDmg'],['Attack speed','atkSpeed','x'],['Move speed','speed'],['Arrow pierce','pierce']],
-  mag:[['Spell damage','spellDmg'],['Blast radius','spellRadius'],['Max mana','maxMana'],['Mana regen','manaRegen','/s']],
-  luk:[['Crit chance','crit','%'],['Dodge chance','dodge','%'],['Rare upgrades','rare','%'],['Drop chance','drop','%'],['Max fortune','fortuneMax'],['Wild card chance','wild','%']]
+  str:[[tr('Max HP','Maks. zdrowie'),'maxHp'],[tr('Sword damage','Obrażenia miecza'),'swordDmg']],
+  dex:[[tr('Bow damage','Obrażenia łuku'),'bowDmg'],[tr('Attack speed','Szybkość ataku'),'atkSpeed','x'],[tr('Move speed','Szybkość ruchu'),'speed'],[tr('Arrow pierce','Przebicie strzał'),'pierce']],
+  mag:[[tr('Spell damage','Obrażenia czaru'),'spellDmg'],[tr('Blast radius','Zasięg wybuchu'),'spellRadius'],[tr('Max mana','Maks. mana'),'maxMana'],[tr('Mana regen','Odnowa many'),'manaRegen','/s']],
+  luk:[[tr('Crit chance','Szansa na krytyk'),'crit','%'],[tr('Dodge chance','Szansa na unik'),'dodge','%'],[tr('Rare upgrades','Rzadkie ulepszenia'),'rare','%'],[tr('Drop chance','Szansa na łup'),'drop','%'],[tr('Max fortune','Maks. fortuna'),'fortuneMax'],[tr('Wild card chance','Szansa na dziką kartę'),'wild','%']]
 };
 const fmt=(v,u)=>u==='%'?Math.round(v*100)+'%':u==='x'?v.toFixed(2)+'x':u==='/s'?v.toFixed(1)+'/s':String(Math.round(v));
 
@@ -105,4 +109,28 @@ const RELICS={
   crown:{name:'Deathless Crown',g:'DC',c:'#d2aaff',max:1,boss:true,desc:()=>'Half of every hit drains your mana instead of your HP, at 2 mana per point. Drawback: 40% slower mana regen.'},
   eye:{name:'Eye of Licho',g:'EL',c:'#b06ad8',max:1,boss:true,desc:()=>'+25% crit chance. Drawback: 12% of your hits miss.'}
 };
+// Polish names and descriptions, laid over the English ones.
+if(PL)for(const[id,name,desc]of[
+  ['split','Strzały Trzygłowa',n=>`Każdy strzał z łuku wypuszcza ${1+2*n} strzał wachlarzem.`],
+  ['ricochet','Lotki kruka',n=>`Strzały po trafieniu odbijają się do ${n} ${plN(n,'kolejnego wroga','kolejnych wrogów','kolejnych wrogów')}.`],
+  ['wave','Ostrze Dadźboga',n=>`Cięcia miecza wypuszczają przebijającą falę, która zadaje ${50*n}% obrażeń miecza.`],
+  ['echo','Echo Welesa',n=>`Wybuchy czaru eksplodują jeszcze ${n} ${plN(n,'raz','razy','razy')} za 60% obrażeń.`],
+  ['frost','Mróz Marzanny',()=>'Wszystkie twoje trafienia spowalniają wrogów o 40% na 1,5 sekundy.'],
+  ['ember','Żar Swaroga',n=>`Trafienia podpalają wrogów, którzy przez 2 sekundy tracą ${25*n}% obrażeń trafienia.`],
+  ['vamp','Kieł Strzygi',n=>`Leczy ${3*n} zdrowia za każde zabójstwo.`],
+  ['siphon','Perła Rusałki',n=>`Przywraca ${5*n} many za każde zabójstwo.`],
+  ['thorns','Kora Leszego',n=>`Gdy cię trafią, zadajesz ${15*n} + 3 za każdy punkt Siły obrażeń pobliskim wrogom.`],
+  ['shield','Amulet Domowika',()=>'Blokuje jeden cios co 8 sekund. Złoty krąg pokazuje, że jest gotowy.'],
+  ['boots','Buty Strzyboga',()=>'Odnowienie zrywu o 40% krótsze. +10% szybkości ruchu.'],
+  ['berserk','Niedźwiedzi totem',()=>'+50% obrażeń, gdy masz mniej niż 40% zdrowia.'],
+  ['glass','Serce Żmija',()=>'+40% obrażeń, ale o 25% mniej maks. zdrowia.'],
+  ['clover','Kwiat paproci',()=>'+2 do Szczęścia. Trafienia krytyczne zadają 2,5x obrażeń zamiast 2x.'],
+  ['phoenix','Pióro Żar-ptaka',()=>'Raz na wyprawę zamiast śmierci wstajesz z 50% zdrowia.'],
+  ['shock','Iskra Peruna',n=>`Trafienia porażają wrogów na 2 sekundy. Porażeni wrogowie otrzymują o ${15*n}% więcej obrażeń.`],
+  ['witch','Wywar wiedźmy',()=>'Wybuchy czaru zostawiają trującą chmurę na 3 sekundy. Wada: o 25% mniej maks. many.'],
+  ['club','Maczuga Olbrzyma',()=>'+60% obrażeń miecza i 40% większy zasięg miecza. Wada: o 50% mniejsze obrażenia łuku.'],
+  ['comb','Grzebień Rusałki',()=>'+30% szybkości ataku i ruchu. Wada: o 20% mniej maks. zdrowia.'],
+  ['crown','Korona Nieśmiertelnego',()=>'Połowę każdego ciosu przyjmuje mana zamiast zdrowia, 2 many za punkt. Wada: mana odnawia się o 40% wolniej.'],
+  ['eye','Oko Licha',()=>'+25% szansy na trafienie krytyczne. Wada: 12% twoich ciosów chybia.']
+])Object.assign(RELICS[id],{name,desc});
 const RELIC_IDS=Object.keys(RELICS);

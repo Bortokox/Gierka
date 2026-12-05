@@ -2,6 +2,8 @@
 
 A top-down 2D roguelike set in Slavic folklore, running in the browser. Beneath an old village lies a cursed cellar. Fight utopce, strzygi, will-o'-wisps and leshy with a sword, a bow and arcane magic. Chain the weapons into combos, spend your luck as fortune, set off elemental reactions, lure enemies onto traps, and face a boss every fifth level. The dungeon learns how you fight, secrets open only to the right stat, the ghost of your last hero waits for you below, and somewhere in the cellar lies the needle that holds Koschei's death. You have one life, but the village above remembers every hero.
 
+**English and Polish.** The whole game can be played in English or in Polish (*Brama Nawii*). It starts in Polish when the browser is set to Polish; the **Language** switch at the top of Settings changes it at any time. The Polish version uses proper word forms, including feminine forms for heroines.
+
 ## The story
 
 Long ago, Perun the thunderer struck down Weles, lord of the underworld, and Weles crawled back into the roots of the world tree, where the dead live in **Nawia**. The village was built on top of those roots. One autumn, digging a cellar for the winter turnips, the villagers dug too deep and broke the gate of Nawia. Behind it waited **Marzanna**, goddess of winter and death, whose straw effigy the villages drown every spring to send winter away. Now she holds the gate open, and every creature from the old tales climbs up the cellar stairs.
@@ -86,6 +88,7 @@ Menus and choice screens are tapped like buttons.
 
   The run journal and the gravestones say which difficulty a hero went down on.
 - **Settings** (on the title and pause screens):
+  - **language**: English or Polski
   - music and sound effects volume
   - screen shake on or off
   - screen flashes on or off
@@ -448,6 +451,7 @@ icons/            the app icon, in the sizes phones ask for
 tests/run.js      the automated tests (npm test)
 css/style.css     page and overlay styles
 js/core.js        canvas, constants, helpers, seedable random numbers
+js/lang.js        English or Polish: the language setting, tr() and Polish plurals
 js/data.js        stats, enemies, bosses, curses, Koschei hunt, village, combos, relics
 js/audio.js       sound effects and procedural folk music (Web Audio)
 js/state.js       saved progress, run state, the player, derived stats, new runs
@@ -484,7 +488,7 @@ The scripts are plain scripts, not ES modules, and share one global scope, so th
 
 ### Tests
 
-`npm test` runs the automated tests in `tests/run.js`: 33 end-to-end checks in a headless browser, from the title screen, rooms, bosses, realms and the ending to saving, the Book, settings, difficulty, elites, the first lesson, the danger signals, auto-attack, the Chronicle and achievements, touch controls, full screen and the offline file list. Any error the page throws fails the test. `npm test -- elite` runs only the tests whose name contains "elite". A GitHub check runs them on every push and pull request (`.github/workflows/test.yml`). First time: `npm install`, then `npx playwright install chromium`.
+`npm test` runs the automated tests in `tests/run.js`: 36 end-to-end checks in a headless browser, from the title screen, rooms, bosses, realms and the ending to saving, the Book, settings, difficulty, elites, the first lesson, the danger signals, auto-attack, the Chronicle and achievements, touch controls, full screen, the Polish version and the offline file list. Any error the page throws fails the test. `npm test -- elite` runs only the tests whose name contains "elite". A GitHub check runs them on every push and pull request (`.github/workflows/test.yml`). First time: `npm install`, then `npx playwright install chromium`.
 
 ### Balance check
 

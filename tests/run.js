@@ -228,13 +228,37 @@ test('achievements: Baba Jaga untouched, the gate on a difficulty, and a hit spo
   ok(r.clean,'Baba Jaga without a hit');ok(r.spoiled,'a hit spoils Untouchable');ok(r.gate,'gate on Hero');eq(r.runs,1,'a win counted');
 });
 
+// ---------------------------------------------------------------- Polish
+test('Polish: the Settings switch reloads the game in Polish, and back to English',async({go,pg})=>{
+  await go(()=>openSettings());await pg.click('[data-lang=pl]');await pg.waitForLoadState('load');await pg.waitForTimeout(300);await pg.evaluate(STEP);
+  const r=await go(()=>({lang:document.documentElement.lang,txt:overlay.innerText,head:document.querySelector('header h1').textContent,sword:WEAPONS[0].name,saved:JSON.parse(localStorage.getItem('gierka_settings')).lang}));
+  eq(r.lang,'pl','html lang');ok(/Brama Nawii/.test(r.txt)&&/Zejdź do lochu/i.test(r.txt),'Polish title screen');eq(r.head,'Brama Nawii','header');eq(r.sword,'Miecz','weapon names');eq(r.saved,'pl','saved');
+  await go(()=>openSettings());await pg.click('[data-lang=en]');await pg.waitForLoadState('load');await pg.waitForTimeout(300);
+  ok(await go(()=>/Enter the dungeon/.test(overlay.innerText)),'back in English');
+});
+test('Polish: a browser set to Polish starts in Polish',async({go})=>{
+  eq(await go(()=>LANG),'pl','language');
+},{locale:'pl-PL'});
+test('Polish: levels, spirits, the endings and death run without errors, with Polish word forms',async({go,pg})=>{
+  await go(()=>{const s=JSON.parse(localStorage.getItem('gierka_settings')||'{}');s.lang='pl';localStorage.setItem('gierka_settings',JSON.stringify(s))});await pg.reload();await pg.waitForTimeout(300);await pg.evaluate(STEP);
+  const r=await go(()=>{newGame(false);setState('play');player.inv=99;const seen=[];
+    for(let lv=1;lv<=34;lv++){level=lv;startLevel();__step(30);seen.push(banner.text)}
+    for(const k of['noon','dom','fate','skarb','bard','gods','devil']){setState('play');spawnNpc(k);({noon:talkNoon,dom:talkDom,fate:talkFate,skarb:talkSkarb,bard:talkBard,gods:talkGods,devil:talkDevil})[k]();talkChoice(0)}
+    for(const g of[null,'perun','weles']){setState('play');level=30;player.god=g;startLevel();npc={kind:'tale',x:0,y:0,done:false};ending()}
+    player.name='Bożena Wilk';const she=heroTitle()+' / '+gv('zginął','zginęła');player.name='Bogdan Wilk';const he=heroTitle();
+    newGame(false);player.name='Bogdan Wilk';setState('play');player.inv=0;player.fortune=0;player.devilLife=false;damagePlayer(1e7,'brute');
+    return{seen,she,he,st:state,dead:overlay.textContent}});
+  ok(r.seen.includes('Poziom 2'),'level banner in Polish');ok(/Bożena Wilk (Mocna|Chyża|Mądra|Szczęśliwa) \/ zginęła/.test(r.she),'feminine forms: '+r.she);ok(/Bogdan Wilk (Mocny|Chyży|Mądry|Szczęśliwy)$/.test(r.he),'masculine forms: '+r.he);
+  ok(/Poległ/.test(r.dead)&&/Jak poszła wyprawa/.test(r.dead)&&!/You have fallen|How the run went/.test(r.dead),'death screen in Polish: '+r.st+' '+r.dead.slice(0,200));
+});
+
 // ---------------------------------------------------------------- runner
 (async()=>{
   const only=process.argv[2]||'',list=tests.filter(t=>t.name.includes(only));
   const browser=await chromium.launch();let failed=0;const t0=Date.now();
   for(const t of list){
     if(t.opts.static){try{await t.fn({});console.log('  ok  ',t.name)}catch(e){failed++;console.log('  FAIL',t.name,'\n       ',e.message)}continue}
-    const ctx=await browser.newContext(t.opts.phone?{...devices['Pixel 7'],viewport:{width:915,height:412}}:{viewport:{width:1100,height:800}});
+    const ctx=await browser.newContext({...(t.opts.phone?{...devices['Pixel 7'],viewport:{width:915,height:412}}:{viewport:{width:1100,height:800}}),...(t.opts.locale?{locale:t.opts.locale}:{})});
     const pg=await ctx.newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error'&&!/ERR_|fonts/.test(m.text()))errs.push(m.text())});
     const go=(f,a)=>pg.evaluate(f,a);
     try{

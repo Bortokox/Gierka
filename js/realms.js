@@ -22,6 +22,16 @@ REALMS.nawia={name:'The Fields of Nawia',hue:205,sat:12,amb:.86,root:98,props:['
 // After the gate is closed, the floor below Marzanna thaws.
 REALMS.marzanna={name:'The Thawing Cellar',hue:140,sat:20,amb:.74,root:164.81,props:['moss','moss','puddle','candle','shroom','bones'],
   line:['Domowik','Listen: dripping. The ice is melting. Spring has come, even down here.'],rule:'The gate is closed. Below it, the old cellar goes on'};
+if(PL)for(const[k,name,line,rule]of[
+  ['boss','Las Baby Jagi','Chata wiedźmy spłonęła? Jej gęsi-łabędzie ci tego nie wybaczą.','Przez komnaty przelatują jej gęsi-łabędzie. Drogę oświetlają latarnie z czaszek'],
+  ['smok','Smocza jama','Pod Wawelem smok spał na swoim złocie. Jego dzieci nie spały.','Siarczane kałuże podpalają każdego, kto w nich stoi. Pisklęta plują ogniem'],
+  ['giant','Kamieniołom Olbrzyma','Olbrzym wykopał te sale gołymi rękami. Strop wciąż drży, choć go już nie ma.','Ze stropu spadają skały. Uważaj na rosnące cienie'],
+  ['rusalka','Staw Rusałki','Jej staw zalewa teraz sale. Trzymaj nogi w suchym, gdy uderzy piorun.','Woda spowalnia każdego, kto w niej stoi. Porażenie w wodzie rozchodzi się po całej sadzawce'],
+  ['koschei','Kraina Nieśmiertelnego','Nieśmiertelny trzymał tu więźniów, jak kiedyś Marja Moriewna jego. Uwolnij ich i dobijaj jego umarłych stalą.','Rozbij klatki, by uwolnić więźniów. Niektórzy umarli wstają znowu, chyba że dobije ich miecz'],
+  ['licho','Dom Nieszczęścia','Mieszkało tu jednookie Licho. Za każdymi drzwiami jego kość toczy się od nowa. Módl się, by szczęście cię nie opuściło.','Każda komnata rzuca kością Licha: błogosławieństwo albo urok. Szczęście łagodzi złe rzuty'],
+  ['nawia','Pola Nawii','To jest Nawia, gdzie umarli czekają na wiosnę. Słuchaj: wołają cię po imieniu.','Umarli z twojego rodu wstają i walczą u twego boku. Chodzą tu upiory'],
+  ['marzanna','Odmarzająca piwnica','Słuchaj: kapie. Lód topnieje. Wiosna przyszła, nawet tutaj.','Brama jest zamknięta. Pod nią stara piwnica ciągnie się dalej']
+])Object.assign(REALMS[k],{name,line:['Domowik',line],rule});
 let realm=null,zones=[],rocks=[],rockT=0,poolT=0,dieRoll=0;
 
 // ---------- props ----------
@@ -82,26 +92,26 @@ function realmSetup(){
 // Called from startLevel once the wave is built: realm enemies, the spirit's greeting and Licho's die.
 function realmStart(subs){
   if(!realm)return;const R0=REALMS[realm],p=player;
-  if(level%5===1){subs.push(`${R0.line[0]}: "${R0.line[1]}"`);subs.push(R0.rule);log(`Entered ${R0.name}`)}
-  if(realm==='boss'){const n=2+Math.floor(level/8);for(let i=0;i<n;i++)spawnQueue.splice(randi(0,spawnQueue.length),0,'goose');if(level%5!==1)subs.push('Wings beat somewhere above')}
+  if(level%5===1){subs.push(`${R0.line[0]}: ${tr('"','„')}${R0.line[1]}${tr('"','”')}`);subs.push(R0.rule);log(tr(`Entered ${R0.name}`,`Wejście do krainy: ${R0.name}`))}
+  if(realm==='boss'){const n=2+Math.floor(level/8);for(let i=0;i<n;i++)spawnQueue.splice(randi(0,spawnQueue.length),0,'goose');if(level%5!==1)subs.push(tr('Wings beat somewhere above','Gdzieś w górze biją skrzydła'))}
   else if(realm==='smok'){const n=2+Math.floor(level/8);for(let i=0;i<n;i++)spawnQueue.splice(randi(0,spawnQueue.length),0,'hatch')}
   else if(realm==='rusalka'){spawnQueue=spawnQueue.map(t=>t==='archer'&&rng()<.5?'grunt':t);for(let i=0;i<3;i++)spawnQueue.push('grunt')}
-  else if(realm==='koschei'){const n=rng()<.35?2:1;for(let i=0;i<n;i++)spawnQueue.splice(i,0,'cage');subs.push(n>1?'Two prisoners rattle their cages':'A prisoner rattles a cage. Break it before the room is clear')}
+  else if(realm==='koschei'){const n=rng()<.35?2:1;for(let i=0;i<n;i++)spawnQueue.splice(i,0,'cage');subs.push(n>1?tr('Two prisoners rattle their cages','Dwóch więźniów szarpie kraty klatek'):tr('A prisoner rattles a cage. Break it before the room is clear','Więzień szarpie kraty klatki. Rozbij ją, zanim komnata zostanie oczyszczona'))}
   else if(realm==='licho')rollLichoDie(subs);
   else if(realm==='nawia')for(let i=0;i<3;i++)spawnQueue.splice(randi(0,spawnQueue.length),0,'upior');
 }
 // ---------- the House of Misfortune: Licho's die ----------
 const DIE=[null,
-  {bad:true,t:'A black cat crosses your path',s:'Enemies are 20% faster in this room'},
-  {bad:true,t:'A broken mirror',s:'No critical hits and no dodging until the room is clear'},
-  {bad:true,t:'Spilled salt',s:'No potions drop in this room'},
-  {bad:false,t:'A horseshoe over the door',s:'+1 fortune'},
-  {bad:false,t:"A swallow's nest",s:'You heal 25% of your health'},
-  {bad:false,t:'Licho dozes off',s:'Enemies have 25% less health in this room'}];
+  {bad:true,t:tr('A black cat crosses your path','Czarny kot przebiega ci drogę'),s:tr('Enemies are 20% faster in this room','Wrogowie są w tej komnacie o 20% szybsi')},
+  {bad:true,t:tr('A broken mirror','Stłuczone lustro'),s:tr('No critical hits and no dodging until the room is clear','Żadnych krytyków ani uników, dopóki komnata nie zostanie oczyszczona')},
+  {bad:true,t:tr('Spilled salt','Rozsypana sól'),s:tr('No potions drop in this room','W tej komnacie nie wypadają mikstury')},
+  {bad:false,t:tr('A horseshoe over the door','Podkowa nad drzwiami'),s:tr('+1 fortune','+1 fortuna')},
+  {bad:false,t:tr("A swallow's nest",'Jaskółcze gniazdo'),s:tr('You heal 25% of your health','Leczysz 25% zdrowia')},
+  {bad:false,t:tr('Licho dozes off','Licho przysypia'),s:tr('Enemies have 25% less health in this room','Wrogowie mają w tej komnacie o 25% mniej zdrowia')}];
 function rollLichoDie(subs){
   const p=player;dieRoll=randi(1,6);
-  if(DIE[dieRoll].bad&&rng()<Math.min(.6,p.stats.luk*.07)){const old=dieRoll;dieRoll=randi(4,6);subs.push(`Licho rolls ${old}, but your luck turns the die`)}
-  const d=DIE[dieRoll];subs.push(`Licho rolls ${dieRoll}: ${d.t}. ${d.s}`);
+  if(DIE[dieRoll].bad&&rng()<Math.min(.6,p.stats.luk*.07)){const old=dieRoll;dieRoll=randi(4,6);subs.push(tr(`Licho rolls ${old}, but your luck turns the die`,`Licho wyrzuca ${old}, ale twoje szczęście obraca kość`))}
+  const d=DIE[dieRoll];subs.push(tr(`Licho rolls ${dieRoll}: ${d.t}. ${d.s}`,`Licho wyrzuca ${dieRoll}: ${d.t}. ${d.s}`));
   if(dieRoll===2)p.jinxT=1e4;
   else if(dieRoll===4)p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);
   else if(dieRoll===5&&curse!=='noheal')p.hp=Math.min(p.d.maxHp,p.hp+Math.round(p.d.maxHp*.25));
@@ -118,21 +128,21 @@ function realmEnemy(o){
 // Called first in kill(). Returns true if the enemy does not die after all.
 function realmRise(e){
   if(!e.undying||e.rose||e.lastSrc===0)return false;
-  e.rose=true;e.hp=e.maxHp*.5;e.pinT=1;e.burnT=0;addText(e.x,e.y-e.r-18,'RISES AGAIN','#d2aaff',14);burst(e.x,e.y,'#d2aaff',20,180,3);Sfx.play('revive');
+  e.rose=true;e.hp=e.maxHp*.5;e.pinT=1;e.burnT=0;addText(e.x,e.y-e.r-18,tr('RISES AGAIN','WSTAJE ZNOWU'),'#d2aaff',14);burst(e.x,e.y,'#d2aaff',20,180,3);Sfx.play('revive');
   return true;
 }
-const PRISONERS=['a bogatyr in chains','a stolen bride','a village blacksmith','an old gusłar','a firebird in a cage','a lost shepherd'];
+const PRISONERS=PL?['bohatyra w łańcuchach','porwaną pannę młodą','wiejskiego kowala','starego gusłara','żar-ptaka w klatce','zagubionego pasterza']:['a bogatyr in chains','a stolen bride','a village blacksmith','an old gusłar','a firebird in a cage','a lost shepherd'];
 function realmKill(e){
   if(e.type!=='cage')return;const p=player,who=PRISONERS[randi(0,PRISONERS.length-1)];
   p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);if(curse!=='noheal')p.hp=Math.min(p.d.maxHp,p.hp+Math.round(p.d.maxHp*.2));
   const gift=rng()<.25&&relicPool().length;if(gift)pickups.push({x:e.x,y:e.y,type:'relic',t:30});
-  setBanner({text:'Prisoner freed',sub:`You freed ${who}. +1 fortune and 20% health${gift?', and a gift from the prisoner':''}`,t:2.4});log(`Freed ${who} from the Deathless`);Sfx.play('relic');
+  setBanner({text:tr('Prisoner freed','Więzień uwolniony'),sub:tr(`You freed ${who}. +1 fortune and 20% health${gift?', and a gift from the prisoner':''}`,`Uwalniasz ${who}. +1 fortuna i 20% zdrowia${gift?', a do tego dar od więźnia':''}`),t:2.4});log(tr(`Freed ${who} from the Deathless`,`${gv('Uwolnił','Uwolniła')} z rąk Nieśmiertelnego ${who}`));Sfx.play('relic');
 }
 // Called when a room is cleared: cages still standing are dragged away.
 function realmClear(){
   const left=enemies.filter(e=>e.type==='cage');if(!left.length)return;
   for(const e of left){e.dead=true;burst(e.x,e.y,'#5a4a6a',20,160,3)}enemies=enemies.filter(e=>!e.dead);
-  banner.sub=(banner.sub?banner.sub+' · ':'')+"Too late: Koszczej's servants drag the prisoner away into the dark";Sfx.play('lose');
+  banner.sub=(banner.sub?banner.sub+' · ':'')+tr("Too late: Koszczej's servants drag the prisoner away into the dark",'Za późno: słudzy Koszczeja wloką więźnia w ciemność');Sfx.play('lose');
 }
 const blocksClear=e=>e.type!=='cage';
 
@@ -146,12 +156,12 @@ function updateRealm(dt){
       if(!inObstacle(x,y,10))rocks.push({x,y,t:1.3,max:1.3})}
     for(const r of rocks){r.t-=dt;if(r.t>0)continue;r.dead=true;
       ring(r.x,r.y,40,['230,220,200','168,150,120','110,90,70']);burst(r.x,r.y,'#a89a80',22,220,4);shake=Math.max(shake,6);Sfx.play('crack');
-      if(p.dashT<=0&&Math.hypot(p.x-r.x,p.y-r.y)<36+p.r*.5)trapHitsPlayer(10+level*1.3,'a falling rock');
+      if(p.dashT<=0&&Math.hypot(p.x-r.x,p.y-r.y)<36+p.r*.5)trapHitsPlayer(10+level*1.3,tr('a falling rock','spadająca skała'));
       for(const e of enemies)if(!e.dead&&!airborne(e)&&Math.hypot(e.x-r.x,e.y-r.y)<36+e.r*.5){trapHurt(e,.35,'#c8a878');if(!e.dead)e.pinT=Math.max(e.pinT,.6)}}
     rocks=rocks.filter(r=>!r.dead);
   }else if(realm==='smok'){
     poolT-=dt;if(poolT<=0){poolT=.5;
-      if(p.dashT<=0&&inZone(p.x,p.y+p.r*.5)){trapHitsPlayer(4+level*.6,'a sulfur pool')}
+      if(p.dashT<=0&&inZone(p.x,p.y+p.r*.5)){trapHitsPlayer(4+level*.6,tr('a sulfur pool','siarczana kałuża'))}
       for(const e of enemies)if(!e.dead&&!airborne(e)&&e.type!=='hatch'&&e.type!=='smok'&&inZone(e.x,e.y+e.r*.5)){const fresh=e.burnT<=0;e.burnDps=Math.max(e.burnT>0?e.burnDps:0,6+level*1.4);e.burnT=2.5;if(fresh)react(e)}}
     if(Math.random()<.25){const z=zones[randi(0,zones.length-1)];if(z)particles.push({x:z.x+rand(-z.rx,z.rx)*.7,y:z.y+rand(-z.ry,z.ry)*.7,vx:0,vy:-30,life:.6,max:.6,c:Math.random()<.5?'#ffe98a':'#d8c43a',size:4})}
   }else if(realm==='rusalka'){
@@ -160,7 +170,7 @@ function updateRealm(dt){
       if(e.dead||e.shockT<=0||e.wsT>0||airborne(e)||!inZone(e.x,e.y+e.r*.5))continue;
       let n=0;for(const o of enemies)if(o!==e&&!o.dead&&!airborne(o)&&(o.wsT||0)<=0&&inZone(o.x,o.y+o.r*.5)){o.wsT=2.5;o.shockT=2;n++;
         effects.push({type:'zap',x:e.x,y:e.y,x2:o.x,y2:o.y,t:.25,max:.25});hit(o,6+level*1.2+p.stats.mag*1.5,0,0,null,true)}
-      e.wsT=2.5;if(n){addText(e.x,e.y-e.r-22,'THE WATER CONDUCTS','#9fe8ff',13);Sfx.last.react=0;Sfx.play('thunder')}}
+      e.wsT=2.5;if(n){addText(e.x,e.y-e.r-22,tr('THE WATER CONDUCTS','WODA PRZEWODZI'),'#9fe8ff',13);Sfx.last.react=0;Sfx.play('thunder')}}
   }
 }
 // Speed multiplier for anyone wading through the Pond's water.

@@ -117,11 +117,11 @@ const Music={on:true,bus:null,dr:null,step:0,next:0,inten:0,vol:-1,lastRoot:0,A:
   }
 };
 const muteBtn=document.getElementById('mute');
-function setMuted(m){Sfx.muted=m;muteBtn.textContent='Sound: '+(m?'off':'on');try{localStorage.setItem('gierka_muted',m?'1':'0')}catch(e){}}
+function setMuted(m){Sfx.muted=m;muteBtn.textContent=tr('Sound: ','Dźwięk: ')+(m?tr('off','wył.'):tr('on','wł.'));try{localStorage.setItem('gierka_muted',m?'1':'0')}catch(e){}}
 setMuted(Sfx.muted);
 muteBtn.addEventListener('click',()=>{Sfx.init();setMuted(!Sfx.muted);muteBtn.blur()});
 const musicBtn=document.getElementById('music');
-function setMusic(m){Music.on=m;musicBtn.textContent='Music: '+(m?'on':'off');try{localStorage.setItem('gierka_music',m?'1':'0')}catch(e){}}
+function setMusic(m){Music.on=m;musicBtn.textContent=tr('Music: ','Muzyka: ')+(m?tr('on','wł.'):tr('off','wył.'));try{localStorage.setItem('gierka_music',m?'1':'0')}catch(e){}}
 try{setMusic(localStorage.getItem('gierka_music')!=='0')}catch(e){setMusic(true)}
 musicBtn.addEventListener('click',()=>{Sfx.init();setMusic(!Music.on);musicBtn.blur()});
 addEventListener('pointerdown',()=>Sfx.init(),{capture:true});

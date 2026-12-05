@@ -25,6 +25,12 @@ const TUT=[
   {k:'Last thing: <b>Space</b> dashes you out of trouble. It is shaped by your strongest stat.',t:'Last thing: the <b>Dash</b> button throws you out of trouble. It is shaped by your strongest stat.'},
   {k:'That is all I know. The real ones are coming. Clear the room, then walk through the door in the top wall and choose an upgrade.',t:'That is all I know. The real ones are coming. Clear the room, then walk through the door in the top wall and choose an upgrade.'}
 ];
+if(PL)TUT.splice(0,TUT.length,
+  {k:'Pochodź trochę. <b>W A S D</b> albo strzałki.',t:'Pochodź trochę. <b>Przeciągnij lewym kciukiem</b> gdziekolwiek na lewej połowie ekranu.'},
+  {k:'Wyłazi na wpół śpiący Utopiec. <b>Celuj myszą</b> i <b>przytrzymaj lewy przycisk</b>, by go uderzyć.',t:'Wyłazi na wpół śpiący Utopiec. <b>Przytrzymaj prawy kciuk</b> na prawej połowie, by uderzyć najbliższego wroga. Przeciągnij, by celować.',ta:'Wyłazi na wpół śpiący Utopiec. <b>Podejdź blisko</b>, a bohater sam go uderzy. Żeby celować, <b>przeciągnij prawym kciukiem</b>: celownik przyciąga się do wrogów.'},
+  {k:'Masz trzy bronie: Miecz, Łuk i Czar. Zmieniaj je klawiszami <b>1 2 3</b>, <b>Q E</b> albo <b>kółkiem myszy</b> i traf każdą z nich. Traf, potem zmień na następną broń, a kolejny cios będzie <b>kombo</b>.',t:'Masz trzy bronie: Miecz, Łuk i Czar. Stuknij <b>przycisk broni</b>, by zmienić, i traf każdą z nich. Traf, potem zmień na następną broń, a kolejny cios będzie <b>kombo</b>.'},
+  {k:'Ostatnia rzecz: <b>Spacja</b> to zryw, który wyrywa cię z kłopotów. Jego kształt zależy od twojej najsilniejszej cechy.',t:'Ostatnia rzecz: przycisk <b>Zryw</b> wyrywa cię z kłopotów. Jego kształt zależy od twojej najsilniejszej cechy.'},
+  {k:'To wszystko, co wiem. Nadchodzą prawdziwi. Oczyść komnatę, potem przejdź przez drzwi w górnej ścianie i wybierz ulepszenie.',t:'To wszystko, co wiem. Nadchodzą prawdziwi. Oczyść komnatę, potem przejdź przez drzwi w górnej ścianie i wybierz ulepszenie.'});
 function tutTick(dt){
   if(!tut)return;const p=player;tut.t+=dt;
   if(tut.t<2.2){tipEl.hidden=true;return}// let the level banner go first
@@ -35,7 +41,7 @@ function tutTick(dt){
   else if(tut.step===4&&tut.t-tut.at>7)return tutFinish();
   tut.x=p.x;tut.y=p.y;
   if(tut.shown!==tut.step||tipEl.hidden){tut.shown=tut.step;tipEl.hidden=false;
-    tipEl.innerHTML=`<span class="who">Domowik</span><p>${(x=>touch.on?(SET.autoAtk&&x.ta)||x.t:x.k)(TUT[tut.step])}</p>${tut.step<4?'<button type="button" data-tut="skip">Skip the lesson</button>':''}<span class="n">${Math.min(tut.step+1,4)} / 4</span>`}
+    tipEl.innerHTML=`<span class="who">Domowik</span><p>${(x=>touch.on?(SET.autoAtk&&x.ta)||x.t:x.k)(TUT[tut.step])}</p>${tut.step<4?`<button type="button" data-tut="skip">${tr('Skip the lesson','Pomiń lekcję')}</button>`:''}<span class="n">${Math.min(tut.step+1,4)} / 4</span>`}
 }
 function tutNext(){
   tut.step++;tut.at=tut.t;Sfx.play('select');const p=player;

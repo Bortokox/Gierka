@@ -5,8 +5,9 @@
 const wrapEl=document.getElementById('wrap'),fullBtn=document.getElementById('full');
 const isFull=()=>document.body.classList.contains('big');
 const fscBtn=document.getElementById('fsc');
-function fullLabel(){fullBtn.textContent=isFull()?'Leave full screen':'Full screen';fscBtn.title=isFull()?'Leave full screen':'Full screen';fscBtn.setAttribute('aria-label',fscBtn.title);fscBtn.classList.toggle('on',isFull());
-  const b=overlay.querySelector('[data-act="full"]');if(b)b.textContent=isFull()?'Leave full screen':'Full screen'}
+const fullTxt=()=>isFull()?tr('Leave full screen','Wyjdź z pełnego ekranu'):tr('Full screen','Pełny ekran');
+function fullLabel(){fullBtn.textContent=fullTxt();fscBtn.title=fullTxt();fscBtn.setAttribute('aria-label',fscBtn.title);fscBtn.classList.toggle('on',isFull());
+  const b=overlay.querySelector('[data-act="full"]');if(b)b.textContent=fullTxt()}
 function enterFull(){
   document.body.classList.add('big');fullLabel();
   const req=wrapEl.requestFullscreen||wrapEl.webkitRequestFullscreen;

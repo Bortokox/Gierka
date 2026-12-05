@@ -2,7 +2,7 @@
 'use strict';
 
 // ---------- settings ----------
-const SET={music:60,sfx:100,shake:true,flash:true,warn:false,cb:false,speed:1,touch:'auto',autoFull:true,vibe:true,autoAtk:true};
+const SET={lang:LANG,music:60,sfx:100,shake:true,flash:true,warn:false,cb:false,speed:1,touch:'auto',autoFull:true,vibe:true,autoAtk:true};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('gierka_settings')||'{}'))}catch(e){}
 const saveSet=()=>{try{localStorage.setItem('gierka_settings',JSON.stringify(SET))}catch(e){}};
 // Colour-blind-safe stat and weapon colours (after the Okabe-Ito palette).
@@ -21,16 +21,18 @@ function openSettings(){
   if(state!=='settings'&&state!=='book'&&state!=='chronicle')metaFrom=state;state='settings';mouse.down=false;overlay.className='';
   const tog=(k,label,desc)=>`<label class="set"><input type="checkbox" data-set="${k}" ${SET[k]?'checked':''}><span><b>${label}</b>${desc}</span></label>`;
   const rng2=(k,label)=>`<label class="set"><span><b>${label}</b><output>${SET[k]}%</output></span><input type="range" min="0" max="100" step="5" value="${SET[k]}" data-set="${k}"></label>`;
-  overlay.innerHTML=`<h2>Settings</h2><div class="sets">${rng2('music','Music volume')}${rng2('sfx','Sound effects volume')}
-    ${tog('shake','Screen shake','The screen shakes on big hits and explosions')}${tog('flash','Screen flashes','White and red flashes when you hit hard or get hurt')}
-    ${tog('warn','Attack warnings','A red ring around enemies that are about to attack')}${tog('cb','Colour-blind-safe colours','Orange, sky blue, pink and yellow for the four stats and weapons')}
-    <div class="set"><span><b>Game speed</b>Slower gives you more time to react</span><div class="fort">${[1,.85,.75].map(v=>`<button class="btn alt${SET.speed===v?' on':''}" data-speed="${v}">${Math.round(v*100)}%</button>`).join('')}</div></div>
-    <div class="set"><span><b>Touch controls</b>On-screen sticks and buttons. Auto shows them on phones and tablets, or once you touch the screen</span><div class="fort">${['auto','on','off'].map(v=>`<button class="btn alt${SET.touch===v?' on':''}" data-touchset="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div></div>
-    ${tog('autoAtk','Auto-attack on touch screens','Your hero strikes the nearest enemy by itself. Your right thumb still aims')}
-    ${tog('vibe','Vibration','Short buzzes when you are hit, low on health or slay a boss (Android phones)')}
-    ${tog('autoFull','Full screen on touch screens','A run on a phone or tablet starts in full screen')}
-    <div class="set"><span><b>The first lesson</b>The Domowik teaches the basics in the first room of a new player's first run</span><div class="fort"><button class="btn alt" data-tutset="1">${tutDone()?'Show it on my next run':'It will show on your next run'}</button></div></div></div>
-    <button class="btn" data-act="meta-back">Back · Esc</button>`;
+  overlay.innerHTML=`<h2>${tr('Settings','Ustawienia')}</h2><div class="sets">
+    <div class="set"><span><b>Language · Język</b>${tr('The game reloads in the new language. A run continues from the last door','Gra wczyta się ponownie w nowym języku. Wyprawa wznowi się od ostatnich drzwi')}</span><div class="fort">${[['en','English'],['pl','Polski']].map(([v,n])=>`<button class="btn alt${LANG===v?' on':''}" data-lang="${v}" lang="${v}">${n}</button>`).join('')}</div></div>
+    ${rng2('music',tr('Music volume','Głośność muzyki'))}${rng2('sfx',tr('Sound effects volume','Głośność efektów'))}
+    ${tog('shake',tr('Screen shake','Wstrząsy ekranu'),tr('The screen shakes on big hits and explosions','Ekran drży przy mocnych ciosach i wybuchach'))}${tog('flash',tr('Screen flashes','Błyski ekranu'),tr('White and red flashes when you hit hard or get hurt','Białe i czerwone błyski, gdy mocno trafiasz albo obrywasz'))}
+    ${tog('warn',tr('Attack warnings','Ostrzeżenia przed atakiem'),tr('A red ring around enemies that are about to attack','Czerwony krąg wokół wrogów, którzy zaraz zaatakują'))}${tog('cb',tr('Colour-blind-safe colours','Kolory dla daltonistów'),tr('Orange, sky blue, pink and yellow for the four stats and weapons','Pomarańczowy, błękitny, różowy i żółty dla czterech cech i broni'))}
+    <div class="set"><span><b>${tr('Game speed','Szybkość gry')}</b>${tr('Slower gives you more time to react','Wolniej daje więcej czasu na reakcję')}</span><div class="fort">${[1,.85,.75].map(v=>`<button class="btn alt${SET.speed===v?' on':''}" data-speed="${v}">${Math.round(v*100)}%</button>`).join('')}</div></div>
+    <div class="set"><span><b>${tr('Touch controls','Sterowanie dotykowe')}</b>${tr('On-screen sticks and buttons. Auto shows them on phones and tablets, or once you touch the screen','Gałki i przyciski na ekranie. Auto pokazuje je na telefonach i tabletach albo po dotknięciu ekranu')}</span><div class="fort">${['auto','on','off'].map(v=>`<button class="btn alt${SET.touch===v?' on':''}" data-touchset="${v}">${PL?{auto:'Auto',on:'Wł.',off:'Wył.'}[v]:v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div></div>
+    ${tog('autoAtk',tr('Auto-attack on touch screens','Auto-atak na ekranach dotykowych'),tr('Your hero strikes the nearest enemy by itself. Your right thumb still aims','Bohater sam uderza najbliższego wroga. Prawy kciuk nadal celuje'))}
+    ${tog('vibe',tr('Vibration','Wibracje'),tr('Short buzzes when you are hit, low on health or slay a boss (Android phones)','Krótkie drgania, gdy obrywasz, masz mało zdrowia albo pokonasz bossa (telefony z Androidem)'))}
+    ${tog('autoFull',tr('Full screen on touch screens','Pełny ekran na ekranach dotykowych'),tr('A run on a phone or tablet starts in full screen','Wyprawa na telefonie lub tablecie zaczyna się na pełnym ekranie'))}
+    <div class="set"><span><b>${tr('The first lesson','Pierwsza lekcja')}</b>${tr("The Domowik teaches the basics in the first room of a new player's first run",'Domowik uczy podstaw w pierwszej komnacie pierwszej wyprawy nowego gracza')}</span><div class="fort"><button class="btn alt" data-tutset="1">${tutDone()?tr('Show it on my next run','Pokaż ją w następnej wyprawie'):tr('It will show on your next run','Pojawi się w następnej wyprawie')}</button></div></div></div>
+    <button class="btn" data-act="meta-back">${tr('Back','Wróć')} · Esc</button>`;
   overlay.querySelector('.btn').focus();
 }
 overlay.addEventListener('input',e=>{
@@ -38,7 +40,7 @@ overlay.addEventListener('input',e=>{
   if(el.type==='checkbox')SET[k]=el.checked;else{SET[k]=+el.value;const o=el.parentNode.querySelector('output');if(o)o.textContent=SET[k]+'%'}
   saveSet();applySettings();
 });
-overlay.addEventListener('click',e=>{if(e.target.closest('[data-tutset]')){try{localStorage.setItem('gierka_tutorial','0')}catch(_){}return openSettings()}const b=e.target.closest('[data-speed]');if(!b)return;SET.speed=+b.dataset.speed;saveSet();openSettings()});
+overlay.addEventListener('click',e=>{if(e.target.closest('[data-tutset]')){try{localStorage.setItem('gierka_tutorial','0')}catch(_){}return openSettings()}const lb=e.target.closest('[data-lang]');if(lb){if(lb.dataset.lang!==LANG){SET.lang=lb.dataset.lang;saveSet();location.reload()}return}const b=e.target.closest('[data-speed]');if(!b)return;SET.speed=+b.dataset.speed;saveSet();openSettings()});
 function metaBack(){
   if(metaFrom==='paused')setState('paused');else setState('title');
 }
@@ -60,7 +62,7 @@ function resumeRun(){
   level=r.level;kills=r.kills;runLog=r.runLog||[];hunt=r.hunt;lastAdapt=r.lastAdapt;pendingCurse=r.pendingCurse;bonusPick=false;
   ghostRec=r.ghostRec;ghostLevel=r.ghostLevel;fernLevel=r.fernLevel;sheepLevel=r.sheepLevel;
   recalc();startLevel();setState('play');
-  banner.sub=`Welcome back, ${player.name}`+(banner.sub?' · '+banner.sub:'');
+  banner.sub=tr(`Welcome back, ${player.name}`,`Witaj z powrotem, ${player.name}`)+(banner.sub?' · '+banner.sub:'');
 }
 
 // ---------- the Book of the Cellar ----------
@@ -108,13 +110,55 @@ const BOOK=[
     ['r_licho','The House of Misfortune','Every broken mirror and spilled salt cellar in the world ends up here.','Licho\'s die rolls in every room.'],
     ['r_nawia','The Fields of Nawia','The land of the dead beneath the roots of the world tree, where everyone waits for spring.','The dead of your house fight beside you.']]]
 ];
+// Polish pages, laid over the English ones by id.
+if(PL){const P={
+  grunt:['Utopiec','Dusza kogoś, kto utonął. Utopce czyhają pod wodą i wciągają nieostrożnych na dno.','Idzie prosto na ciebie. Uciekaj przed nim albo zwab go w pułapkę.'],
+  archer:['Strzyga','Demon urodzony z dwiema duszami i dwoma rzędami zębów. Gdy umiera, jedna dusza żyje dalej i nocą poluje na żywych.','Trzyma dystans i strzela. Doskocz blisko albo odbij jej pociski cięciem miecza.'],
+  swarm:['Błędny ognik','Zagubiona dusza, która zwodzi wędrowców ze ścieżki prosto na bagna.','Szybkie i kruche, po trzy. Wybuch czaru zdejmuje całą grupę.'],
+  brute:['Leszy','Pan lasu, który rośnie wysoki jak drzewa albo mały jak trawa i wodzi myśliwych w kółko.','Powolny i ciężki. Nie stój przed nim w miejscu.'],
+  mimic:['Mimik','Skrzynia, która nauczyła się gryźć. Przywiodła ją tu chciwość.','Pojawia się po przegranym hazardzie. Zostawia relikwię i fortunę.'],
+  ghost:['Duch poległego bohatera','Twój poprzedni bohater, który nie zaznał spokoju. Walczy tak, jak walczył za życia.','Ukój go, a zostawi jedną ze swoich relikwii.'],
+  kchest:['Żelazna skrzynia','Koszczej ukrył swoją śmierć w igle, igłę w jaju, jajo w kaczce, kaczkę w zającu, a zająca w żelaznej skrzyni.','Rozbij ją, by zacząć polowanie na śmierć Koszczeja.'],
+  hare:['Zając','Wyskoczył z żelaznej skrzyni. W środku ma kaczkę.','Ucieka. Złap go, zanim zniknie.'],
+  duck:['Kaczka','Wyrwała się z zająca. W środku ma jajo z igłą.','Przelatuje nad wszystkim. Zestrzel ją.'],
+  kiki:['Kikimora','Domowa zmora, która plącze przędzę, chowa łyżki i kradnie to, co kochasz.','Kradnie twoją ulubioną broń na czas komnaty. Traf ją trzy razy, a odda ją ostrzejszą.'],
+  goose:['Gęsi-łabędzie','Ptaki Baby Jagi, które porywają dzieci zapuszczające się za daleko od domu.','Gęgają, zanim zanurkują. Odskocz w bok, potem uderz.'],
+  hatch:['Smocze pisklę','Młode Smoka Wawelskiego, wyklute na złocie pod Wawelem.','Plują wachlarzami żaru. Skróć dystans.'],
+  elite:['Elity','Najsilniejsi ze swojego rodzaju, ukoronowani chłodem, który sączy się z Nawii. Stare opowieści mówią, że każde stado ma swojego przywódcę.','Czytaj cechę. Na Opancerzonych miecz, od Mroźnych z daleka, a gdy pada Dzielący się albo Mściwy, cofnij się.'],
+  upior:['Upiór','Niespokojny zmarły, który wstaje z grobu, blady i głodny.','Unosi się nad pułapkami i rzuca się do przodu. Uderzaj, gdy nadlatuje.'],
+  boruta:['Boruta','Diabeł, który mieszka w dębie pod Łęczycą i chodzi przebrany za polskiego szlachcica. Uwielbia dobre cyrografy.','Gdy przyjdzie po należność, zabij go, zanim ucieknie, a cyrograf spłonie.'],
+  boss:['Baba Jaga','Leśna wiedźma, która lata w moździerzu, steruje tłuczkiem i zamiata za sobą ślady miotłą. Jej chata stoi na kurzej łapce.','Szarżuje w linii prostej. Zejdź z czerwonej ścieżki.'],
+  smok:['Smok Wawelski','Smok spod Wawelu, który pożerał owce Krakowa, aż szewczyk Skuba podrzucił mu owcę wypchaną siarką. Pił z Wisły, aż pękł.','Znajdź siarczaną owcę na poziomach od 6 do 9 i przynieś mu ją.'],
+  giant:['Olbrzym','Olbrzym z czasów, gdy góry dopiero powstawały. Rzuca głazami i śmieje się ze strzał.','Odbija większość strzał. Użyj miecza albo magii.'],
+  rusalka:['Rusałka','Duch utopionej dziewczyny, która łaskocze wędrowców na śmierć i tańczy na polach w Tydzień Rusalny.','Wymyka się ostrzom. Użyj łuku albo magii.'],
+  koschei:['Koszczej Nieśmiertelny','Król-czarnoksiężnik, który nie może umrzeć, bo jego śmierć ukryta jest daleko.','Znajdź jego igłę, a da się go zabić. Jego osłony zatrzymują strzały i czary, ale nie miecz.'],
+  licho:['Licho','Jednookie nieszczęście, chuda staruszka. Nie wywołuj Licha, póki śpi cicho, mówi przysłowie.','Każdy jej atak to rzut kością. Szczęście cię tu nie ochroni.'],
+  marzanna:['Marzanna','Bogini zimy i śmierci. Co wiosnę wsie stroją jej słomianą kukłę i topią ją w rzece, by przegnać zimę.','Gdy nadejdzie zima, zanieś jej kukłę do rzeki.'],
+  dom:['Domowik','Duch domowy, który mieszka za piecem, strzeże domowników i dąsa się, gdy nikt mu nie zostawi mleka.','Zostaw mu monetę, a zablokuje cios w każdej z kolejnych komnat. Pamięta cię.'],
+  noon:['Południca','Biała pani, która w samo południe chodzi po polach i zadaje żniwiarzom zagadki. Zła odpowiedź kończy się udarem albo czymś gorszym.','Dobra odpowiedź daje dodatkowy wybór. Zła kosztuje zdrowie i przeklina następną komnatę.'],
+  fate:['Rodzanice','Trzy siostry, które trzeciej nocy przychodzą do noworodka i ustalają jego los: jedna przędzie, druga mierzy, trzecia przecina.','Każda nić ma swój dar i swoją cenę.'],
+  skarb:['Skarbnik','Duch kopalń, stary górnik z latarnią, który nagradza uczciwą pracę i karze chciwość.','Oczyść jego komnatę bez draśnięcia, a jego skarb będzie twój.'],
+  bard:['Gusłar','Wędrowny śpiewak z gęślami, który pamięta umarłych i to, co czeka na dole.','Zapłać mu za melodię, by się uleczyć, albo posłuchaj wskazówki o następnym bossie.'],
+  gods:['Perun i Weles','Perun, bóg gromu, na szczycie drzewa świata. Weles, bóg podziemi i bydła, u jego korzeni. Walczą ze sobą od początku świata.','Wybierz jednego na wyprawę. Wybrany bóg decyduje, jak skończy się opowieść.'],
+  dziad:['Dziad','Wędrowny żebrak-mędrzec. Traktuj dziada dobrze, bo nigdy nie wiesz, kto kryje się pod łachmanami.','Wymienia relikwie na kawałek twojego życia.'],
+  devil:['Oferta Boruty','Diabeł zawsze oferuje więcej, niż potrzebujesz, a drobny druk zawsze jest za mały, by go odczytać.','Każdy pakt daje od razu, a zabiera trzy poziomy później, chyba że go pokonasz.'],
+  r_boss:['Las Baby Jagi','Las wiedźmy, gdzie płot jest z kości, a latarnie z czaszek.','Przez komnaty przelatują jej gęsi-łabędzie.'],
+  r_smok:['Smocza jama','Leże pod Wawelem, pełne złota, które nigdy nie należało do smoka.','Siarczane kałuże podpalają każdego. Wciągaj w nie wrogów.'],
+  r_giant:['Kamieniołom Olbrzyma','Sale, które olbrzym wykopał gołymi rękami.','Skały spadają tam, gdzie rosną cienie.'],
+  r_rusalka:['Staw Rusałki','Jej staw zalał piwnicę.','Woda spowalnia każdego, a porażenie rozchodzi się po całej sadzawce.'],
+  r_koschei:['Kraina Nieśmiertelnego','Tu Koszczej trzymał swoich więźniów.','Uwalniaj więźniów. Dobijaj umarłych mieczem, inaczej wstaną.'],
+  r_licho:['Dom Nieszczęścia','Tu trafia każde stłuczone lustro i rozsypana solniczka świata.','Kość Licha toczy się w każdej komnacie.'],
+  r_nawia:['Pola Nawii','Kraina umarłych pod korzeniami drzewa świata, gdzie wszyscy czekają na wiosnę.','Umarli z twojego rodu walczą u twego boku.']};
+  const T={Creatures:'Stworzenia',Bosses:'Bossowie',Spirits:'Duchy',Realms:'Krainy'};
+  for(const sec of BOOK){sec[0]=T[sec[0]]||sec[0];for(const e of sec[1])if(P[e[0]])[e[1],e[2],e[3]]=P[e[0]]}
+}
 const BOOK_IMG={dom:'domowik',dziad:'dziad',r_boss:()=>PROPS.birch,r_smok:'coin',r_giant:()=>PROPS.boulder,r_rusalka:()=>PROPS.reeds,r_koschei:'cage',r_licho:()=>PROPS.cat,r_nawia:'tomb',elite:()=>SPR.icons.crown};
 const BOOK_N=BOOK.reduce((s,[,l])=>s+l.length,0);
 let book={};try{book=JSON.parse(localStorage.getItem('gierka_book')||'{}')}catch(e){}
 const bookName=id=>{for(const[,l]of BOOK)for(const x of l)if(x[0]===id)return x[1];return null};
 function bookSee(id){
   if(book[id]||!bookName(id)||state==='title')return;book[id]=1;try{localStorage.setItem('gierka_book',JSON.stringify(book))}catch(e){}
-  if(player)addText(player.x,player.y-48,'NEW PAGE: '+bookName(id).toUpperCase(),'#e8d090',12);
+  if(player)addText(player.x,player.y-48,tr('NEW PAGE: ','NOWA STRONA: ')+bookName(id).toUpperCase(),'#e8d090',12);
 }
 const bookCount=()=>Object.keys(book).filter(bookName).length;
 const bookImgCache={};
@@ -128,11 +172,11 @@ function bookImg(id){
 }
 function openBook(){
   if(state!=='settings'&&state!=='book'&&state!=='chronicle')metaFrom=state;state='book';mouse.down=false;overlay.className='';
-  overlay.innerHTML=`<h2>The Book of the Cellar</h2><p>${bookCount()} of ${BOOK_N} pages. A page fills in the first time you meet what it describes.</p>
+  overlay.innerHTML=`<h2>${tr('The Book of the Cellar','Księga Piwnicy')}</h2><p>${tr(`${bookCount()} of ${BOOK_N} pages. A page fills in the first time you meet what it describes.`,`Strony: ${bookCount()} z ${BOOK_N}. Strona wypełnia się, gdy po raz pierwszy spotkasz to, co opisuje.`)}</p>
     ${BOOK.map(([title,list])=>`<h3 class="bookh">${title}</h3><div class="book">${list.map(([id,name,lore,tip])=>{const seen=book[id],[img,dark]=bookImg(id);
       return seen?`<div class="page"><img src="${img}" alt=""><div><b>${name}</b><p>${lore}</p><p class="tip">${tip}</p></div></div>`
-        :`<div class="page locked"><img src="${dark}" alt=""><div><b>???</b><p>Not met yet.</p></div></div>`}).join('')}</div>`).join('')}
-    <button class="btn" data-act="meta-back">Back · Esc</button>`;
+        :`<div class="page locked"><img src="${dark}" alt=""><div><b>???</b><p>${tr('Not met yet.','Jeszcze nie spotkane.')}</p></div></div>`}).join('')}</div>`).join('')}
+    <button class="btn" data-act="meta-back">${tr('Back','Wróć')} · Esc</button>`;
   overlay.querySelector('.btn').focus();overlay.scrollTop=0;
 }
 
@@ -146,15 +190,18 @@ const DIFF={
   hero:{name:'Hero',c:'#ffd45e',desc:'The cellar as it was meant to be. Few close the gate on their first try',hp:.2,hq:.012,hd:.32,dmg:.08,dq:.002,dd:.16,edm:1,take:1,silver:1,maxHp:1,wave:.05,heal:.06},
   bogatyr:{name:'Bogatyr',c:'#ff6b5e',desc:'Enemies are tougher, faster and hit harder from the first room. For masters. 150% silver',hp:.26,hq:.016,hd:.32,dmg:.1,dq:.0028,dd:.16,edm:1.15,take:1.2,silver:1.5,maxHp:1,speed:1.1,wave:.05,heal:.06,elite:1.4}
 };
+if(PL)Object.assign(DIFF.pilgrim,{name:'Pielgrzym',desc:'10% więcej zdrowia, otrzymujesz o 10% mniej obrażeń, pierwsze piętra są łagodniejsze. Wciąż trudna droga. 75% srebra'}),
+  Object.assign(DIFF.hero,{name:'Bohater',desc:'Piwnica taka, jaka miała być. Niewielu zamyka bramę za pierwszym razem'}),
+  Object.assign(DIFF.bogatyr,{name:'Bohatyr',desc:'Wrogowie są twardsi, szybsi i biją mocniej od pierwszej komnaty. Dla mistrzów. 150% srebra'});
 const bogatyrOpen=()=>sealedBefore()>0;
 let diff='hero';try{diff=localStorage.getItem('gierka_diff')||'hero'}catch(e){}
 if(!DIFF[diff]||(diff==='bogatyr'&&!bogatyrOpen()))diff='hero';
 const D=()=>DIFF[(player&&player.diff)||'hero']||DIFF.hero;
 function setDiff(k){if(!DIFF[k]||(k==='bogatyr'&&!bogatyrOpen()))return;diff=k;try{localStorage.setItem('gierka_diff',k)}catch(e){}Sfx.play('select');setState('title')}
 function diffRow(){
-  return`<div class="diff"><span>Difficulty</span>${Object.entries(DIFF).map(([k,d])=>{const locked=k==='bogatyr'&&!bogatyrOpen();
-    return`<button class="btn alt${diff===k?' on':''}" data-diff="${k}" ${locked?'disabled title="Close the gate of Nawia to unlock"':''} style="--dc:${d.c}">${locked?'🔒 ':''}${d.name}</button>`}).join('')}</div>
-    <p class="diffdesc">${bogatyrOpen()||diff!=='bogatyr'?DIFF[diff].desc:''}${!bogatyrOpen()?' · Close the gate of Nawia to unlock Bogatyr':''}</p>`;
+  return`<div class="diff"><span>${tr('Difficulty','Trudność')}</span>${Object.entries(DIFF).map(([k,d])=>{const locked=k==='bogatyr'&&!bogatyrOpen();
+    return`<button class="btn alt${diff===k?' on':''}" data-diff="${k}" ${locked?`disabled title="${tr('Close the gate of Nawia to unlock','Zamknij bramę Nawii, by odblokować')}"`:''} style="--dc:${d.c}">${locked?'🔒 ':''}${d.name}</button>`}).join('')}</div>
+    <p class="diffdesc">${bogatyrOpen()||diff!=='bogatyr'?DIFF[diff].desc:''}${!bogatyrOpen()?tr(' · Close the gate of Nawia to unlock Bogatyr',' · Zamknij bramę Nawii, by odblokować Bohatyra'):''}</p>`;
 }
 overlay.addEventListener('click',e=>{const b=e.target.closest('[data-diff]');if(b&&!b.disabled)setDiff(b.dataset.diff)});
 // Called from newGame, before the hero's stats are worked out.

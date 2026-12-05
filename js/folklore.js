@@ -2,8 +2,8 @@
 'use strict';
 
 // ---------- named floors (each floor of five levels has its own colour) ----------
-const FLOORS=['The Old Cellar','The Drowned Halls',"Weles's Root Hall",'The Fire Vaults of Swarożyc','The Barrows of Nawia'];
-const floorName=(lv=level)=>lv===GATE_LEVEL?'The Gate of Nawia':realmOf(lv)?REALMS[realmOf(lv)].name:FLOORS[Math.floor((lv-1)/5)%FLOORS.length];
+const FLOORS=PL?['Stara piwnica','Zatopione sale','Korzenna sala Welesa','Ogniste sklepienia Swarożyca','Kurhany Nawii']:['The Old Cellar','The Drowned Halls',"Weles's Root Hall",'The Fire Vaults of Swarożyc','The Barrows of Nawia'];
+const floorName=(lv=level)=>lv===GATE_LEVEL?tr('The Gate of Nawia','Brama Nawii'):realmOf(lv)?REALMS[realmOf(lv)].name:FLOORS[Math.floor((lv-1)/5)%FLOORS.length];
 
 // ---------- folk proverbs for the pause and death screens ----------
 const PROVERBS=[
@@ -24,14 +24,18 @@ const PROVERBS=[
   'If you go with the crows, you must caw like them.',
   'Not my circus, not my monkeys.'
 ];
-const proverb=()=>`<p class="proverb">“${PROVERBS[Math.floor(Math.random()*PROVERBS.length)]}”</p>`;
+// In Polish, the real proverbs the English ones were translated from.
+if(PL)PROVERBS.splice(0,PROVERBS.length,'Kto pod kim dołki kopie, ten sam w nie wpada.','Nie chwal dnia przed zachodem słońca.','I wilk syty, i owca cała. Rzadko.','Strach ma wielkie oczy.',
+  'Gdzie diabeł nie może, tam babę pośle.','O wilku mowa, a wilk tuż.','Mądry bohater po bitwie.','Bez pracy nie ma kołaczy.','Nie wywołuj wilka z lasu.','Gość i ryba po trzech dniach cuchną.',
+  'Niedaleko pada jabłko od jabłoni.','Co zgubione w piwnicy, odnajdzie się w grobie.','Lepszy wróbel w garści niż gołąb na dachu.','Raz na rok i motyka strzela.','Kto wchodzi między wrony, musi krakać jak i one.','Nie mój cyrk, nie moje małpy.');
+const proverb=()=>`<p class="proverb">${tr('“','„')}${PROVERBS[Math.floor(Math.random()*PROVERBS.length)]}”</p>`;
 
 // ---------- Perun: every 5th weapon hit calls down chain lightning ----------
 function perunStrike(e){
   const p=player,dmg=8+level*1.5+p.stats.mag*2+p.stats.str,targets=e.dead?[]:[e];
   for(const o of enemies){if(targets.length>=3)break;if(!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<170)targets.push(o)}
   for(const t of targets){effects.push({type:'bolt',x:t.x,y:t.y,t:.25,max:.25,seed:Math.random()*100});burst(t.x,t.y,'#ffe98a',10,200,3);t.shockT=2;hit(t,dmg,0,0,null,true);react(t)}
-  addText(e.x,e.y-e.r-26,"PERUN'S WRATH",'#ffe98a',13);shake=Math.max(shake,5);Sfx.last.react=0;Sfx.play('thunder');
+  addText(e.x,e.y-e.r-26,tr("PERUN'S WRATH",'GNIEW PERUNA'),'#ffe98a',13);shake=Math.max(shake,5);Sfx.last.react=0;Sfx.play('thunder');
 }
 function drawBolt(f){
   const a=f.t/f.max;ctx.globalAlpha=a;let x=f.x,y=f.y-220,i=0;
@@ -57,7 +61,7 @@ function steerSoul(q,dt){
 const KIKI_HITS=3;
 function kikiSteal(){
   const p=player,w=favIdx();p.stolen=w;if(p.weapon===w)p.weapon=(w+1)%3;
-  setBanner({text:'Kikimora!',sub:`She snatched your ${WEAPONS[w].name.toLowerCase()}. Hit her ${KIKI_HITS} times to get it back`,t:2.6,keep:true});Sfx.play('mimic');log(`The Kikimora stole your ${WEAPONS[w].name.toLowerCase()}`);
+  setBanner({text:'Kikimora!',sub:tr(`She snatched your ${WEAPONS[w].name.toLowerCase()}. Hit her ${KIKI_HITS} times to get it back`,`Porwała twój ${WEAPONS[w].name.toLowerCase()}. Traf ją ${KIKI_HITS} razy, by go odzyskać`),t:2.6,keep:true});Sfx.play('mimic');log(tr(`The Kikimora stole your ${WEAPONS[w].name.toLowerCase()}`,`Kikimora porwała twój ${WEAPONS[w].name.toLowerCase()}`));
 }
 function kikiHit(e){
   e.hits=(e.hits||0)+1;e.hp=KIKI_HITS-e.hits;e.flash=.12;addText(e.x,e.y-e.r-6,`${e.hits}/${KIKI_HITS}`,'#a8d890',14);burst(e.x,e.y,e.c,6,140,3);Sfx.play('hit');
@@ -65,9 +69,9 @@ function kikiHit(e){
 }
 function kikiCaught(){
   const p=player,w=p.stolen,st=['str','dex','mag'][w];p.stolen=-1;if(w<0)return;p.stats[st]++;recalc();p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);
-  banner=({text:'Kikimora caught',sub:`She gives back your ${WEAPONS[w].name.toLowerCase()}, sharper than before: +1 ${SI[st].name}, +1 fortune`,t:2.6});log('Caught the Kikimora');Sfx.play('relic');
+  banner=({text:tr('Kikimora caught','Kikimora złapana'),sub:tr(`She gives back your ${WEAPONS[w].name.toLowerCase()}, sharper than before: +1 ${SI[st].name}, +1 fortune`,`Oddaje twój ${WEAPONS[w].name.toLowerCase()}, ostrzejszy niż wcześniej: +1 do ${SI[st].gen}, +1 fortuna`),t:2.6});log(tr('Caught the Kikimora','Złapana Kikimora'));Sfx.play('relic');
 }
-function kikiEscaped(){const w=player.stolen;player.stolen=-1;if(w>=0)banner={text:'The Kikimora got away',sub:`She dropped your ${WEAPONS[w].name.toLowerCase()} as she fled`,t:2.2}}
+function kikiEscaped(){const w=player.stolen;player.stolen=-1;if(w>=0)banner={text:tr('The Kikimora got away','Kikimora uciekła'),sub:tr(`She dropped your ${WEAPONS[w].name.toLowerCase()} as she fled`,`Uciekając, upuściła twój ${WEAPONS[w].name.toLowerCase()}`),t:2.2}}
 function cycleWeapon(dir){const p=player;let i=(p.weapon+dir+3)%3;if(i===p.stolen)i=(i+dir+3)%3;setWeapon(i)}
 
 // ---------- Kupala Night: on June 23 and 24 the fern flower blooms somewhere in the cellar ----------
@@ -81,8 +85,8 @@ function placeFern(){
 }
 function takeFern(){
   const p=player;p.fern=true;STATS.forEach(k=>p.stats[k]++);recalc();p.hp=p.d.maxHp;p.fortune=p.d.fortuneMax;
-  banner={text:'The fern flower!',sub:'On Kupala Night you found the flower that blooms once a year: +1 to every stat, full health and fortune',t:3.4,keep:true};
-  log('Found the fern flower on Kupala Night');Sfx.play('revive');burst(p.x,p.y,'#ff7ab0',40,260,4);burst(p.x,p.y,'#ffd45e',30,200,4);
+  banner={text:tr('The fern flower!','Kwiat paproci!'),sub:tr('On Kupala Night you found the flower that blooms once a year: +1 to every stat, full health and fortune','W Noc Kupały znajdujesz kwiat, który kwitnie raz w roku: +1 do każdej cechy, pełne zdrowie i fortuna'),t:3.4,keep:true};
+  log(tr('Found the fern flower on Kupala Night','Kwiat paproci znaleziony w Noc Kupały'));Sfx.play('revive');burst(p.x,p.y,'#ff7ab0',40,260,4);burst(p.x,p.y,'#ffd45e',30,200,4);
 }
 function drawFern(k){
   const d=Math.hypot(player.x-k.x,player.y-k.y);

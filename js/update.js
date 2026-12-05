@@ -16,7 +16,7 @@ function update(dt){
   hazards=hazards.filter(h=>h.t>0);
   for(const x of delayed){x.t-=dt;if(x.t<=0)explode(x.x,x.y,x.mult||.6,true)}delayed=delayed.filter(x=>x.t>0);
   for(const b of blasts){b.t-=dt;if(b.t<=0){ring(b.x,b.y,70,['255,220,200','255,90,70','200,40,40']);burst(b.x,b.y,'#ff5a5a',20,220,4);Sfx.last.boom=0;Sfx.play('boom');shake=Math.max(shake,5);
-    if(Math.hypot(p.x-b.x,p.y-b.y)<70+p.r)damagePlayer(8+level*1.5,'a volatile corpse')}}blasts=blasts.filter(b=>b.t>0);
+    if(Math.hypot(p.x-b.x,p.y-b.y)<70+p.r)damagePlayer(8+level*1.5,tr('a volatile corpse','wybuchowe zwłoki'))}}blasts=blasts.filter(b=>b.t>0);
 
   flowTimer-=dt;if(flowTimer<=0){updateFlow();flowTimer=.2}
   spawnTimer-=dt;
@@ -43,7 +43,7 @@ function update(dt){
       for(const e of enemies){if(e.dead||(q.hitSet&&q.hitSet.has(e)))continue;
         if(Math.hypot(e.x-q.x,e.y-q.y)<e.r+q.r){
           if(e.type==='koschei'&&e.shieldT>0){q.dead=true;reflectShot(q,e);break}
-          if(e.type==='giant'&&q.type==='arrow'&&rng()<.75){q.dead=true;addText(e.x,e.y-e.r-10,'PARRY','#e8dcc0',14);burst(q.x,q.y,'#e8dcc0',8,160,3);Sfx.play('parry');break}
+          if(e.type==='giant'&&q.type==='arrow'&&rng()<.75){q.dead=true;addText(e.x,e.y-e.r-10,tr('PARRY','PAROWANIE'),'#e8dcc0',14);burst(q.x,q.y,'#e8dcc0',8,160,3);Sfx.play('parry');break}
           if(q.type==='orb'){q.dead=true;explode(q.x,q.y);break}
           const sp=Math.hypot(q.vx,q.vy);const cr=hit(e,q.dmg,q.vx/sp*140,q.vy/sp*140,q.src);q.hitSet.add(e);
           if(q.arcane){q.arcane=false;miniBlast(q.x,q.y,50,player.d.spellDmg*.5,['220,240,255','127,208,255','90,150,255'])}
@@ -59,22 +59,22 @@ function update(dt){
   for(const k of pickups){k.t-=dt;const dx=p.x-k.x,dy=p.y-k.y,dist=Math.hypot(dx,dy)||1;
     if(k.type!=='fern'&&k.type!=='sheep'&&(dist<90||cleared)){const s=cleared?520:300;k.x+=dx/dist*s*dt;k.y+=dy/dist*s*dt}
     if(dist<p.r+8){k.t=-1;
-      if(k.type==='coin'){if(p.fortune<p.d.fortuneMax){p.fortune++;addText(p.x,p.y-22,'+1 fortune','#ffd45e',14)}else addText(p.x,p.y-22,'Fortune full','#ffd45e',12);Sfx.play('coin')}
+      if(k.type==='coin'){if(p.fortune<p.d.fortuneMax){p.fortune++;addText(p.x,p.y-22,tr('+1 fortune','+1 fortuna'),'#ffd45e',14)}else addText(p.x,p.y-22,tr('Fortune full','Fortuna pełna'),'#ffd45e',12);Sfx.play('coin')}
       else if(k.type==='relic'){const pool=relicPool();if(k.id&&R(k.id)<RELICS[k.id].max)grantRelic(k.id);else if(pool.length)grantRelic(pool[randi(0,pool.length-1)])}
       else if(k.type==='brelic'){if(!R(k.id))offerBossRelic(k.id)}
       else if(k.type==='fern')takeFern();
       else if(k.type==='sheep')takeSheep();
-      else if(k.type==='egg'){hunt=4;banner={text:"Koschei's needle",sub:'Inside the egg lies the needle that holds his death. The next boss is Koszczej, and now he can die',t:3.4,keep:true};log("Found the needle of Koschei's death");Sfx.play('relic');burst(p.x,p.y,'#e8e8ff',30,220,4)}
+      else if(k.type==='egg'){hunt=4;banner={text:tr("Koschei's needle",'Igła Koszczeja'),sub:tr('Inside the egg lies the needle that holds his death. The next boss is Koszczej, and now he can die','W jaju leży igła, w której kryje się jego śmierć. Następnym bossem jest Koszczej i teraz może umrzeć'),t:3.4,keep:true};log(tr("Found the needle of Koschei's death",'Znaleziona igła ze śmiercią Koszczeja'));Sfx.play('relic');burst(p.x,p.y,'#e8e8ff',30,220,4)}
       else if(k.type==='hp'){const h=Math.round(p.d.maxHp*.15);p.hp=Math.min(p.d.maxHp,p.hp+h);addText(p.x,p.y-22,'+'+h+' HP','#6be07a',14);Sfx.play('pickup')}
-      else{const m=Math.round(p.d.maxMana*.3);p.mana=Math.min(p.d.maxMana,p.mana+m);addText(p.x,p.y-22,'+'+m+' mana','#7d9bff',14);Sfx.play('pickup')}}}
+      else{const m=Math.round(p.d.maxMana*.3);p.mana=Math.min(p.d.maxMana,p.mana+m);addText(p.x,p.y-22,'+'+m+tr(' mana',' many'),'#7d9bff',14);Sfx.play('pickup')}}}
   pickups=pickups.filter(k=>k.t>0);
 
   if(!cleared&&!spawnQueue.length&&!pending.length&&!enemies.some(blocksClear)){cleared=true;achClear();if(p.jinxT>100)p.jinxT=0;clearTimer=1.4;projs=projs.filter(q=>q.owner==='p');
-    setBanner({text:'Room cleared',sub:p.fortune<p.d.fortuneMax?'+1 fortune':'',t:1.6});p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);Sfx.play('clear');
-    if(curse){p.extraPick++;p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);setBanner({text:'Curse lifted',sub:'An extra upgrade and +1 fortune',t:2});log(`Survived the cursed room (${CURSES[curse].name})`)}
+    setBanner({text:tr('Room cleared','Komnata oczyszczona'),sub:p.fortune<p.d.fortuneMax?tr('+1 fortune','+1 fortuna'):'',t:1.6});p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);Sfx.play('clear');
+    if(curse){p.extraPick++;p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);setBanner({text:tr('Curse lifted','Klątwa zdjęta'),sub:tr('An extra upgrade and +1 fortune','Dodatkowe ulepszenie i +1 fortuna'),t:2});log(tr(`Survived the cursed room (${CURSES[curse].name})`,`Przetrwana przeklęta komnata (${CURSES[curse].name})`))}
     if(npc&&npc.kind==='skarb'&&!npc.done)skarbReward();
     realmClear();
-    if(offer.merchant){let pt=freePoint(90);for(let i=0;i<20&&pt.y<WALL+150;i++)pt=freePoint(90);merchant={x:pt.x,y:pt.y,stock:null,sold:new Set()};bookSee('dziad');banner.sub=(banner.sub?banner.sub+' · ':'')+'Dziad the wanderer has come to trade'}}
+    if(offer.merchant){let pt=freePoint(90);for(let i=0;i<20&&pt.y<WALL+150;i++)pt=freePoint(90);merchant={x:pt.x,y:pt.y,stock:null,sold:new Set()};bookSee('dziad');banner.sub=(banner.sub?banner.sub+' · ':'')+tr('Dziad the wanderer has come to trade','Dziad wędrowiec przyszedł handlować')}}
   if(cleared&&(pickups.some(k=>k.type!=='fern'&&k.type!=='sheep')||delayed.length||blasts.length))clearTimer=Math.max(clearTimer,.3);
   if(cleared&&offer.npc&&!npc){offer.npcT-=dt;if(offer.npcT<=0){const k=offer.npc;offer.npc=null;spawnNpc(k)}}
   if(cleared&&!doors&&!npcBlocksDoors()){clearTimer-=dt;if(clearTimer<=0&&state==='play')openDoors()}

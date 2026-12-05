@@ -24,6 +24,14 @@ const ACH=[
   ['runs10','Stubborn','Go down into the cellar 10 times'],
   ['kills1000','A thousand fallen','Slay 1000 enemies across all your runs']
 ];
+if(PL){const P={boss1:['Pierwszy z wielu','Pokonaj swojego pierwszego bossa'],jaga:['Ani draśnięcia','Pokonaj Babę Jagę, nie dając się trafić na jej poziomie'],
+  nawia:['Pola umarłych','Dotrzyj do Pól Nawii, na poziom 26'],rite:['Wiosenny obrzęd','Utop kukłę Marzanny w rzece'],norite:['Zima gołymi rękami','Pokonaj Marzannę bez wiosennego obrzędu'],
+  gate_pilgrim:['Droga pielgrzyma','Zamknij bramę na trudności Pielgrzym'],gate_hero:['Bohater wioski','Zamknij bramę na trudności Bohater'],gate_bogatyr:['Bohatyr','Zamknij bramę na trudności Bohatyr'],
+  norelic:['Z pustymi rękami','Zamknij bramę bez żadnej relikwii'],deep40:['Pod bramą','Dotrzyj na poziom 40'],legend:['Igła pęka','Zabij Koszczeja Nieśmiertelnego'],
+  elites10:['Zbieracz koron','Zabij 10 elit w jednej wyprawie'],combo50:['Tancerz broni','Wykonaj 50 kombo w jednej wyprawie'],react25:['Władca żywiołów','Wywołaj 25 reakcji żywiołów w jednej wyprawie'],
+  secrets5:['Strażnik sekretów','Odkryj 5 sekretów w jednej wyprawie'],trap10:['Traper','Zwab 10 wrogów w pułapki w jednej wyprawie'],untouched:['Nietykalny','Oczyść komnatę za poziomem 20, nie dając się trafić'],
+  daily10:['Codzienny gość','Przejdź poziom 10 w lochu dnia'],gen5:['Długi ród','Dotrzyj do 5. pokolenia swojego rodu'],runs10:['Uparty','Zejdź do piwnicy 10 razy'],kills1000:['Tysiąc poległych','Zabij 1000 wrogów we wszystkich wyprawach']};
+  for(const a of ACH)if(P[a[0]])[a[1],a[2]]=P[a[0]]}
 const ACH_BY=Object.fromEntries(ACH.map(a=>[a[0],a]));
 const loadJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},saveJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let ach=loadJ('gierka_ach',{}),chron=loadJ('gierka_chron',{runs:[],tot:{runs:0,wins:0,kills:0,time:0,deepest:0,by:{},killers:{}}});
@@ -34,10 +42,10 @@ const toastEl=document.createElement('div');toastEl.id='toast';toastEl.hidden=tr
 let toastQ=[],toastT=0;
 function achUnlock(id){
   if(ach[id]||!ACH_BY[id])return;ach[id]=today();saveJ('gierka_ach',ach);toastQ.push(ACH_BY[id]);if(toastEl.hidden)nextToast();
-  try{log('Achievement: '+ACH_BY[id][1])}catch(e){}
+  try{log(tr('Achievement: ','Osiągnięcie: ')+ACH_BY[id][1])}catch(e){}
 }
 function nextToast(){const a=toastQ.shift();if(!a){toastEl.hidden=true;return}
-  toastEl.innerHTML=`<b>Achievement</b><span>${a[1]}</span><i>${a[2]}</i>`;toastEl.hidden=false;toastEl.classList.remove('go');void toastEl.offsetWidth;toastEl.classList.add('go');
+  toastEl.innerHTML=`<b>${tr('Achievement','Osiągnięcie')}</b><span>${a[1]}</span><i>${a[2]}</i>`;toastEl.hidden=false;toastEl.classList.remove('go');void toastEl.offsetWidth;toastEl.classList.add('go');
   Sfx.play('relic');clearTimeout(toastT);toastT=setTimeout(nextToast,3600)}
 let achT=0;
 // Goals that can be read off the run as it goes; checked once a second.
@@ -74,15 +82,16 @@ function openChronicle(){
   const t=chron.tot,tile=(l,v)=>`<div class="tile"><span>${l}</span><b>${v}</b></div>`;
   const diffRows=Object.entries(DIFF).map(([k,d])=>{const b=t.by[k]||{runs:0,wins:0,best:0};return`<tr><td style="color:${d.c}">${d.name}</td><td>${b.runs}</td><td>${b.wins}</td><td>${b.runs?Math.round(b.wins/b.runs*100)+'%':'–'}</td><td>${b.best||'–'}</td></tr>`}).join('');
   const kl=Object.entries(t.killers).sort((a,b)=>b[1]-a[1]).slice(0,6),km=kl.length?kl[0][1]:1;
-  const killers=kl.length?`<div class="kbars">${kl.map(([n,c])=>`<div title="${n}: ${c} ${c===1?'death':'deaths'}"><span>${n}</span><i style="width:${Math.max(4,c/km*100)}%"></i><b>${c}</b></div>`).join('')}</div>`:'<p>Nothing has killed you yet.</p>';
-  const recent=chron.runs.slice(0,8).map(r=>`<tr><td>${r.date}</td><td style="color:${(DIFF[r.diff]||DIFF.hero).c}">${(DIFF[r.diff]||DIFF.hero).name}${r.daily?' · daily':''}</td><td>${r.name}</td><td>${SI[r.build]?SI[r.build].name:''}</td><td>${r.level}</td><td>${r.won?'<b style="color:#ffd45e">closed the gate</b>':'slain by '+r.killer}</td></tr>`).join('');
+  const killers=kl.length?`<div class="kbars">${kl.map(([n,c])=>`<div title="${n}: ${c} ${PL?plN(c,'śmierć','śmierci','śmierci'):c===1?'death':'deaths'}"><span>${n}</span><i style="width:${Math.max(4,c/km*100)}%"></i><b>${c}</b></div>`).join('')}</div>`:tr('<p>Nothing has killed you yet.</p>','<p>Nic cię jeszcze nie zabiło.</p>');
+  const recent=chron.runs.slice(0,8).map(r=>`<tr><td>${r.date}</td><td style="color:${(DIFF[r.diff]||DIFF.hero).c}">${(DIFF[r.diff]||DIFF.hero).name}${r.daily?tr(' · daily',' · loch dnia'):''}</td><td>${r.name}</td><td>${SI[r.build]?SI[r.build].name:''}</td><td>${r.level}</td><td>${r.won?`<b style="color:#ffd45e">${tr('closed the gate','brama zamknięta')}</b>`:tr('slain by ','zabójca: ')+r.killer}</td></tr>`).join('');
   const achs=ACH.map(([id,n,d])=>`<div class="ach${ach[id]?' got':''}"><b>${ach[id]?'★':'☆'} ${n}</b><span>${d}</span>${ach[id]?`<i>${ach[id]}</i>`:''}</div>`).join('');
-  overlay.innerHTML=`<h2>The Chronicle</h2><p>Every run you have made in this browser${t.runs?'':' will be written here'}.</p>
-    <div class="summary"><div class="tiles">${tile('Runs',t.runs)}${tile('Gates closed',t.wins)}${tile('Deepest level',t.deepest||'–')}${tile('Enemies slain',t.kills.toLocaleString('en'))}${tile('Time in the cellar',fmtTime(t.time))}${tile('Achievements',`${achCount()} / ${ACH.length}`)}</div>
-    <h3>By difficulty</h3><table class="ctab"><tr><th>Difficulty</th><th>Runs</th><th>Gates closed</th><th>Rate</th><th>Best level</th></tr>${diffRows}</table>
-    <h3>What kills you</h3>${killers}
-    ${recent?`<h3>Recent runs</h3><div class="cscroll"><table class="ctab"><tr><th>Date</th><th>Difficulty</th><th>Hero</th><th>Path</th><th>Level</th><th>End</th></tr>${recent}</table></div>`:''}
-    <h3>Achievements · ${achCount()} of ${ACH.length}</h3><div class="achs">${achs}</div></div>
-    <button class="btn" data-act="meta-back">Back · Esc</button>`;
+  const th=a=>a.map(x=>`<th>${x}</th>`).join('');
+  overlay.innerHTML=`<h2>${tr('The Chronicle','Kronika')}</h2><p>${t.runs?tr('Every run you have made in this browser.','Każda wyprawa odbyta w tej przeglądarce.'):tr('Every run you have made in this browser will be written here.','Tu zostanie zapisana każda wyprawa odbyta w tej przeglądarce.')}</p>
+    <div class="summary"><div class="tiles">${tile(tr('Runs','Wyprawy'),t.runs)}${tile(tr('Gates closed','Zamknięte bramy'),t.wins)}${tile(tr('Deepest level','Najgłębszy poziom'),t.deepest||'–')}${tile(tr('Enemies slain','Pokonani wrogowie'),t.kills.toLocaleString(LANG))}${tile(tr('Time in the cellar','Czas w piwnicy'),fmtTime(t.time))}${tile(tr('Achievements','Osiągnięcia'),`${achCount()} / ${ACH.length}`)}</div>
+    <h3>${tr('By difficulty','Według trudności')}</h3><table class="ctab"><tr>${th(PL?['Trudność','Wyprawy','Zamknięte bramy','Skuteczność','Najlepszy poziom']:['Difficulty','Runs','Gates closed','Rate','Best level'])}</tr>${diffRows}</table>
+    <h3>${tr('What kills you','Co cię zabija')}</h3>${killers}
+    ${recent?`<h3>${tr('Recent runs','Ostatnie wyprawy')}</h3><div class="cscroll"><table class="ctab"><tr>${th(PL?['Data','Trudność','Bohater','Droga','Poziom','Koniec']:['Date','Difficulty','Hero','Path','Level','End'])}</tr>${recent}</table></div>`:''}
+    <h3>${tr(`Achievements · ${achCount()} of ${ACH.length}`,`Osiągnięcia · ${achCount()} z ${ACH.length}`)}</h3><div class="achs">${achs}</div></div>
+    <button class="btn" data-act="meta-back">${tr('Back','Wróć')} · Esc</button>`;
   overlay.querySelector('.btn').focus();overlay.scrollTop=0;
 }

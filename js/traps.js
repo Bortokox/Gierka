@@ -2,9 +2,9 @@
 // so luring enemies across them is a tactic. Traps go dormant once the room is cleared.
 'use strict';
 const TRAPS={
-  spike:{name:'Spike plate',min:2},
-  fire:{name:'Fire vent',min:3},
-  rune:{name:'Frost rune',min:4}
+  spike:{name:tr('Spike plate','Kolczasta płyta'),min:2},
+  fire:{name:tr('Fire vent','Ognisty wylot'),min:3},
+  rune:{name:tr('Frost rune','Runa mrozu'),min:4}
 };
 const SPIKE_HALF=20,FIRE_R=34,RUNE_R=22,RUNE_BLAST=86;
 // The duck flies over everything; ghosts float over spikes and runes but still burn.
@@ -31,7 +31,7 @@ function genTraps(){
 function trapHurt(e,frac,c){
   if(e.dead||e.type==='kiki')return;const dmg=Math.max(1,Math.round(e.maxHp*(isBoss(e)?frac*.12:frac)));
   recDealt(e,dmg);e.hp-=dmg;e.flash=.1;e.lastSrc=-1;addText(e.x+rand(-6,6),e.y-e.r,String(dmg),c,13);burst(e.x,e.y,c,5,120,3);
-  if(e.hp<=0){kill(e);if(e.dead){player.trapKills++;addText(e.x,e.y-e.r-16,'TRAPPED','#ffb347',13)}}
+  if(e.hp<=0){kill(e);if(e.dead){player.trapKills++;addText(e.x,e.y-e.r-16,tr('TRAPPED','W PUŁAPCE'),'#ffb347',13)}}
 }
 function trapHitsPlayer(dmg,from){const p=player,before=p.hp;damagePlayer(dmg,from);return p.hp<before}
 const inSpike=(t,x,y,r)=>Math.abs(x-t.x)<SPIKE_HALF+r*.4&&Math.abs(y-t.y)<SPIKE_HALF+r*.4;
@@ -54,12 +54,12 @@ function updateTraps(dt){
     if(ph!==t.phase){t.phase=ph;if(ph==='on'){t.hitSet=new Set();t.tick=0;Sfx.play(t.kind==='spike'?'spikes':'flame')}}
     if(ph!=='on')continue;
     if(t.kind==='spike'){
-      if(!t.hitSet.has(p)&&inSpike(t,p.x,p.y,p.r)){t.hitSet.add(p);trapHitsPlayer(10+level*1.3,'a spike plate')}
+      if(!t.hitSet.has(p)&&inSpike(t,p.x,p.y,p.r)){t.hitSet.add(p);trapHitsPlayer(10+level*1.3,tr('a spike plate','kolczasta płyta'))}
       for(const e of enemies)if(!e.dead&&!t.hitSet.has(e)&&!flies(e,'spike')&&inSpike(t,e.x,e.y,e.r)){t.hitSet.add(e);trapHurt(e,.4,'#e8dcc0')}
     }else{
       if(Math.random()<.9)particles.push({x:t.x+rand(-14,14),y:t.y+rand(-10,10),vx:rand(-20,20),vy:rand(-120,-60),life:.45,max:.45,c:Math.random()<.5?'#ffd45e':'#ff7a3c',size:rand(3,6)});
       t.tick-=dt;if(t.tick>0)continue;t.tick=.25;
-      if(Math.hypot(p.x-t.x,p.y-t.y)<FIRE_R+p.r*.5)trapHitsPlayer(5+level*.9,'a fire vent');
+      if(Math.hypot(p.x-t.x,p.y-t.y)<FIRE_R+p.r*.5)trapHitsPlayer(5+level*.9,tr('a fire vent','ognisty wylot'));
       for(const e of enemies)if(!e.dead&&!flies(e,'fire')&&Math.hypot(e.x-t.x,e.y-t.y)<FIRE_R+e.r*.5){
         e.burnDps=Math.max(e.burnT>0?e.burnDps:0,6+level*1.5);e.burnT=2.5;
         if(!t.hitSet.has(e)){t.hitSet.add(e);trapHurt(e,.08,'#ff9a3c');react(e)}}
@@ -70,7 +70,7 @@ function runeBurst(t){
   const p=player;t.phase='cool';t.pt=7;
   ring(t.x,t.y,RUNE_BLAST,['235,250,255','160,220,255','110,180,240']);burst(t.x,t.y,'#c8f7ff',30,260,4);burst(t.x,t.y,'#ffffff',10,160,3);
   Sfx.play('frost');shake=Math.max(shake,5);
-  if(p.dashT<=0&&Math.hypot(p.x-t.x,p.y-t.y)<RUNE_BLAST+p.r&&trapHitsPlayer(7+level,'a frost rune')){p.chillT=2.2;addText(p.x,p.y-34,'CHILLED','#9fe8ff',13)}
+  if(p.dashT<=0&&Math.hypot(p.x-t.x,p.y-t.y)<RUNE_BLAST+p.r&&trapHitsPlayer(7+level,tr('a frost rune','runa mrozu'))){p.chillT=2.2;addText(p.x,p.y-34,tr('CHILLED','SKOSTNIAŁY'),'#9fe8ff',13)}
   for(const e of enemies)if(!e.dead&&!flies(e,'rune')&&Math.hypot(e.x-t.x,e.y-t.y)<RUNE_BLAST+e.r){e.slowT=Math.max(e.slowT,3);trapHurt(e,.2,'#9fe8ff');react(e)}
 }
 

@@ -8,6 +8,8 @@ const ELITES={
   frost:{name:'Frost-touched',c:'#9fe8ff',desc:'chills and slows you while you stand close'},
   vengeful:{name:'Vengeful',c:'#ff7a6b',desc:'fires a ring of bolts when it dies'}
 };
+if(PL)for(const[k,name,desc]of[['swift','Chyży','porusza się dużo szybciej'],['armored','Opancerzony','otrzymuje połowę obrażeń od łuku i magii; miecz kruszy jego pancerz'],
+  ['splitting','Dzielący się','po śmierci rozpada się na trzy ogniki'],['frost','Mroźny','mrozi i spowalnia cię, gdy stoisz blisko'],['vengeful','Mściwy','po śmierci wystrzeliwuje krąg pocisków']])Object.assign(ELITES[k],{name,desc});
 const ELITE_IDS=Object.keys(ELITES),ELITE_TYPES=new Set(['grunt','archer','brute','upior','hatch']);
 const ELITE_FROM=8,FROST_R=70;
 const eliteChance=()=>levelBoss||level<ELITE_FROM?0:Math.min(.25,.05+.012*(level-ELITE_FROM))*(D().elite||1);
@@ -19,7 +21,7 @@ function maybeElite(e){
   if(k==='swift')e.speed*=1.45;
   addText(e.x,e.y-e.r-34,t.name.toUpperCase(),t.c,13);
   let seen=true;try{seen=!!localStorage.getItem('gierka_elites');if(!seen)localStorage.setItem('gierka_elites','1')}catch(_){}
-  if(!seen)banner={text:'An elite',sub:`Elites have a crown, twice the health and one trait. This one is ${t.name}: it ${t.desc}`,t:3.4,keep:true};
+  if(!seen)banner={text:tr('An elite','Elita'),sub:tr(`Elites have a crown, twice the health and one trait. This one is ${t.name}: it ${t.desc}`,`Elity mają koronę, podwójne zdrowie i jedną cechę. Ten jest ${t.name}: ${t.desc}`),t:3.4,keep:true};
   bookSee('elite');
   return e;
 }

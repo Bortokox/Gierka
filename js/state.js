@@ -22,7 +22,7 @@ function recalc(){
   if(R('crown'))d.manaRegen*=.6;
   if(R('witch'))d.maxMana=Math.round(d.maxMana*.75);
   if(R('eye'))d.crit+=.25;
-  for(const f of FUSIONS)if(!player.fus.has(f.id)&&fusOk(player.stats,f)){player.fus.add(f.id);fusionNews.push(f);log('Fusion awakened: '+f.name)}
+  for(const f of FUSIONS)if(!player.fus.has(f.id)&&fusOk(player.stats,f)){player.fus.add(f.id);fusionNews.push(f);log(tr('Fusion awakened: ','Przebudziła się fuzja: ')+f.name)}
   if(fusionNews.length&&state==='play')flushFusion();
   d.maxHp+=10*V('herb');d.fortuneMax+=V('shrine')+(player.devilFortune||0);
   d.maxHp=Math.max(1,Math.round(d.maxHp*player.hpMult));
@@ -32,8 +32,10 @@ function recalc(){
   player.hp=Math.min(player.hp,d.maxHp);player.mana=Math.min(player.mana,d.maxMana);player.fortune=Math.min(player.fortune,d.fortuneMax);
 }
 const V=k=>daily?0:vil[k]||0;
-const heroTitle=()=>(player.name||'A nameless hero')+' '+EPI[domStat()];
-const killerName=()=>player.lastHitBy?(ENAME[player.lastHitBy]||player.lastHitBy):'the dark';
+const heroTitle=()=>{const n=player.name||tr('A nameless hero','Bezimienny bohater');return n+' '+(PL&&heroF()?EPI_F:EPI)[domStat()]};
+// Polish verbs and titles follow the hero: women's names here end in -a. gv('zginął','zginęła').
+const heroF=()=>/a$/.test(String(player&&player.name||'').split(' ')[0]),gv=(m,f)=>heroF()?f:m;
+const killerName=()=>player.lastHitBy?(ENAME[player.lastHitBy]||player.lastHitBy):tr('the dark','ciemność');
 function fusionList(){const fl=FUSIONS.filter(f=>F(f.id));return fl.length?`<div class="rlist">${fl.map(f=>`<div><span><b style="color:${f.c}">${f.name}</b> · ${f.desc}</span></div>`).join('')}</div>`:''}
 const dmgMult=()=>(player.devilDmg||1)*(1+.05*V('smith'))*(R('glass')?1.4:1)*(R('berserk')&&player.hp<player.d.maxHp*.4?1.5:1);
 function newGame(d=false){
