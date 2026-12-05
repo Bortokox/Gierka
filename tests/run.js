@@ -45,7 +45,7 @@ test('killing a room clears it and opens a door, then the upgrade screen',async(
   ok(r.d,'door opened');eq(r.state,'upgrade','upgrade screen');eq(r.cards,3,'three cards');
 });
 test('the player takes damage and dies, and the death screen shows the run summary',async({go})=>{
-  const r=await go(()=>{newGame(false);setState('play');player.inv=0;player.fortune=0;player.devilLife=false;const h=player.hp;damagePlayer(10,'grunt');const took=h-player.hp;
+  const r=await go(()=>{newGame(false);setState('play');player.inv=0;player.fortune=0;player.devilLife=false;player.d.dodge=0;const h=player.hp;damagePlayer(10,'grunt');const took=h-player.hp;
     player.inv=0;damagePlayer(1e7,'brute');return{took,state,sum:!!overlay.querySelector('.summary'),bars:overlay.querySelectorAll('.hpc .bar').length}});
   ok(r.took>0,'took damage');eq(r.state,'dead','dead');ok(r.sum,'summary shown');eq(r.bars,1,'one bar for level 1');
 });
