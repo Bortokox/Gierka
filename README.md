@@ -1,6 +1,6 @@
 # Nawia's Gate
 
-A top-down 2D roguelike set in Slavic folklore, running in the browser. Beneath an old village lies a cursed cellar. Fight utopce, strzygi, will-o'-wisps and leshy with a sword, a bow and arcane magic. Chain the weapons into combos, spend your luck as fortune, set off elemental reactions, lure enemies onto traps, and face a boss every fifth level. The dungeon learns how you fight, secrets open only to the right stat, the ghost of your last hero waits for you below, and somewhere in the cellar lies the needle that holds Koschei's death. You have one life, but the village above remembers every hero.
+A top-down 2D roguelike set in Slavic folklore, running in the browser. Beneath an old village lies a cursed cellar. Choose a class for each run, the Warrior, Archer, Axeman or Spearman, and fight utopce, strzygi, will-o'-wisps and leshy with its one weapon and three spells of its own (or, as the Wanderer, chain a sword, a bow and arcane magic into combos), spend your luck as fortune, set off elemental reactions, lure enemies onto traps, and face a boss every fifth level. The dungeon learns how you fight, secrets open only to the right stat, the ghost of your last hero waits for you below, and somewhere in the cellar lies the needle that holds Koschei's death. You have one life, but the village above remembers every hero.
 
 **English and Polish.** The whole game can be played in English or in Polish (*Brama Nawii*). It starts in Polish when the browser is set to Polish; the **Language** switch at the top of Settings changes it at any time. The Polish version uses proper word forms, including feminine forms for heroines.
 
@@ -34,8 +34,8 @@ All graphics are original pixel art defined in the code as character grids (see 
 | WASD / arrow keys | Move |
 | Mouse | Aim |
 | Hold left mouse button | Attack with the current weapon |
-| 1 / 2 / 3 | Sword / Bow / Arcane blast |
-| Q / E / mouse wheel | Cycle weapons |
+| Q / E / R (or 1 / 2 / 3) | A class: cast its first, second and third spell |
+| 1 / 2 / 3, Q / E, mouse wheel | The Wanderer: Sword / Bow / Arcane blast, and cycle weapons |
 | Space | Dash (its effect depends on your highest stat, see below) |
 | F | Talk to a spirit, or trade with Dziad the wanderer, when one is near |
 | R | Reroll upgrade or relic cards (costs 1 fortune) |
@@ -54,7 +54,8 @@ After you clear a room, walk through a door in the top wall to go on. You then c
 | Left thumb, anywhere on the left half | A floating stick: drag to walk |
 | (no thumb needed) | **Auto-attack**: your hero strikes the nearest enemy in reach of the weapon in hand by itself. The bow and magic need a clear line. Settings can turn it off |
 | Right thumb, anywhere on the right half | Drag to aim: the aim snaps to an enemy you point near. Hold without dragging to attack the nearest enemy |
-| Weapon button (shows the next weapon) | Switch to the next weapon, which also sets up combos |
+| Spell buttons (a class) | Three buttons cast the class's spells; each shows the spell, its cooldown or the level it opens at, and dims when mana is short |
+| Weapon button (the Wanderer, shows the next weapon) | Switch to the next weapon, which also sets up combos |
 | Dash | Dash |
 | Talk | Appears near a spirit or Dziad |
 | II | Pause |
@@ -63,36 +64,33 @@ Menus and choice screens are tapped like buttons.
 
 **Danger you can feel.** When your health falls below 30%, a heartbeat sounds and the screen edges pulse red, faster below 15%. When a boss drops below half health it is wounded: a sting, a red flash, and it fights 20% faster (Marzanna has her own second phase instead). On Android phones, hits, heartbeats and boss kills give a short vibration; Settings can turn it off. iPhones do not allow vibration from a web page.
 
-**Callings.** On the title screen, under the difficulty, pick the kind of hero your runs start with. Each calling has its own weapons:
+**Classes (callings).** On the title screen, under the difficulty, pick the class your next run starts with. A class fights the **whole run with one weapon** and casts **three spells of its own**, with Q, E and R (or 1, 2, 3; three buttons on a phone; LB, Y and B on a gamepad). Each spell costs mana and then needs a few seconds to come back; Magic makes every spell stronger, and each one also grows with the class weapon. The first spell is ready from the start, the second opens after the boss of level 5 and the third after the boss of level 10. The bar at the bottom shows the weapon, then each spell with its key, mana cost and cooldown, or the level a locked one opens at.
 
-| Calling | Weapons | Gift |
-|---|---|---|
-| **Wanderer** | sword, bow and magic | combos: hit with one weapon, then switch to the next |
-| **Warrior** | sword only | +1 Strength, 30% more health and sword damage |
-| **Archer** | bow only | +1 Dexterity, arrows go through one more enemy |
-| **Mage** | magic only | +1 Magic, but 20% less health |
-| **Runeblade** | sword and magic | +1 Strength, 5% less health; combos between the two |
-| **Volkhv** | bow and magic | +1 Dexterity, 5% less health; combos between the two |
+| Class | Weapon | Gift | Spells |
+|---|---|---|---|
+| **Warrior** | sword: a wide, quick swing (Strength) | +1 Strength, 15% more health, 10% more sword damage | **Flame Blade** (6 s: +30% sword damage, swings set enemies on fire), **Thunder Charge** (rush forward through enemies, striking each with lightning), **Ward of Perun** (lightning all around, and a ward blocks the next 2 blows) |
+| **Archer** | bow (Dexterity) | +1 Dexterity, arrows go through one more enemy | **Frost Volley** (seven frost arrows in a fan that slow), **Wisp Trap** (a wisp flies to your aim and bursts, rooting enemies), **Hawk Eye** (6 s: arrows pierce 3 more enemies, +40% damage, faster shots) |
+| **Axeman** | axe: slow, a half-circle sweep, heavy knockback (Strength) | +1 Strength, 30% more health | **Whirlwind** (spin and strike everything around you), **Blood Rage** (6 s: +40% damage and attack speed, axe hits heal), **Earth Slam** (a shockwave that hurts and stuns everything nearby) |
+| **Spearman** | spear: the longest reach, quick and narrow, hits everything in line (Dexterity, a little Strength) | +1 Dexterity, 6 health per Dexterity, 10% more health | **Lightning Thrust** (a bolt along the spear through every enemy in line), **Vault** (leap back out of danger, leaving a burst of lightning), **Spear Wall** (5 s: a ring of spears wounds and pushes back enemies and stops their shots) |
+| **Wanderer** | sword, bow and magic | no spells; combos: hit with one weapon, then switch to the next | none |
 
-A one-weapon calling can't switch weapons and has no combos. Instead, every eighth hit with its weapon readies a **mastery strike** (eight pips above the weapon slot count the hits): the combo strike of that weapon (a burning swing, a pinning shot, or a free blast). The Runeblade and the Volkhv chain combos between their two weapons, in either order. The Kikimora never comes for a one-weapon hero, and relics that only help a weapon the calling can't use are not offered.
+The four classes are open from the start; the **Wanderer**, the hero of the old tales, opens once you reach level 10. A class can't switch weapons, the Kikimora never comes for it, and relics that only help a weapon it can't use are not offered. The sword, axe and spear break the wards of Koschei and the Armored elites, and finish the undying dead in his realm.
 
-The choice is remembered. The daily dungeon sends everyone the **same calling each day**, picked from the date, even one you have not unlocked yet; the button on the title screen names it.
+The choice is remembered. The daily dungeon sends everyone the **same calling each day**, picked from the date, even one you have not unlocked yet; the button on the title screen names it. Saves from older versions keep working: the Mage and Runeblade become a Warrior, the Volkhv an Archer, and a run saved before classes goes on as a Wanderer.
 
-**The calling challenge.** Close the gate with every calling. Each calling that has done it gets a ★ on its title-screen button and in the Chronicle, and its own achievement; all six together earn *Every road home*.
+**The calling challenge.** Close the gate with every calling. Each calling that has done it gets a ★ on its title-screen button and in the Chronicle, and its own achievement; all five together earn *Every road home*.
 
-The Wanderer is open from the start. The others unlock in this browser: the **Warrior** when you reach level 5, the **Archer** once you have slain 300 enemies across all runs, the **Mage** at level 10, and the **Runeblade** and **Volkhv** once you have closed the gate of Nawia. A locked calling's button says what it needs. Saves from an older version that chose the Hunter, Herbalist or Seer become an Archer, Mage or Wanderer.
-
-Each calling except the Wanderer also has a relic that only it can find, offered like any other relic:
+Each calling also has a relic that only it can find, offered like any other relic:
 
 | Relic | Calling | Effect |
 |---|---|---|
 | **Smith's Anvil** | Warrior | +15% sword damage, and sword hits stagger ordinary enemies for a moment |
 | **Leshy's Quiver** | Archer | Arrows deal 35% more damage to enemies far away |
-| **Herbalist's Mortar** | Mage | Healing herbs also fill your mana, and magic kills sometimes leave a herb |
-| **Runestone of Swarog** | Runeblade | Sword hits restore 1 mana, and spells deal 10% more damage |
-| **Volkhv's Wax** | Volkhv | Cleared rooms give 2 fortune instead of 1, and you dodge 5% more often |
+| **Runestone of Swarog** | Axeman | Axe hits restore 1 mana, and spells deal 10% more damage |
+| **Herbalist's Mortar** | Spearman | Healing herbs also fill your mana, and spell kills sometimes leave a herb |
+| **Volkhv's Wax** | Wanderer | Cleared rooms give 2 fortune instead of 1, and you dodge 5% more often |
 
-In bot tests (`node tools/callings.js`, 80 runs per row on Hero), every calling on its best build reaches an average level between 28 and 31, about the same as the Wanderer (29.5); the gap is within the bot's run-to-run noise. The bot uses combos, chases the Kikimora and picks relics for its own weapon, like a player would. The Runeblade and Volkhv do best with a Magic build.
+In bot tests (`node tools/callings.js`, 40 runs per row on Hero), every class on its weapon's build reaches an average level between 27.7 and 30.6 (Archer 27.7, Axeman 28.6, Spearman 29.4, Warrior 30.6), about the same as the Wanderer (25 to 31 by build); the gap is within the bot's run-to-run noise. A pure Magic build, which leans on spells and leaves the weapon weak, does worse (17 to 19). The bot casts spells when they would help, uses combos as the Wanderer, and picks relics for its own weapon.
 
 **The practice yard.** From the village, the practice yard has three straw dummies that never fall and a damage-per-second meter. Your hero has your current calling and +3 to every stat, cannot die, and nothing is saved or recorded. Esc or *Leave the yard* on the pause screen goes back to the village.
 
@@ -102,13 +100,13 @@ In bot tests (`node tools/callings.js`, 80 runs per row on Hero), every calling 
 
 **The last moment.** When your hero falls, the death screen waits about a second and a half: the moment of the killing blow plays at a quarter speed, the view closes in on your hero, and the name of what killed you appears.
 
-**Gamepad.** An Xbox, PlayStation or other standard controller works: left stick or d-pad to move, right stick to aim (without it, attacks aim at the nearest enemy), RT or RB to attack, A or LT to dash, X to talk, Y and LB to switch weapons, Start to pause. In menus the d-pad or stick moves between buttons, A presses and B goes back.
+**Gamepad.** An Xbox, PlayStation or other standard controller works: left stick or d-pad to move, right stick to aim (without it, attacks aim at the nearest enemy), RT or RB to attack, A or LT to dash, X to talk, LB, Y and B to cast a class's spells (the Wanderer: Y and LB switch weapons), Start to pause. In menus the d-pad or stick moves between buttons, A presses and B goes back.
 
 **Full screen.** On a phone or tablet a run starts in full screen, turned sideways where the browser allows it. The ⛶ button turns it on or off: it sits in the top corner of the title screen and every menu, with the touch buttons in a room, and in the page header, and Settings can stop runs from starting in full screen. The game keeps its shape in the middle of the screen; on a wide phone the touch buttons sit in the dark bands at the sides, off the playing field. Where the browser does not allow real full screen (Safari on an iPhone, or the game shown inside another page), the game still fills the whole browser window. On an iPhone, *Share → Add to Home Screen* gives a real full-screen game.
 
 **Install it like an app.** Opened from a web address (for example GitHub Pages), the game can be added to a phone's home screen: *Install app* or *Add to Home screen* in Chrome on Android, *Share → Add to Home Screen* in Safari on an iPhone. It then opens full screen with its own icon, and it keeps working offline: every file is saved on the first visit, and fresh files are fetched whenever there is a connection, so updates still arrive. On a phone, the title screen shows its buttons first, with the story and the controls below.
 
-**The first lesson.** On a new player's first run, the Domowik teaches the basics in the first room, step by step: walk, strike a half-asleep Utopiec that cannot hurt you, hit with all three weapons, and dash. Only a Wanderer gets the lesson. The rest of level 1 waits until the lesson is over, and it can be skipped at any time. Players who have already reached level 3 never see it. Settings can bring it back for the next run.
+**The first lesson.** On a new player's first run, the Domowik teaches the basics in the first room, step by step: walk, strike a half-asleep Utopiec that cannot hurt you, cast your first spell (a Wanderer instead hits with all three weapons), and dash. The rest of level 1 waits until the lesson is over, and it can be skipped at any time. Players who have already reached level 3 never see it. Settings can bring it back for the next run.
 
 **The run summary.** When a run ends, in death or at the gate, the screen shows how it went: damage dealt and taken, the time spent, the enemy that hurt you most, the one you slew most, your favourite combo, and a chart of how low your health fell on each level. Hover a bar for the details, or open the table. One line underneath says where the run turned.
 
@@ -119,7 +117,7 @@ In bot tests (`node tools/callings.js`, 80 runs per row on Hero), every calling 
 ## Saving, the Book and settings
 
 - **Your run is saved** every time you step through a door. Close the tab and come back later: the title screen offers **Continue**, and Enter resumes. You restart the room you were about to enter, with everything you had. The save is deleted when the hero dies or closes the gate. Daily dungeon runs are not saved: they are one try a day.
-- **The Book of the Cellar** (on the title and pause screens) has a page for every creature, boss, spirit and realm, one for elites, and *Ways and feasts*: the five callings beyond the Wanderer, the four feast days and one page for the spring ending, 47 in all. A locked page in *Ways and feasts* gives a hint about how to fill it. A page fills in the first time you meet what it describes, with its real legend, its sprite and a short tip. Pages stay unlocked between runs.
+- **The Book of the Cellar** (on the title and pause screens) has a page for every creature, boss, spirit and realm, one for elites, and *Ways and feasts*: the five callings, the four feast days and one page for the spring ending, 47 in all. A locked page in *Ways and feasts* gives a hint about how to fill it. A page fills in the first time you meet what it describes, with its real legend, its sprite and a short tip. Pages stay unlocked between runs.
 - **Difficulty**, chosen on the title screen. The daily dungeon is always played on Hero, so everyone is equal.
 
   | Difficulty | What changes | Silver |
@@ -151,12 +149,12 @@ In bot tests (`node tools/callings.js`, 80 runs per row on Hero), every calling 
 
 | Stat | Effect |
 | --- | --- |
-| Strength | Sword damage, max HP |
-| Dexterity | Bow damage, attack speed, move speed, arrow pierce (every 3 points) |
-| Magic | Arcane blast damage and radius, max mana, mana regeneration |
+| Strength | Sword and axe damage, a little spear damage, max HP |
+| Dexterity | Bow and spear damage, attack speed, move speed, arrow pierce (every 3 points) |
+| Magic | Spell and arcane blast damage, blast radius, max mana, mana regeneration |
 | Luck | Critical hit chance, dodge chance, rare (+2) and epic (+3) upgrade chance, drop chance, max fortune, and the wild card chance |
 
-**Weapon affinity.** Every kill trains the stat of the weapon that landed the last hit: Sword trains Strength, Bow trains Dexterity, Arcane trains Magic. When a bar under the stats panel fills up, that stat gets +1 for free (the bars grow longer each time). Upgrade cards for the stats you use most also turn up more often.
+**Weapon affinity.** Every kill trains the stat of the weapon that landed the last hit: Sword and axe train Strength, bow and spear train Dexterity, Arcane and spells train Magic. When a bar under the stats panel fills up, that stat gets +1 for free (the bars grow longer each time). Upgrade cards for the stats you use most also turn up more often.
 
 **Your look follows your build.** At 5 and 9 points in a stat, your hero's sprite changes, and the looks combine:
 
@@ -318,7 +316,7 @@ Spirits replace Dziad in the rooms where they appear.
 
 ### The Kikimora
 
-From level 3, unless your calling has only one weapon, a Kikimora sometimes sneaks into a room and **steals your favourite weapon**. You can't switch to it, and weapon cycling skips it. Catch her by hitting her 3 times before she escapes (16 seconds) and she gives it back, sharper than before: +1 to that weapon's stat and +1 fortune. If she escapes, she drops the weapon as she flees. Traps and burning don't touch her.
+From level 3, if you play the Wanderer, a Kikimora sometimes sneaks into a room and **steals your favourite weapon**. You can't switch to it, and weapon cycling skips it. Catch her by hitting her 3 times before she escapes (16 seconds) and she gives it back, sharper than before: +1 to that weapon's stat and +1 fortune. If she escapes, she drops the weapon as she flees. Traps and burning don't touch her.
 
 ### Kupala Night
 
@@ -390,7 +388,7 @@ There is one trap on level 2, and one more every third level, up to five. Boss r
 | Trait | What it does | How to fight it |
 | --- | --- | --- |
 | Swift | Moves 45% faster | Keep moving; dash past it |
-| Armored | Takes half damage from the bow and magic | Switch to the sword |
+| Armored | Takes half damage from the bow, spells and magic | Use the sword, axe or spear |
 | Splitting | Bursts into three wisps when it dies | Be ready for the swarm |
 | Frost-touched | Chills you while you stand close, slowing you | Fight it from range |
 | Vengeful | Fires a ring of ten bolts when it dies | Step back for the killing blow, or dash through the gap |
@@ -438,7 +436,7 @@ Walking into a boss hurts half as much as its real attacks and shoves you away, 
 | Smok Wawelski, the dragon of Wawel | Everyone (level 10) | Breathes fans of fire and showers the room with embers. See the sulfur sheep below |
 | Olbrzym, the giant | Dexterity | Parries 75% of arrows, stomps out shockwaves and throws boulders |
 | Rusałka | Strength | Fast; blinks away when you get close, dashes at you and fires fans of water bolts |
-| Koszczej the Deathless | Magic (or anyone holding his needle) | Raises wards that reflect projectiles and cut spell damage by 80% (the sword gets through), fires spirals and summons Strzygi |
+| Koszczej the Deathless | Magic (or anyone holding his needle) | Raises wards that reflect projectiles and cut spell damage by 80% (the sword, axe and spear get through), fires spirals and summons Strzygi |
 | **Marzanna**, goddess of winter and death | Everyone (level 30) | Fans of ice shards that chill you, rings of frost, summons upiory. Below half health **winter falls**: she gets faster and blinks, and her straw effigy appears in the room. Carry it to the river at the bottom and drown it, as the villages do every spring: she loses a quarter of her health and is slowed. Starts wounded if you broke Koschei's needle |
 | Licho | Luck | Rolls a die for each attack: a teleport slam, a ring of bolts, wisps, healing, a spray, or a jinx that takes away your crits and dodges (or it fumbles a coin) |
 
@@ -471,7 +469,7 @@ Every boss drops a **boss relic**. You can take it or leave it: boss relics are 
 | Boss relic | From | Effect | Drawback |
 | --- | --- | --- | --- |
 | Witch's Brew | Baba Jaga | Arcane blasts leave a poison cloud for 3 s | 25% less max mana |
-| Giant's Club | Olbrzym | +60% sword damage, 40% more sword reach | 50% less bow damage |
+| Giant's Club | Olbrzym | +60% sword, axe and spear damage, and more reach | 50% less bow damage |
 | Rusałka's Comb | Rusałka | +30% attack and move speed | 20% less max HP |
 | Deathless Crown | Koszczej | Half of every hit drains mana instead of HP, 2 mana per point | 40% slower mana regen |
 | Eye of Licho | Licho | +25% crit chance | 12% of your hits miss |
@@ -557,7 +555,8 @@ js/look.js        one pixel size, darkness and lights, room props, hit feel
 js/realms.js      the realms of the fallen bosses: their looks, props and rules
 js/story.js       the main story: prologue, the Domowik's tale, Nawia, Marzanna and the endings
 js/meta.js        saving and resuming a run, the Book of the Cellar, settings
-js/callings.js    the five callings chosen on the title screen
+js/callings.js    the five callings (classes) chosen on the title screen
+js/spells.js      the twelve class spells: casting, cooldowns, buffs, the spear wall and wisps
 js/daily.js       today's daily tries and the share text
 js/feel.js        boss intro cards, room fades, gamepad, larger text, slow-device mode
 js/news.js        What's new: a short list on the title screen, once per version, for players who have played before
@@ -582,13 +581,13 @@ The scripts are plain scripts, not ES modules, and share one global scope, so th
 
 ### Tests
 
-`npm test` runs the automated tests in `tests/run.js`: 54 end-to-end checks in a headless browser, from the title screen, rooms, bosses, realms and the ending to saving, the Book, settings, difficulty, elites, the first lesson, the danger signals, auto-attack, the Chronicle and achievements, touch controls, full screen, the Polish version, callings, hit-stop, the daily board and share text, boss intros, the gamepad, feast days, the spring ending, the new Book pages, save codes, calling unlocks and relics, the death replay, the practice yard, key rebinding, the bosses' deadly attacks, callings in the records, the daily calling, What's new, Lighter effects, drawing many shots at once and the offline file list. Any error the page throws fails the test. `npm test -- elite` runs only the tests whose name contains "elite". A GitHub check runs them on every push and pull request (`.github/workflows/test.yml`). First time: `npm install`, then `npx playwright install chromium`.
+`npm test` runs the automated tests in `tests/run.js`: 55 end-to-end checks in a headless browser, from the title screen, rooms, bosses, realms and the ending to saving, the Book, settings, difficulty, elites, the first lesson, the danger signals, auto-attack, the Chronicle and achievements, touch controls, full screen, the Polish version, callings, hit-stop, the daily board and share text, boss intros, the gamepad, feast days, the spring ending, the new Book pages, save codes, calling unlocks and relics, the death replay, the practice yard, key rebinding, the bosses' deadly attacks, callings in the records, the daily calling, What's new, Lighter effects, drawing many shots at once and the offline file list. Any error the page throws fails the test. `npm test -- elite` runs only the tests whose name contains "elite". A GitHub check runs them on every push and pull request (`.github/workflows/test.yml`). First time: `npm install`, then `npx playwright install chromium`.
 
 ### Checking on a real phone
 
 The automated tests emulate phones, but some things only a real device shows. After a big change, play a few minutes on an Android phone and an iPhone and check:
 
-1. **Touch:** both sticks move and aim, auto-attack strikes, dash and weapon buttons respond, menus scroll.
+1. **Touch:** both sticks move and aim, auto-attack strikes, dash, spell and weapon buttons respond, menus scroll.
 2. **Full screen:** a run starts full screen and sideways on Android; on an iPhone the game fills the window (or is full screen from the Home Screen).
 3. **Vibration** (Android only): a buzz on hits, at low health and on a boss kill.
 4. **Sound:** music and effects start after the first touch, and stop when the phone is locked.
@@ -605,7 +604,7 @@ The automated tests emulate phones, but some things only a real device shows. Af
 node tools/balance.js 7 hero
 ```
 
-`tools/callings.js` does the same for the callings: the Warrior, Archer and Mage each with their matching build next to a Wanderer playing that build, and the Volkhv and Runeblade with Dexterity and Magic builds.
+`tools/callings.js` does the same for the callings: each class with its weapon's build and with a Magic build, which leans on spells, next to the Wanderer. The bot casts spells when they would help: buffs near enemies, area spells into a crowd, the Vault when cornered.
 
 ```
 node tools/callings.js 60 hero

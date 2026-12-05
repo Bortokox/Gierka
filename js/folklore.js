@@ -68,7 +68,7 @@ function kikiHit(e){
   if(e.hits>=KIKI_HITS)kill(e);
 }
 function kikiCaught(){
-  const p=player,w=p.stolen,st=['str','dex','mag'][w];p.stolen=-1;if(w<0)return;p.stats[st]++;recalc();p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);
+  const p=player,w=p.stolen,st=WSTAT[w];p.stolen=-1;if(w<0)return;p.stats[st]++;recalc();p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);
   banner=({text:tr('Kikimora caught','Kikimora złapana'),sub:tr(`She gives back your ${WEAPONS[w].name.toLowerCase()}, sharper than before: +1 ${SI[st].name}, +1 fortune`,`Oddaje twój ${WEAPONS[w].name.toLowerCase()}, ostrzejszy niż wcześniej: +1 do ${SI[st].gen}, +1 fortuna`),t:2.6});log(tr('Caught the Kikimora','Złapana Kikimora'));Sfx.play('relic');
 }
 function kikiEscaped(){const w=player.stolen;player.stolen=-1;if(w>=0)banner={text:tr('The Kikimora got away','Kikimora uciekła'),sub:tr(`She dropped your ${WEAPONS[w].name.toLowerCase()} as she fled`,`Uciekając, upuściła twój ${WEAPONS[w].name.toLowerCase()}`),t:2.2}}

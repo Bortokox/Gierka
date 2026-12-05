@@ -99,6 +99,8 @@ const SPR={
   chest:sprite(['.kkkkk','knnnnn','knNNNN','kyyyyy','knnnny','knnnny','knNNNN','knnnnn','kNNNNN','.kkkkk'],{mirror:true}),
   sword:sprite(['..kk............','.knyk.kkkkkkkkk.','knnyymmmmmmmmmwk','.knyk.kkkkkkkkk.','..kk............']),
   bow:sprite(['kk....','lnk...','l.nk..','l..nk.','l..nk.','l...nk','l...nk','l...yk','l...yk','l...nk','l...nk','l..nk.','l..nk.','l.nk..','lnk...','kk....']),
+  axe:sprite(['............kk..','...........kmmk.','..........kmmmwk','kkkkkkkkkkkmmmwk','knnnnnnnnnnNmmwk','kkkkkkkkkkkmmmwk','..........kmmmwk','...........kmmk.','............kk..']),
+  spear:sprite(['..................kk..','kkkkkkkkkkkkkkkkkkmmk.','knnnnnnnnnnnnnnnyymmwk','kkkkkkkkkkkkkkkkkkmmk.','..................kk..']),
   staff:sprite(['............kkk.','kkkkkkkkkkkkcwck','knnnnnnnnnnycccy','kkkkkkkkkkkkccck','............kkk.']),
   arrow:sprite(['g.....m...','ggnnnnnmmw','g.....m...']),
   orb:[sprite(['..kkkk..','.kcccck.','kcwwccck','kcwccCck','kccccCck','kcccCCck','.kcCCck.','..kkkk..']),

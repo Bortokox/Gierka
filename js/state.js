@@ -17,13 +17,13 @@ let state='title',player,level,kills,enemies,projs,effects,pickups,particles,tex
 const blocked=new Uint8Array(GW*GH),flow=new Int16Array(GW*GH),bfsQ=new Int32Array(GW*GH);
 const keys={},mouse={x:W/2,y:H/2,down:false};
 
-function newPlayer(){const stats={str:1,dex:1,mag:1,luk:1},d=derived(stats);d.critMult=2;return{x:W/2,y:H/2,r:13,stats,d,hp:d.maxHp,mana:d.maxMana,weapon:0,cd:0,inv:0,aim:0,swing:0,relics:{},usedPhoenix:false,shieldCd:0,dashT:0,dashCd:0,dashX:0,dashY:0,fortune:1,mimicDebt:false,lastHitW:-1,comboWin:0,combo:-1,comboT:0,hpMult:1,fus:new Set(),swingN:0,arrowN:0,lastAtkW:-1,bosses:0,secrets:0,legend:false,name:'',aff:{str:0,dex:0,mag:0},affN:{str:0,dex:0,mag:0},usage:[0,0,0],extraPick:0,combos:0,reactions:0,lastHitBy:'',jinxT:0,dashHit:new Set(),chillT:0,trapKills:0,ward:0,wardUp:false,spite:false,doom:false,metFate:false,noonCurse:null,riddles:new Set(),stolen:-1,god:null,godN:0,bardBoss:false,fern:false,pacts:0,debts:[],devilDmg:1,devilFortune:0,devilLife:false,devilCurses:0,collecting:null,sheep:false,house:'',gen:0,heirOf:null,feud:null,feudKills:0,realms:{}}}
+function newPlayer(){const stats={str:1,dex:1,mag:1,luk:1},d=derived(stats);d.critMult=2;return{x:W/2,y:H/2,r:13,stats,d,hp:d.maxHp,mana:d.maxMana,weapon:0,cd:0,inv:0,aim:0,swing:0,relics:{},usedPhoenix:false,shieldCd:0,dashT:0,dashCd:0,dashX:0,dashY:0,fortune:1,mimicDebt:false,lastHitW:-1,comboWin:0,combo:-1,comboT:0,hpMult:1,fus:new Set(),swingN:0,arrowN:0,lastAtkW:-1,bosses:0,secrets:0,legend:false,name:'',aff:{str:0,dex:0,mag:0},affN:{str:0,dex:0,mag:0},usage:[0,0,0,0,0],scd:[0,0,0],buff:{flame:0,hawk:0,rage:0},wardN:0,wallT:0,wallTick:0,casts:0,extraPick:0,combos:0,reactions:0,lastHitBy:'',jinxT:0,dashHit:new Set(),chillT:0,trapKills:0,ward:0,wardUp:false,spite:false,doom:false,metFate:false,noonCurse:null,riddles:new Set(),stolen:-1,god:null,godN:0,bardBoss:false,fern:false,pacts:0,debts:[],devilDmg:1,devilFortune:0,devilLife:false,devilCurses:0,collecting:null,sheep:false,house:'',gen:0,heirOf:null,feud:null,feudKills:0,realms:{}}}
 const R=id=>player.relics[id]||0;
 function recalc(){
   const old=player.d,d=derived(player.stats);callingMods(d);
   if(R('glass'))d.maxHp=Math.round(d.maxHp*.75);
   if(R('boots')){d.speed*=1.1;d.dashCd*=.6}
-  if(R('club')){d.swordDmg*=1.6;d.bowDmg*=.5}
+  if(R('club')){d.swordDmg*=1.6;d.axeDmg*=1.6;d.spearDmg*=1.6;d.bowDmg*=.5}
   if(R('comb')){d.atkSpeed*=1.3;d.speed*=1.3;d.maxHp=Math.round(d.maxHp*.8)}
   if(R('crown'))d.manaRegen*=.6;
   if(R('witch'))d.maxMana=Math.round(d.maxMana*.75);
@@ -56,9 +56,11 @@ function newGame(d=false){
 function reseed(tag){rng=daily?mulberry32(hashStr(dailyKey+'|'+tag+'|'+(seedCount++))):Math.random}
 const log=t=>runLog.push({lv:level,t});
 function loadGhost(){return lsJSON('gierka_ghost',null)}
-function saveGhost(){if(level<3)return;const rel=RELIC_IDS.filter(id=>R(id)&&!RELICS[id].boss);lsSet('gierka_ghost',{level,stats:player.stats,relics:rel,weapon:favIdx(),name:heroTitle()})}
-function favIdx(){const u=player.usage;return u[1]>u[0]&&u[1]>=u[2]?1:u[2]>u[0]&&u[2]>u[1]?2:0}
-function adaptFav(){const u=player.usage,t=u[0]+u[1]+u[2];if(t<40)return -1;const f=favIdx();return u[f]/t>.45?f:-1}
-const weaponShare=i=>{const u=player.usage,t=u[0]+u[1]+u[2];return t<20?0:u[i]/t};
+function saveGhost(){if(level<3)return;const rel=RELIC_IDS.filter(id=>R(id)&&!RELICS[id].boss);lsSet('gierka_ghost',{level,stats:player.stats,relics:rel,weapon:[0,1,2,0,0][favIdx()],name:heroTitle()})}
+// The weapon used most (spells count as magic), the one the dungeon adapts to, and the share of hits that trained a stat.
+function favIdx(){const u=player.usage;let f=0;for(let i=1;i<u.length;i++)if(u[i]>u[f])f=i;return f}
+const usageTot=()=>player.usage.reduce((a,b)=>a+b,0);
+function adaptFav(){const u=player.usage,t=usageTot();if(t<40)return -1;const f=favIdx();return u[f]/t>.45?f:-1}
+const statShare=s=>{const u=player.usage,t=usageTot();return t<20?0:u.reduce((a,n,i)=>a+(WSTAT[i]===s?n:0),0)/t};
 const domStat=()=>STATS.reduce((a,k)=>player.stats[k]>player.stats[a]?k:a,'str');
 function bossFor(n){if(n%5)return null;if(n===GATE_LEVEL)return'marzanna';if(n===5)return'boss';if(n>=10&&hunt===4)return'koschei';if(n===10)return'smok';return COUNTER[domStat()]}

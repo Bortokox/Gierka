@@ -1,13 +1,12 @@
 // What's new: once per version, a short list on the title screen for players who have played before.
 // A brand-new player gets no list (everything is new to them); the version is simply marked as seen.
 'use strict';
-const NEWS_V=9,NEWS=[
-  ['Each calling has its own weapons: the Warrior the sword, the Archer the bow, the Mage magic, each with a mastery strike every eighth hit','Każde powołanie ma własną broń: Wojownik miecz, Łucznik łuk, Mag magię, każde z mistrzowskim ciosem co ósme trafienie'],
-  ['Two new callings open once you close the gate: the Runeblade (sword and magic) and the Volkhv (bow and magic)','Dwa nowe powołania otwierają się po zamknięciu bramy: Runomistrz (miecz i magia) i Wołchw (łuk i magia)'],
-  ['Every boss has a deadly attack that marks the floor first, and a second one once wounded. Step out, or dash through','Każdy boss ma zabójczy atak, który najpierw oznacza podłogę, a ranny także drugi. Wyjdź z niego albo przemknij zrywem'],
-  ['The daily dungeon sends everyone the same calling each day, even a locked one','Loch dnia wysyła każdego dnia wszystkich z tym samym powołaniem, nawet zablokowanym'],
-  ['Close the gate with every calling: the Chronicle keeps score, and each one earns a star','Zamknij bramę każdym powołaniem: Kronika liczy wyniki, a każde zdobywa gwiazdkę'],
-  ['Dexterity makes arrows pierce sooner, crowded bullet storms run smoother, and Settings has Lighter effects for slower phones','Zręczność szybciej daje przebijające strzały, gęste burze pocisków działają płynniej, a w Ustawieniach są Lżejsze efekty dla wolniejszych telefonów']];
+const NEWS_V=10,NEWS=[
+  ['Choose a class for each run: it keeps one weapon the whole way down and casts three spells of its own with Q, E and R','Wybierz klasę na każdą wyprawę: przez całą drogę ma jedną broń i rzuca trzy własne czary klawiszami Q, E i R'],
+  ['Two new weapons and classes: the Axeman (slow, wide, heavy axe) and the Spearman (long, quick spear)','Dwie nowe bronie i klasy: Topornik (wolny, szeroki, ciężki topór) i Włócznik (długa, szybka włócznia)'],
+  ['The Warrior and the Archer learn spells too: Flame Blade, Thunder Charge, Ward of Perun; Frost Volley, Wisp Trap, Hawk Eye','Wojownik i Łucznik też uczą się czarów: Płonące ostrze, Szarża gromu, Tarcza Peruna; Mroźna salwa, Pułapka ognika, Sokole oko'],
+  ['The first spell is ready from the start, the second opens after the boss of level 5, the third after the boss of level 10','Pierwszy czar jest gotowy od początku, drugi otwiera się po bossie poziomu 5, a trzeci po bossie poziomu 10'],
+  ['The Wanderer of the old tales, with all three old weapons and combos, opens at level 10. The Mage, Runeblade and Volkhv are gone','Wędrowiec ze starych opowieści, z trzema dawnymi broniami i kombo, otwiera się na poziomie 10. Mag, Runomistrz i Wołchw odeszli']];
 function newsBox(){
   if(lsNum('gierka_news')>=NEWS_V)return'';
   if(!best&&!chron.tot.runs){lsSet('gierka_news',NEWS_V);return''}

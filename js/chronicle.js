@@ -27,10 +27,9 @@ const ACH=[
   ['call_wanderer','The old tale','Close the gate as a Wanderer'],
   ['call_warrior','Iron and bread','Close the gate as a Warrior'],
   ['call_archer','Forest eye','Close the gate as an Archer'],
-  ['call_mage','The unfinished student','Close the gate as a Mage'],
-  ['call_runeblade',"Swarog's fire",'Close the gate as a Runeblade'],
-  ['call_volkhv','Voice of the grove','Close the gate as a Volkhv'],
-  ['callings_all','Every road home','Close the gate with all six callings']
+  ['call_axeman','Timber','Close the gate as an Axeman'],
+  ['call_spearman','The long gate','Close the gate as a Spearman'],
+  ['callings_all','Every road home','Close the gate with all five callings']
 ];
 if(PL){const P={boss1:['Pierwszy z wielu','Pokonaj swojego pierwszego bossa'],jaga:['Ani draśnięcia','Pokonaj Babę Jagę, nie dając się trafić na jej poziomie'],
   nawia:['Pola umarłych','Dotrzyj do Pól Nawii, na poziom 26'],rite:['Wiosenny obrzęd','Utop kukłę Marzanny w rzece'],norite:['Zima gołymi rękami','Pokonaj Marzannę bez wiosennego obrzędu'],
@@ -40,8 +39,8 @@ if(PL){const P={boss1:['Pierwszy z wielu','Pokonaj swojego pierwszego bossa'],ja
   secrets5:['Strażnik sekretów','Odkryj 5 sekretów w jednej wyprawie'],trap10:['Traper','Zwab 10 wrogów w pułapki w jednej wyprawie'],untouched:['Nietykalny','Oczyść komnatę za poziomem 20, nie dając się trafić'],
   daily10:['Codzienny gość','Przejdź poziom 10 w lochu dnia'],gen5:['Długi ród','Dotrzyj do 5. pokolenia swojego rodu'],runs10:['Uparty','Zejdź do piwnicy 10 razy'],kills1000:['Tysiąc poległych','Zabij 1000 wrogów we wszystkich wyprawach'],
   call_wanderer:['Stara opowieść','Zamknij bramę jako Wędrowiec'],call_warrior:['Żelazo i chleb','Zamknij bramę jako Wojownik'],call_archer:['Leśne oko','Zamknij bramę jako Łucznik'],
-  call_mage:['Niedouczony uczeń','Zamknij bramę jako Mag'],call_runeblade:['Ogień Swaroga','Zamknij bramę jako Runomistrz'],call_volkhv:['Głos gaju','Zamknij bramę jako Wołchw'],
-  callings_all:['Każda droga do domu','Zamknij bramę każdym z sześciu powołań']};
+  call_axeman:['Drzewo pada','Zamknij bramę jako Topornik'],call_spearman:['Długa brama','Zamknij bramę jako Włócznik'],
+  callings_all:['Każda droga do domu','Zamknij bramę każdym z pięciu powołań']};
   for(const a of ACH)if(P[a[0]])[a[1],a[2]]=P[a[0]]}
 const ACH_BY=Object.fromEntries(ACH.map(a=>[a[0],a]));
 const loadJ=(k,d)=>lsJSON(k,d)||d,saveJ=lsSet;

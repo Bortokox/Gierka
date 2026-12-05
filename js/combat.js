@@ -34,11 +34,11 @@ function hit(e,base,kx,ky,src,pure){
   if(e.shockT>0)dmg*=1+.15*Math.max(1,R('shock'));
   if(e.type==='koschei'&&hunt===4)dmg*=1.5;
   if(p.bardBoss&&isBoss(e))dmg*=1.15;
-  if(src===0&&R('rune'))p.mana=Math.min(p.d.maxMana,p.mana+1);
+  if(src===3&&R('rune'))p.mana=Math.min(p.d.maxMana,p.mana+1);
   if(src===2&&R('rune'))dmg*=1.1;
   if(src===1&&R('quiver')&&Math.hypot(e.x-p.x,e.y-p.y)>220)dmg*=1.35;
   dmg*=feudMult(e)*eliteArmor(e,src);
-  const warded=e.type==='koschei'&&e.shieldT>0&&src!==0&&!pure;if(warded)dmg*=.2;
+  const warded=e.type==='koschei'&&e.shieldT>0&&!isMelee(src)&&!pure;if(warded)dmg*=.2;
   dmg=Math.max(1,Math.round(dmg));
   recDealt(e,dmg);practiceHit(dmg);e.hp-=dmg;e.flash=.1;e.sqT=performance.now();if(crit)freeze(.035);if(dmg>=e.maxHp*.25&&!isBoss(e))freeze(.05);const k=Math.max(1-e.kb,crit&&isBoss(e)?.3:0);if(crit&&isBoss(e))e.flash=.18;e.kvx+=kx*k;e.kvy+=ky*k;
   if(!pure){
@@ -50,7 +50,6 @@ function hit(e,base,kx,ky,src,pure){
   Sfx.play(crit?'crit':'hit');
   if(e.hp<=0)kill(e);else if(!pure)react(e);
   if(src!=null&&p.god==='perun'&&++p.godN%5===0)perunStrike(e);
-  if(src!=null)masteryHit(src);
   return crit;
 }
 const ring=(x,y,r,cs)=>effects.push({type:'boom',x,y,r,t:.35,max:.35,cs});
@@ -78,7 +77,7 @@ function kill(e){
   const p=player,famine=curse==='noheal'||saltRoom();
   if(R('vamp')&&p.hp>0&&!famine){const h=3*R('vamp');p.hp=Math.min(p.d.maxHp,p.hp+h)}
   if(R('siphon'))p.mana=Math.min(p.d.maxMana,p.mana+5*R('siphon'));
-  const st=['str','dex','mag'][e.lastSrc];if(st)gainAff(st,big?8:e.type==='brute'||e.type==='ghost'?2:1);
+  const st=WSTAT[e.lastSrc];if(st)gainAff(st,big?8:e.type==='brute'||e.type==='ghost'?2:1);
   const drops=famine?0:big?6:e.type==='brute'?(Math.random()<p.d.drop*2*(p.spite?.5:1)?1:0):(Math.random()<p.d.drop*(p.spite?.5:1)?1:0);
   // Healing herbs drop half as often as mana potions would suggest: a drop that rolls a herb is kept only half the time.
   for(let i=0;i<drops;i++){const hp=Math.random()<.55;if(hp&&Math.random()<.5)continue;pickups.push({x:e.x+rand(-20,20),y:e.y+rand(-20,20),type:hp?'hp':'mana',t:12})}
@@ -104,6 +103,7 @@ function kill(e){
 }
 function damagePlayer(dmg,from){
   const p=player;if(p.inv>0||state!=='play')return;
+  if(p.wardN>0){p.wardN--;p.inv=.5;addText(p.x,p.y-20,tr('Perun wards','Osłona Peruna'),'#9fe8ff',15);burst(p.x,p.y,'#9fe8ff',16,180,3);Sfx.play('block');return}
   if(R('shield')&&p.shieldCd<=0){p.shieldCd=8;p.inv=.5;addText(p.x,p.y-20,tr('Blocked','Blok'),'#ffe08a',15);burst(p.x,p.y,'#ffe08a',16,180,3);Sfx.play('block');return}
   if(p.wardUp){p.wardUp=false;p.inv=.6;addText(p.x,p.y-20,tr('Warded','Osłona'),'#e0b070',15);burst(p.x,p.y,'#c8a070',18,180,3);Sfx.play('block');return}
   if(Math.random()<.04*V('armor')){p.inv=.4;addText(p.x,p.y-20,tr('Armor','Pancerz'),'#c8d0e0',15);burst(p.x,p.y,'#c8d0e0',12,160,3);Sfx.play('block');return}
@@ -131,11 +131,11 @@ function attack(){
   if(combo){p.combo=-1;p.combos++;recCombo(p.weapon)}
   const rb=F('rhythm')&&p.weapon<2&&p.lastAtkW>=0&&p.lastAtkW<2&&p.lastAtkW!==p.weapon?1.3:1;p.lastAtkW=p.weapon;if(rb>1)addText(p.x,p.y-30,tr('RHYTHM','RYTM'),'#ffb347',12);
   if(p.weapon===0){
-    const range=R('club')?90:64,half=.95,blade=combo;p.swing=.18;p.cd=.42/d.atkSpeed;
-    effects.push({type:'slash',x:p.x,y:p.y,a,t:.18,max:.18,range,fire:blade});
+    const range=R('club')?90:64,half=.95,blade=combo,flame=p.buff&&p.buff.flame>0;p.swing=.18;p.cd=.42/d.atkSpeed;
+    effects.push({type:'slash',x:p.x,y:p.y,a,t:.18,max:.18,range,fire:blade||flame});
     if(blade){addText(p.x,p.y-34,tr('SPELLBLADE','ZAKLĘTE OSTRZE'),'#ff9a3c',16);Sfx.play('combohit');for(let i=-2;i<=2;i++){const aa=a+i*.4;hazards.push({x:p.x+Math.cos(aa)*56,y:p.y+Math.sin(aa)*56,r:22,t:3,max:3,tick:0})}}
     let hits=0;for(const e of enemies){const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy)||1;
-      if(dist-e.r<=range+p.r&&Math.abs(angDiff(Math.atan2(dy,dx),a))<=half+e.r/dist){hits++;const cr=hit(e,(d.swordDmg+(blade?d.spellDmg*.6:0))*rb,dx/dist*260,dy/dist*260,0);if(cr&&F('brawler')&&!e.dead){e.pinT=Math.max(e.pinT,isBoss(e)?.3:1);addText(e.x,e.y-e.r-14,tr('STUN','OGŁUSZENIE'),'#ff9a6a',12)}if(blade){e.burnT=3;e.burnDps=Math.max(e.burnDps,4+p.stats.mag*2)}if(R('anvil')&&!e.dead&&!isBoss(e))e.pinT=Math.max(e.pinT||0,.3)}}
+      if(dist-e.r<=range+p.r&&Math.abs(angDiff(Math.atan2(dy,dx),a))<=half+e.r/dist){hits++;const cr=hit(e,(d.swordDmg+(blade?d.spellDmg*.6:0))*rb*(flame?1.3:1),dx/dist*260,dy/dist*260,0);if(cr&&F('brawler')&&!e.dead){e.pinT=Math.max(e.pinT,isBoss(e)?.3:1);addText(e.x,e.y-e.r-14,tr('STUN','OGŁUSZENIE'),'#ff9a6a',12)}if((blade||flame)&&!e.dead){e.burnT=3;e.burnDps=Math.max(e.burnDps,4+p.stats.mag*2)}if(R('anvil')&&!e.dead&&!isBoss(e))e.pinT=Math.max(e.pinT||0,.3)}}
     for(const q of projs)if(q.owner==='e'){const dx=q.x-p.x,dy=q.y-p.y,dist=Math.hypot(dx,dy);
       if(dist<=range+p.r+8&&Math.abs(angDiff(Math.atan2(dy,dx),a))<=half+.2){q.dead=true;burst(q.x,q.y,'#ffe9a8',6,140,2);Sfx.play('deflect')}}
     if(secret&&secret.kind==='str'&&!secret.open&&Math.hypot(secret.x-p.x,secret.y-p.y)<range+p.r+26)trySecret();
@@ -143,19 +143,34 @@ function attack(){
     p.swingN++;if(F('spellsword')&&p.swingN%3===0)miniBlast(p.x+ca*58,p.y+sa*58,48,d.spellDmg*.6,['240,225,255','190,140,255','150,100,230']);
     if(R('wave')){projs.push({owner:'p',type:'wave',src:0,x:p.x+ca*24,y:p.y+sa*24,vx:ca*520,vy:sa*520,r:16,dmg:d.swordDmg*.5*R('wave'),pierce:Infinity,bounce:0,hitSet:new Set(),life:.55});Sfx.play('wave')}
   }else if(p.weapon===1){
-    p.cd=.5/d.atkSpeed;Sfx.play('bow');
+    const hawk=p.buff&&p.buff.hawk>0;p.cd=.5/d.atkSpeed*(hawk?.75:1);Sfx.play('bow');
     if(combo){addText(p.x,p.y-34,tr('PINNING SHOT','PRZYSZPILENIE'),'#ffd45e',16);Sfx.play('combohit')}
     p.arrowN++;const arc=F('arcanearrow')&&p.arrowN%4===0,twice=F('trick')&&rng()<.15;if(twice)addText(p.x,p.y-30,tr('TRICK SHOT','SZTUCZKA'),'#d0f080',12);
     const n=(1+2*R('split'))*(twice?2:1);
     for(let i=0;i<n;i++){const aa=a+(i-(n-1)/2)*.13,c2=Math.cos(aa),s2=Math.sin(aa);
-      projs.push({owner:'p',type:'arrow',src:1,pin:combo,x:p.x+c2*18,y:p.y+s2*18,vx:c2*660,vy:s2*660,r:4,dmg:d.bowDmg*(combo?1.5:1)*rb,arcane:arc&&i===0,pierce:d.pierce,bounce:R('ricochet'),hitSet:new Set(),life:1.5})}
-  }else{
+      projs.push({owner:'p',type:'arrow',src:1,pin:combo,x:p.x+c2*18,y:p.y+s2*18,vx:c2*660,vy:s2*660,r:4,dmg:d.bowDmg*(combo?1.5:1)*rb*(hawk?1.4:1),arcane:arc&&i===0,pierce:d.pierce+(hawk?3:0),bounce:R('ricochet'),hitSet:new Set(),life:1.5})}
+  }else if(p.weapon>=3)heavyAttack(p,d,a);
+  else{
     if(combo){detonate();}
     else if(p.mana<MANA_COST){p.cd=.3;addText(p.x,p.y-24,tr('Not enough mana','Za mało many'),'#7d9bff',13);Sfx.play('nomana');return}
     else p.mana-=MANA_COST;p.cd=.6/(1+p.stats.mag*.03);Sfx.play('cast');
     const tgt=Math.max(40,Math.hypot(mouse.x-p.x,mouse.y-p.y));
     projs.push({owner:'p',type:'orb',x:p.x+ca*18,y:p.y+sa*18,vx:ca*430,vy:sa*430,r:combo&&solo()?11:8,dmg:d.spellDmg,maxTrav:tgt,trav:0,life:3});
   }
+}
+// The axe (wide, slow and heavy) and the spear (long, quick and narrow): everything in the shape is hit.
+function heavyAttack(p,d,a){
+  const axe=p.weapon===3,rage=p.buff&&p.buff.rage>0,range=(axe?76:120)*(R('club')?1.3:1),half=axe?1.35:.3,famine=curse==='noheal'||saltRoom();
+  p.swing=axe?.24:.16;p.cd=(axe?.56:.36)/d.atkSpeed/(rage?1.4:1);
+  effects.push(axe?{type:'slash',x:p.x,y:p.y,a,t:.22,max:.22,range,half,fire:rage}:{type:'thrust',x:p.x,y:p.y,a,t:.15,max:.15,range,c:'255,255,255'});
+  let hits=0;for(const e of enemies){const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy)||1;
+    if(dist-e.r<=range+p.r&&Math.abs(angDiff(Math.atan2(dy,dx),a))<=half+e.r/dist){hits++;const kb=axe?300:200;
+      hit(e,(axe?d.axeDmg:d.spearDmg)*(rage?1.4:1),dx/dist*kb,dy/dist*kb,p.weapon);
+      if(rage&&axe&&!famine&&p.hp>0)p.hp=Math.min(d.maxHp,p.hp+2)}}
+  if(axe)for(const q of projs)if(q.owner==='e'){const dx=q.x-p.x,dy=q.y-p.y,dist=Math.hypot(dx,dy);
+    if(dist<=range+p.r+8&&Math.abs(angDiff(Math.atan2(dy,dx),a))<=half+.2){q.dead=true;burst(q.x,q.y,'#ffe9a8',6,140,2);Sfx.play('deflect')}}
+  if(secret&&secret.kind==='str'&&!secret.open&&Math.hypot(secret.x-p.x,secret.y-p.y)<range+p.r+26)trySecret();
+  Sfx.play(axe?'swing3':'swing2');if(hits){freeze(axe?.06+Math.min(3,hits-1)*.01:.03);Sfx.play('thud');shake=Math.max(shake,axe?4:2)}
 }
 function explode(x,y,mult=1,echo=false){
   const rad=player.d.spellRadius*(echo?.85:1);effects.push({type:'boom',x,y,r:rad,t:.35,max:.35,echo});burst(x,y,echo?'#c9b6ff':'#9fb4ff',26,rad*4,4);burst(x,y,'#ffffff',8,rad*2,3);shake=Math.max(shake,4);

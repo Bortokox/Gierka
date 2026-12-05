@@ -1,7 +1,7 @@
 // Rebindable keys. The game reads its default keys; a pressed key is translated to the default key of the action it is bound to.
 'use strict';
 const KEY_ACTS=[['up','KeyW','Move up','Ruch w górę'],['left','KeyA','Move left','Ruch w lewo'],['down','KeyS','Move down','Ruch w dół'],['right','KeyD','Move right','Ruch w prawo'],
-  ['dash','Space','Dash','Zryw'],['talk','KeyF','Talk and trade','Rozmowa i handel'],['prev','KeyQ','Previous weapon','Poprzednia broń'],['next','KeyE','Next weapon','Następna broń'],['pause','KeyP','Pause','Pauza']];
+  ['dash','Space','Dash','Zryw'],['talk','KeyF','Talk and trade','Rozmowa i handel'],['prev','KeyQ','Spell 1 · previous weapon','Czar 1 · poprzednia broń'],['next','KeyE','Spell 2 · next weapon','Czar 2 · następna broń'],['spell3','KeyR','Spell 3','Czar 3'],['pause','KeyP','Pause','Pauza']];
 const KEY_DEF=Object.fromEntries(KEY_ACTS.map(a=>[a[0],a[1]]));
 const keyOf=a=>(SET.keys&&SET.keys[a])||KEY_DEF[a];
 const keyLabel=c=>({Space:tr('Space','Spacja'),ShiftLeft:'L Shift',ShiftRight:'R Shift',ControlLeft:'L Ctrl',ControlRight:'R Ctrl',AltLeft:'L Alt',AltRight:'R Alt',Tab:'Tab',Backquote:'`',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',BracketLeft:'[',BracketRight:']',Backslash:'\\',Minus:'-',Equal:'='})[c]||c.replace(/^Key|^Digit|^Numpad/,'');

@@ -25,11 +25,12 @@ function botControl(){
   let mx=0,my=0;
   if(t){const dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy)||1;mouse.x=t.x;mouse.y=t.y;
     const L=los(p.x,p.y,t.x,t.y);
-    if(p.weapon===0){if(d>t.r+40){mx=dx/d;my=dy/d}else{mx=-dy/d*b.strafe*.6;my=dx/d*b.strafe*.6}mouse.down=d<t.r+80}
+    if(isMelee(p.weapon)){const reach=p.weapon===4?110:p.weapon===3?70:60;if(d>t.r+reach*.6){mx=dx/d;my=dy/d}else{mx=-dy/d*b.strafe*.6;my=dx/d*b.strafe*.6}mouse.down=d<t.r+reach+16}
     else{const want=p.weapon===2?200:240;if(!L||d>want+60){mx=dx/d;my=dy/d}else if(d<want-60){mx=-dx/d;my=-dy/d}else{mx=-dy/d*b.strafe;my=dx/d*b.strafe}mouse.down=L&&d<420;if(p.weapon===2){mouse.x=t.x;mouse.y=t.y}}
     // keep away from the crowd when ranged
-    if(p.weapon!==0)for(const e of enemies){const ex=p.x-e.x,ey=p.y-e.y,ed=Math.hypot(ex,ey)||1;if(ed<90){mx+=ex/ed*.8;my+=ey/ed*.8}}
+    if(!isMelee(p.weapon))for(const e of enemies){const ex=p.x-e.x,ey=p.y-e.y,ed=Math.hypot(ex,ey)||1;if(ed<90){mx+=ex/ed*.8;my+=ey/ed*.8}}
   }
+  if(t)botCast(p,t,bd);
   // step out of a deadly boss zone, and dash at the last moment if still inside
   for(const z of dangers){if(z.struck||z.delay>0||!inDanger(z,p.x,p.y,p.r))continue;let ex,ey;
     if(z.kind==='circle'){ex=p.x-z.x;ey=p.y-z.y}
@@ -44,6 +45,15 @@ function botControl(){
   if(Math.hypot(p.x-b.lx,p.y-b.ly)<.5&&(mx||my)){b.stuck++;if(b.stuck>20){b.strafe*=-1;b.stuck=0;mx=-my;my=mx}}else b.stuck=0;b.lx=p.x;b.ly=p.y;
   const T=.25;keys.KeyD=keys.KeyD||mx>T;keys.KeyA=keys.KeyA||mx<-T;keys.KeyS=keys.KeyS||my>T;keys.KeyW=keys.KeyW||my<-T;
   if(Math.random()<.004)b.strafe*=-1;
+}
+// A class casts a spell when it would do some good: buffs near enemies, area spells into a crowd, escapes when cornered.
+function botCast(p,t,bd){
+  const ks=spellsOf();if(!ks||!p.scd)return;
+  const near=r=>enemies.filter(e=>!e.dead&&e.type!=='cage'&&Math.hypot(e.x-p.x,e.y-p.y)<r+e.r).length,boss=enemies.some(e=>isBoss(e)&&Math.hypot(e.x-p.x,e.y-p.y)<260),L=los(p.x,p.y,t.x,t.y);
+  const shots=projs.filter(q=>q.owner==='e'&&Math.hypot(q.x-p.x,q.y-p.y)<200).length,low=p.hp<p.d.maxHp*.4;
+  const want={flame:bd<200,hawk:bd<400,rage:bd<200,charge:L&&bd<220,ward:near(150)>=2||boss||low,frost:L&&bd<420,wisp:bd<380,
+    whirl:near(118)>=2||(near(118)>=1&&boss),slam:near(170)>=3||boss&&bd<170,thrust:L&&bd<340,vault:near(60)>=2||low&&bd<120,wall:near(130)>=3||shots>=4||boss&&bd<150};
+  for(let i=0;i<3;i++){const id=ks[i],s=SPELLS[id];if(spellOpen(i)&&p.scd[i]<=0&&p.mana>=s.mana&&want[id]){mouse.x=t.x;mouse.y=t.y;p.aim=Math.atan2(t.y-p.y,t.x-p.x);castSpell(i);return}}
 }
 // Plays one run to death, the gate or maxLevel. Returns per-level stats.
 window.botRun=function(build,diffK,maxLevel=30){

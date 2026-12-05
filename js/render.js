@@ -186,10 +186,33 @@ function drawDoors(){
     const lab=cur?tr('CURSED: ','KLĄTWA: ')+CURSES[dr.curse].name.toUpperCase():tr('ONWARD','DALEJ');ctx.textAlign='center';ctx.font='700 10px Silkscreen,monospace';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(lab,x,WALL+56);ctx.fillText(lab,x,WALL+56);
   }
 }
+const WSPR=i=>[SPR.sword,SPR.bow,SPR.staff,SPR.axe,SPR.spear][i];
+// On a phone the bar moves left, clear of the spell buttons.
+// A class: its one weapon, then its three spells with their key, mana cost, cooldown, and the level a locked one opens at.
+function drawClassBar(p,d){
+  const i=p.weapon,w=WEAPONS[i],x0=touch.on?W/2-300:W/2-130,y=H-88,ks=spellsOf()||[];
+  ctx.fillStyle='#2a2d3bee';ctx.fillRect(x0,y,58,58);ctx.strokeStyle=w.c;ctx.lineWidth=3;ctx.strokeRect(x0,y,58,58);
+  if(p.cd>0){const max=[.42/d.atkSpeed,.5/d.atkSpeed,1,.56/d.atkSpeed,.36/d.atkSpeed][i];ctx.fillStyle='#0008';ctx.fillRect(x0,y,58,58*clamp(p.cd/max,0,1))}
+  ctx.save();ctx.translate(x0+29,y+30);ctx.rotate(-Math.PI/4);drawSpr(WSPR(i),0,0,i===1?1.5:i===4?1.1:1.6);ctx.restore();
+  ctx.textAlign='center';ctx.fillStyle=w.c;ctx.font='700 10px Inter,system-ui,sans-serif';ctx.fillText(w.name,x0+29,y+54);
+  const keyN=[keyLabel(keyOf('prev')),keyLabel(keyOf('next')),keyLabel(keyOf('spell3'))];
+  ks.forEach((id,k)=>{const s=SPELLS[id],x=x0+66*(k+1),open=spellOpen(k),cd=p.scd?Math.max(0,p.scd[k]):0,ready=open&&cd<=0&&p.mana>=s.mana;
+    ctx.fillStyle=open?'#14151cdd':'#0a0b10aa';ctx.fillRect(x,y,58,58);ctx.strokeStyle=ready?s.c:open?'#555':'#2a2a33';ctx.lineWidth=ready?2:1;ctx.strokeRect(x,y,58,58);
+    ctx.textAlign='center';ctx.font='700 9px Silkscreen,monospace';ctx.fillStyle=open?(ready?s.c:'#777'):'#444';
+    wrapText(s.name.toUpperCase(),54).slice(0,3).forEach((l,j,a)=>ctx.fillText(l,x+29,y+33-(a.length-1)*5+j*10));
+    ctx.font='600 11px Inter,system-ui,sans-serif';ctx.fillStyle='#888';ctx.textAlign='left';ctx.fillText(keyN[k],x+4,y+13);ctx.textAlign='right';ctx.fillStyle=p.mana>=s.mana?'#7d9bff':'#555';ctx.fillText(s.mana,x+54,y+13);
+    if(!open){ctx.textAlign='center';ctx.fillStyle='#777';ctx.font='700 9px Silkscreen,monospace';ctx.fillText(tr('LEVEL ','POZIOM ')+SPELL_AT[k],x+29,y+53)}
+    else if(cd>0){ctx.fillStyle='#000a';ctx.fillRect(x,y+58*(1-cd/s.cd),58,58*cd/s.cd);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='700 13px Silkscreen,monospace';ctx.fillText(Math.ceil(cd),x+29,y+53)}});
+  // buffs that are running, above the bar
+  const on=[['flame',p.buff&&p.buff.flame],['hawk',p.buff&&p.buff.hawk],['rage',p.buff&&p.buff.rage],['wall',p.wallT],['ward',p.wardN>0?p.wardN:0]].filter(b=>b[1]>0);
+  on.forEach(([id,t],j)=>{ctx.textAlign='left';ctx.font='700 9px Silkscreen,monospace';ctx.fillStyle=SPELLS[id].c;ctx.fillText(SPELLS[id].name.toUpperCase()+' '+(id==='ward'?'×'+t:Math.ceil(t)+'s'),x0+j*120,y-8)});
+}
 function drawWeapon(p){
-  let wa=p.aim;if(p.weapon===0&&p.swing>0)wa=p.aim+(1-p.swing/.18-.5)*1.9;
+  let wa=p.aim;if(p.weapon===0&&p.swing>0)wa=p.aim+(1-p.swing/.18-.5)*1.9;else if(p.weapon===3&&p.swing>0)wa=p.aim+(1-p.swing/.24-.5)*2.6;
   ctx.save();ctx.translate(p.x,p.y-4);ctx.rotate(wa);
   if(p.weapon===0)drawSpr(SPR.sword,p.r+16,0,3);
+  else if(p.weapon===3)drawSpr(SPR.axe,p.r+14,0,3);
+  else if(p.weapon===4)drawSpr(SPR.spear,p.r+22+(p.swing>0?Math.sin(p.swing/.16*Math.PI)*22:0),0,3);
   else if(p.weapon===1)drawSpr(SPR.bow,p.r+5,0,3);
   else drawSpr(SPR.staff,p.r+14,0,3);
   ctx.restore();
@@ -219,7 +242,7 @@ function draw(){
     drawSpr(k.type==='coin'?SPR.coin:k.type==='relic'?SPR.chest:k.type==='brelic'?SPR.bchest:k.type==='hp'?SPR.potionHp:SPR.potionMp,k.x,k.y+Math.round(bob),3)}
   for(const s of pending){const t=1-s.t/s.max,r=ETYPES[s.type].r;pixRing(s.x,s.y,r+18*(1-t),4,4,`rgba(185,166,255,${.3+t*.6})`);pix(s.x,s.y,r,4,(dx,dy,ix,iy)=>Math.hypot(dx,dy)<r&&(ix+iy)%2===0?`rgba(120,90,220,${t*.6})`:null)}
   for(const h of hazards){const a=Math.min(1,h.t/.5),fl=Math.floor(performance.now()/90);pix(h.x,h.y,h.r,4,(dx,dy,ix,iy)=>{const d=Math.hypot(dx,dy);if(d>h.r)return null;const n=(ix*7+iy*13+fl)%5;return h.poison?(n===0?`rgba(200,255,150,${a*.8})`:n<3?`rgba(110,200,60,${a*.6})`:d<h.r*.6?`rgba(60,130,40,${a*.5})`:null):n===0?`rgba(255,233,138,${a})`:n<3?`rgba(255,154,60,${a*.85})`:d<h.r*.6?`rgba(224,74,42,${a*.7})`:null})}
-  drawDangers();
+  drawDangers();drawSpells();
   drawRiver();
   drawTraps();
   drawRealm();
@@ -244,7 +267,8 @@ function draw(){
     else if(q.r>8){const s=shotSpr(q),h=s.width>>1;ctx.drawImage(s,Math.round(q.x)-h,Math.round(q.y)-h)}else{stampShot(q);shotUsed=true}
   }flushShots();
   for(const f of effects){const t=f.t/f.max;
-    if(f.type==='slash'){const rr=f.range*.85,band=6+10*t;pix(player.x,player.y,rr+band,4,(dx,dy)=>{const d=Math.hypot(dx,dy);if(d>rr+band/2||d<rr-band/2||Math.abs(angDiff(Math.atan2(dy,dx),f.a))>.95)return null;return d>rr+band/2-5?(f.fire?`rgba(255,233,138,${t})`:`rgba(255,255,255,${t})`):(f.fire?`rgba(255,120,40,${t*.9})`:`rgba(255,214,160,${t*.85})`)})}
+    if(f.type==='slash'){const rr=f.range*.85,band=6+10*t,half=f.half||.95;pix(player.x,player.y,rr+band,4,(dx,dy)=>{const d=Math.hypot(dx,dy);if(d>rr+band/2||d<rr-band/2||Math.abs(angDiff(Math.atan2(dy,dx),f.a))>half)return null;return d>rr+band/2-5?(f.fire?`rgba(255,233,138,${t})`:`rgba(255,255,255,${t})`):(f.fire?`rgba(255,120,40,${t*.9})`:`rgba(255,214,160,${t*.85})`)})}
+    else if(f.type==='thrust'){const ca=Math.cos(f.a),sa=Math.sin(f.a),w=2+5*t,len=f.range*(1.15-t*.15);pix(f.x+ca*len/2,f.y+sa*len/2,len/2+8,4,(dx,dy)=>{const along=dx*ca+dy*sa,off=Math.abs(dx*sa-dy*ca);if(Math.abs(along)>len/2||off>w)return null;return off>w-3?`rgba(${f.c},${t*.6})`:`rgba(${f.c},${t})`})}
     else if(f.type==='bolt')drawBolt(f);
     else if(f.type==='die')drawDie(f);
     else if(f.type==='zap')drawZap(f);
@@ -293,16 +317,14 @@ function drawHud(){
     ctx.fillStyle='#000b';ctx.fillRect(x,y,28,28);ctx.strokeStyle=r.c;ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,26,26);
     drawSpr(SPR.icons[id],x+14,y+14,2);
     if(R(id)>1){ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.font='700 9px Silkscreen,monospace';ctx.strokeText('x'+R(id),x+22,y+27);ctx.fillStyle='#fff';ctx.fillText('x'+R(id),x+22,y+27)}});
-  WEAPONS.forEach((w,i)=>{const x=W/2-96+i*66,y=H-88,sel=i===p.weapon,noMana=i===2&&p.mana<MANA_COST;
-    if(!canUse(i)){ctx.fillStyle='#0a0b10aa';ctx.fillRect(x,y,58,58);ctx.strokeStyle='#2a2a33';ctx.lineWidth=1;ctx.strokeRect(x,y,58,58);ctx.save();ctx.globalAlpha=.18;ctx.translate(x+29,y+30);ctx.rotate(-Math.PI/4);drawSpr([SPR.sword,SPR.bow,SPR.staff][i],0,0,i===1?1.5:1.6);ctx.restore();return}
+  if(solo())drawClassBar(p,d);else WEAPONS.slice(0,3).forEach((w,i)=>{const x=W/2-96+i*66,y=H-88,sel=i===p.weapon,noMana=i===2&&p.mana<MANA_COST;
+    if(!canUse(i)){ctx.fillStyle='#0a0b10aa';ctx.fillRect(x,y,58,58);ctx.strokeStyle='#2a2a33';ctx.lineWidth=1;ctx.strokeRect(x,y,58,58);ctx.save();ctx.globalAlpha=.18;ctx.translate(x+29,y+30);ctx.rotate(-Math.PI/4);drawSpr(WSPR(i),0,0,i===1?1.5:1.6);ctx.restore();return}
     ctx.fillStyle=sel?'#2a2d3bee':'#14151cbb';ctx.fillRect(x,y,58,58);ctx.strokeStyle=sel?w.c:'#444';ctx.lineWidth=sel?3:1;ctx.strokeRect(x,y,58,58);
-    const armed=p.combo===i&&p.comboT>0,hint=!armed&&p.comboWin>0&&p.lastHitW===p.weapon&&i===nextW(p.weapon)&&!solo();
+    const armed=p.combo===i&&p.comboT>0,hint=!armed&&p.comboWin>0&&p.lastHitW===p.weapon&&i===nextW(p.weapon);
     if(armed||hint){const pulse=Math.floor(performance.now()/120)%2;ctx.fillStyle=armed?COMBOS[i].c:'rgba(255,255,255,.7)';for(let k=0;k<58;k+=8)if((k/8+pulse)%2===0){ctx.fillRect(x+k,y-6,4,4);ctx.fillRect(x+k,y+60,4,4)}
       if(armed){ctx.textAlign='center';ctx.font='700 9px Silkscreen,monospace';ctx.fillStyle=COMBOS[i].c;ctx.fillText(COMBOS[i].name.toUpperCase(),x+29,y-10)}}
-    // one-weapon callings: a pip for each hit towards the mastery strike
-    else if(sel&&solo())for(let k=0;k<MASTERY_HITS;k++){ctx.fillStyle=k<p.mastN?w.c:'#ffffff22';ctx.fillRect(x+2+k*7,y-8,5,4)}
     if(sel&&p.cd>0){const max=i===0?.42/d.atkSpeed:i===1?.5/d.atkSpeed:.6/(1+p.stats.mag*.03);ctx.fillStyle='#0008';ctx.fillRect(x,y,58,58*clamp(p.cd/max,0,1))}
-    ctx.save();ctx.globalAlpha=noMana?.35:1;ctx.translate(x+29,y+30);ctx.rotate(-Math.PI/4);drawSpr([SPR.sword,SPR.bow,SPR.staff][i],0,0,i===1?1.5:1.6);ctx.restore();
+    ctx.save();ctx.globalAlpha=noMana?.35:1;ctx.translate(x+29,y+30);ctx.rotate(-Math.PI/4);drawSpr(WSPR(i),0,0,i===1?1.5:1.6);ctx.restore();
     ctx.textAlign='center';ctx.fillStyle=noMana?'#666':w.c;ctx.font='700 10px Inter,system-ui,sans-serif';ctx.fillText(w.name,x+29,y+54);
     ctx.fillStyle='#888';ctx.font='600 11px Inter,system-ui,sans-serif';ctx.fillText(i+1,x+29,y+14);if(i===2){ctx.textAlign='right';ctx.fillText(MANA_COST,x+54,y+14)}});
   const boss=enemies.find(isBoss);

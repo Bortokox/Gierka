@@ -136,13 +136,13 @@ test('settings are saved and colour-blind colours apply',async({go})=>{
 });
 
 // ---------------------------------------------------------------- first lesson and run summary
-test('the first lesson: walk, strike, weapons, dash, and the level waits for it',async({go})=>{
+test('the first lesson: walk, strike, a spell, dash, and the level waits for it',async({go})=>{
   const r=await go(()=>{localStorage.setItem('gierka_tutorial','0');newGame(false);setState('play');const steps=[];
     __step(200);steps.push(tut.step);__step(70,()=>{keys.KeyD=true});keys.KeyD=false;__step(70,()=>{keys.KeyA=true});keys.KeyA=false;steps.push(tut.step);const held=spawnQueue.length>0;
     const aim=()=>{const e=enemies.find(x=>x.tut&&!x.dead);mouse.down=!!e;if(e){player.x=e.x-60;player.y=e.y;mouse.x=e.x;mouse.y=e.y}};
-    __step(900,aim);steps.push(tut.step);for(const w of[1,2]){setWeapon(w);__step(400,aim)}mouse.down=false;steps.push(tut.step);dash();__step(10);steps.push(tut.step);
-    return{steps,held,done:localStorage.getItem('gierka_tutorial')}});
-  eq(r.steps,[0,1,2,3,4],'lesson steps');ok(r.held,'the wave waited');eq(r.done,'1','remembered');
+    __step(900,aim);steps.push(tut.step);const tip=document.getElementById('tip').innerText;dispatchEvent(new KeyboardEvent('keydown',{code:'KeyQ'}));__step(30,aim);mouse.down=false;steps.push(tut.step);dash();__step(10);steps.push(tut.step);
+    return{steps,held,tip,done:localStorage.getItem('gierka_tutorial')}});
+  eq(r.steps,[0,1,2,3,4],'lesson steps');ok(/Q/.test(r.tip),'a class learns its first spell');ok(r.held,'the wave waited');eq(r.done,'1','remembered');
 });
 test('the run summary counts damage, kills and levels',async({go})=>{
   const r=await go(()=>{newGame(false);setState('play');player.inv=0;player.d.dodge=0;player.stats.luk=0;
@@ -154,7 +154,7 @@ test('the run summary counts damage, kills and levels',async({go})=>{
 
 // ---------------------------------------------------------------- phones
 test('touch: controls switch on, both sticks work, buttons work',async({go,pg,ctx})=>{
-  await go(()=>{newGame(false);setState('play');player.inv=99});
+  await go(()=>{for(const k in CALL_NEED)CALL_NEED[k]=()=>true;calling='wanderer';newGame(false);setState('play');player.inv=99});
   ok(await go(()=>touch.on&&getComputedStyle(touchEl).display==='block'),'touch layer shown');
   const box=await (await pg.$('#touch')).boundingBox(),cdp=await ctx.newCDPSession(pg),tp=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts});
   const L={x:box.x+box.width*.2,y:box.y+box.height*.6,id:1},R={x:box.x+box.width*.8,y:box.y+box.height*.5,id:2};
@@ -163,6 +163,7 @@ test('touch: controls switch on, both sticks work, buttons work',async({go,pg,ct
   ok(r.dx>20,'walked right');ok(r.down,'attacking');ok(Math.abs(r.aim+90)<10,'aiming up');
   await tp('touchEnd',[R]);await pg.waitForTimeout(80);ok(await go(()=>{__step(2);return!mouse.down&&touch.mx>0}),'lifting the right thumb stops attacking only');
   await tp('touchEnd',[]);const w=await go(()=>player.weapon);await pg.tap('[data-t=swap]');ok(await go(w=>player.weapon!==w,w),'weapon button');
+  await go(()=>{calling='warrior';newGame(false);setState('play');player.inv=99;__step(2)});await pg.tap('[data-t=sp0]');ok(await go(()=>player.casts===1),'spell button');
   await pg.tap('[data-t=pause]');eq(await go(()=>state),'paused','pause button');
 },{phone:true});
 test('touch: a phone starts runs in full screen, and the corner button toggles it',async({go,pg})=>{
@@ -266,12 +267,11 @@ test('callings: picked on the title screen, each changes the hero, and the daily
   eq(w.c,'warrior','calling');eq(w.str,2,'+1 Strength');eq(w.wpn,0,'sword');ok(w.hp>w.base,'more health');eq(w.saved,'warrior','remembered');
   const h=await go(()=>{setCalling('archer');newGame(false);setState('play');const a=player.weapon;setWeapon(0);setWeapon(2);cycleWeapon(1);return{wpn:a,now:player.weapon,pierce:player.d.pierce,dex:player.stats.dex}});
   eq(h.wpn,1,'archer has the bow');eq(h.now,1,'and cannot switch away from it');eq(h.pierce,1,'arrows pierce');eq(h.dex,2,'+1 Dexterity');
-  const m=await go(()=>{setCalling('mage');newGame(false);setState('play');enemies=[];spawnQueue=[];const e=makeEnemy('grunt',player.x+80,player.y);e.hp=e.maxHp=1e6;enemies.push(e);
-    for(let i=0;i<8;i++)hit(e,10,0,0,2);return{wpn:player.weapon,armed:player.combo===2&&player.comboT>0}});
-  eq(m.wpn,2,'mage has magic');ok(m.armed,'eight hits ready the mastery strike');
-  const rb=await go(()=>{setCalling('runeblade');newGame(false);setState('play');const ws=[player.weapon];cycleWeapon(1);ws.push(player.weapon);cycleWeapon(1);ws.push(player.weapon);
-    player.lastHitW=0;player.comboWin=1;setWeapon(2);return{ws,combo:player.combo}});
-  eq(rb.ws,[0,2,0],'runeblade cycles sword and magic');eq(rb.combo,2,'sword then magic is a combo');
+  const x=await go(()=>{const out={};for(const k of['axeman','spearman']){setCalling(k);newGame(false);setState('play');cycleWeapon(1);out[k]=[player.weapon,player.stats.str,player.stats.dex,CALLS[k].spells.length]}return out});
+  eq(x.axeman,[3,2,1,3],'the axeman has the axe, +1 Strength and three spells');eq(x.spearman,[4,1,2,3],'the spearman has the spear, +1 Dexterity and three spells');
+  const rb=await go(()=>{setCalling('wanderer');newGame(false);setState('play');const ws=[player.weapon];cycleWeapon(1);ws.push(player.weapon);cycleWeapon(1);ws.push(player.weapon);
+    player.weapon=1;player.lastHitW=1;player.comboWin=1;setWeapon(2);return{ws,combo:player.combo,spells:spellsOf()}});
+  eq(rb.ws,[0,1,2],'the wanderer cycles all three weapons');eq(rb.combo,2,'bow then magic is a combo');eq(rb.spells,null,'and has no spells');
   eq(await go(()=>{newGame(true);return[player.calling===dailyCalling(),CALLS[dailyCalling()]!=null]}),[true,true],"the daily dungeon sends today's calling");
   const res=await go(()=>{setCalling('warrior');newGame(false);setState('play');saveRun();const c0=player.calling;player=newPlayer();resumeRun();return[c0,player.calling,player.stats.str]});
   eq(res,['warrior','warrior',2],'a resumed run keeps its calling');
@@ -324,21 +324,35 @@ test('the spring ending: Koschei slain, no god, no pact',async({go})=>{
   eq(r.won,'won','won');ok(/spring walked home with you/.test(r.txt),'won screen');ok(r.ach,'achievement');
 });
 
+test('classes: the axe sweeps wide, the spear reaches far, and every spell costs mana, waits its cooldown and opens with the levels',async({go})=>{
+  const r=await go(()=>{const out={};const ring=(n,d)=>{enemies=[];for(let i=0;i<n;i++){const a=i*TAU/n,e=makeEnemy('grunt',player.x+Math.cos(a)*d,player.y+Math.sin(a)*d);e.hp=e.maxHp=1e6;e.speed=0;enemies.push(e)}};
+    const hurt=()=>enemies.filter(e=>e.hp<1e6).length;
+    calling='axeman';newGame(false);setState('play');spawnQueue=[];player.x=W/2;player.y=H/2;player.aim=0;ring(8,60);heavyAttack(player,player.d,0);out.axe=hurt();
+    calling='spearman';newGame(false);setState('play');spawnQueue=[];player.x=W/2-150;player.y=H/2;enemies=[];const far=makeEnemy('grunt',player.x+125,player.y);far.hp=far.maxHp=1e6;enemies.push(far);heavyAttack(player,player.d,0);out.spear=far.hp<1e6;
+    out.locked=(()=>{const m=player.mana;castSpell(1);return player.mana===m})();
+    out.spells={};
+    for(const k of['warrior','archer','axeman','spearman']){calling=k;newGame(false);setState('play');spawnQueue=[];level=11;
+      CALLS[k].spells.forEach((id,i)=>{player.x=W/2;player.y=H/2;player.mana=999;mouse.x=player.x+150;mouse.y=player.y;player.aim=0;ring(6,90);
+        castSpell(i);__step(60);const m=player.mana;castSpell(i);
+        out.spells[id]={hit:hurt()>0,cd:player.scd[i]>0,again:player.mana===m,buff:!!(player.buff.flame>0||player.buff.hawk>0||player.buff.rage>0||player.wardN>0||player.wallT>0)}})}
+    return out});
+  ok(r.axe>=4,'the axe hits half a circle: '+r.axe);ok(r.spear,'the spear reaches far');ok(r.locked,'the second spell waits for level 6');
+  for(const[id,s]of Object.entries(r.spells)){ok(s.hit||s.buff,id+' does something');ok(s.cd&&s.again,id+' waits its cooldown')}
+});
 // ---------------------------------------------------------------- Book pages, save codes, calling unlocks and relics
 test('callings unlock with milestones, and each calling has a relic only it can find',async({go})=>{
-  const r=await go(()=>{const locked=[...document.querySelectorAll('[data-call]')].filter(b=>b.disabled).map(b=>b.dataset.call);setCalling('mage');const still=calling;
-    best=12;chron.tot.kills=350;setState('title');const after=[...document.querySelectorAll('[data-call]')].filter(b=>b.disabled).map(b=>b.dataset.call);
-    setCalling('archer');newGame(false);const pool=relicPool();const after2=(localStorage.setItem('gierka_sealed','1'),setState('title'),[...document.querySelectorAll('[data-call]')].filter(b=>b.disabled).map(b=>b.dataset.call));
-    return{locked,still,after,after2,cal:player.calling,hasQ:pool.includes('quiver'),hasA:pool.includes('anvil'),wave:pool.includes('wave'),split:pool.includes('split')}});
-  eq(r.locked,['warrior','archer','mage','runeblade','volkhv'],'all locked at first');eq(r.still,'wanderer','a locked calling cannot be picked');eq(r.after,['runeblade','volkhv'],'milestones open them');
-  eq(r.after2,[],'closing the gate opens the mixed callings');
+  const r=await go(()=>{const locked=[...document.querySelectorAll('[data-call]')].filter(b=>b.disabled).map(b=>b.dataset.call);setCalling('wanderer');const still=calling;
+    best=12;setState('title');const after=[...document.querySelectorAll('[data-call]')].filter(b=>b.disabled).map(b=>b.dataset.call);
+    setCalling('archer');newGame(false);const pool=relicPool();
+    return{locked,still,after,cal:player.calling,hasQ:pool.includes('quiver'),hasA:pool.includes('anvil'),wave:pool.includes('wave'),split:pool.includes('split')}});
+  eq(r.locked,['wanderer'],'only the Wanderer is locked at first');eq(r.still,'warrior','a locked calling cannot be picked');eq(r.after,[],'level 10 opens the Wanderer');
   eq(r.cal,'archer','archer');ok(r.hasQ&&!r.hasA,'only the archer relic is offered');ok(r.split&&!r.wave,'no sword relics for an archer');
   const q=await go(()=>{setState('play');enemies=[];player.relics.quiver=1;player.d.crit=0;const mk=d=>{const e=makeEnemy('grunt',player.x+d,player.y);e.hp=e.maxHp=1e6;enemies.push(e);return e};
     const n=mk(60),f=mk(400);let a=0,b=0;for(let i=0;i<20;i++){n.hp=f.hp=1e6;hit(n,100,0,0,1);hit(f,100,0,0,1);a+=1e6-n.hp;b+=1e6-f.hp}return b/a});
   ok(q>1.25,'the quiver hits far enemies harder: '+q);
 });
 test('the Book has pages for the callings, the feasts and the spring ending, with hints while locked',async({go})=>{
-  const r=await go(()=>{for(const k in CALL_NEED)CALL_NEED[k]=()=>true;setCalling('archer');newGame(false);openBook();const t=overlay.innerText;return{hunter:!!book.c_archer,seer:!!book.c_mage,t}});
+  const r=await go(()=>{for(const k in CALL_NEED)CALL_NEED[k]=()=>true;setCalling('archer');newGame(false);openBook();const t=overlay.innerText;return{hunter:!!book.c_archer,seer:!!book.c_axeman,t}});
   ok(r.hunter&&!r.seer,'a calling page fills in when the calling is played');ok(/Ways and feasts/.test(r.t)&&/no devil holding your name/.test(r.t),'section and the spring hint');
 });
 test('save codes: copy, wipe, paste back, and a broken code is refused',async({go})=>{
@@ -413,15 +427,15 @@ test('many enemy shots are drawn in one go, and the count is capped',async({go})
 
 test('callings in the records: the Chronicle by calling, a star for each calling that closed the gate, the daily calling, What\'s new and Lighter effects',async({go,pg})=>{
   const r=await go(()=>{for(const k in CALL_NEED)CALL_NEED[k]=()=>true;const out={};
-    calling='archer';newGame(false);setState('play');level=31;chronRecord(true);out.star=callWon('archer');out.other=callWon('mage');out.ach=!!ach.call_archer;
+    calling='archer';newGame(false);setState('play');level=31;chronRecord(true);out.star=callWon('archer');out.other=callWon('axeman');out.ach=!!ach.call_archer;
     for(const k of Object.keys(CALLS))if(k!=='archer'){calling=k;newGame(false);level=31;chronRecord(true)}out.all=!!ach.callings_all;
-    calling='mage';newGame(false);level=7;chronRecord(false);out.mage=chron.tot.calls.mage;out.lastCall=chron.runs[0].call;
+    calling='axeman';newGame(false);level=7;chronRecord(false);out.mage=chron.tot.calls.axeman;out.lastCall=chron.runs[0].call;
     openChronicle();out.chron=overlay.textContent.includes('By calling')&&overlay.innerHTML.includes('Archer ★');
     setState('title');out.btn=overlay.querySelector('[data-call=archer]').textContent.includes('★');out.daily=overlay.querySelector('[data-act=daily]').textContent.includes(CALLS[dailyCalling()].name);
-    out.days=new Set(['2026-01-01','2026-01-02','2026-01-03','2026-01-04','2026-01-05','2026-01-06','2026-01-07','2026-01-08'].map(d=>Object.keys(CALLS)[hashStr('call'+d)%6])).size;
+    out.days=new Set(['2026-01-01','2026-01-02','2026-01-03','2026-01-04','2026-01-05','2026-01-06','2026-01-07','2026-01-08'].map(d=>Object.keys(CALLS)[hashStr('call'+d)%5])).size;
     return out});
-  ok(r.star&&!r.other&&r.ach,'closing the gate as an Archer earns its star and achievement');ok(r.all,'all six earn Every road home');
-  eq([r.mage.runs,r.mage.wins,r.mage.best],[2,1,31],'the Chronicle counts runs, gates and best level per calling');eq(r.lastCall,'mage','each run remembers its calling');
+  ok(r.star&&!r.other&&r.ach,'closing the gate as an Archer earns its star and achievement');ok(r.all,'all five earn Every road home');
+  eq([r.mage.runs,r.mage.wins,r.mage.best],[2,1,31],'the Chronicle counts runs, gates and best level per calling');eq(r.lastCall,'axeman','each run remembers its calling');
   ok(r.chron,'the Chronicle has a By calling table with stars');ok(r.btn,'the title button shows the star');ok(r.daily,"the daily button names today's calling");ok(r.days>=3,'the daily calling changes from day to day: '+r.days);
   // What's new: only for players who have played before, once
   const n=await go(()=>{lsDel('gierka_news');setState('title');const shown=!!overlay.querySelector('.news');overlay.querySelector('[data-news]').click();return{shown,after:!!overlay.querySelector('.news'),v:lsNum('gierka_news')===NEWS_V}});

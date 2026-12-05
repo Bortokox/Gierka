@@ -4,7 +4,9 @@ const STATS=['str','dex','mag','luk'];
 const SI={str:{name:tr('Strength','Siła'),short:tr('STR','SIŁ'),c:'#ff6b5e'},dex:{name:tr('Dexterity','Zręczność'),short:tr('DEX','ZRĘ'),c:'#6be07a'},mag:{name:tr('Magic','Magia'),short:'MAG',c:'#7d9bff'},luk:{name:tr('Luck','Szczęście'),short:tr('LCK','SZC'),c:'#ffd45e'}};
 // gen: the stat's name after 'do' in Polish (+1 do Siły); the plain name in English.
 for(const[k,g]of[['str','Siły'],['dex','Zręczności'],['mag','Magii'],['luk','Szczęścia']])SI[k].gen=PL?g:SI[k].name;
-const WEAPONS=[{name:tr('Sword','Miecz'),c:'#ff6b5e'},{name:tr('Bow','Łuk'),c:'#6be07a'},{name:tr('Arcane','Czar'),c:'#7d9bff'}];
+const WEAPONS=[{name:tr('Sword','Miecz'),c:'#ff6b5e'},{name:tr('Bow','Łuk'),c:'#6be07a'},{name:tr('Arcane','Czar'),c:'#7d9bff'},{name:tr('Axe','Topór'),c:'#e0a060'},{name:tr('Spear','Włócznia'),c:'#c8d8ff'}];
+// The stat each weapon grows with and trains; melee weapons break wards and armour.
+const WSTAT=['str','dex','mag','str','dex'],isMelee=i=>i===0||i===3||i===4;
 const MANA_COST=20;
 const ETYPES={
   grunt:{hp:32,speed:95,r:14,dmg:12,c:'#6fa89a'},
@@ -61,7 +63,8 @@ const BUILD={smith:{name:tr('Smithy','Kuźnia'),c:'#ff6b5e',cost:[20,45,80],desc
   library:{name:tr('Library','Biblioteka'),c:'#7ec8ff',cost:[40,90],desc:l=>tr(`start each run with +${l} to a stat of your choice`,`każda wyprawa zaczyna się od +${l} do wybranej cechy`)},
   altar:{name:tr("Ancestors' Altar",'Ołtarz przodków'),c:'#e08cff',cost:[50,120],desc:l=>l>1?tr('start each run with a relic: choose one of three','każda wyprawa zaczyna się od relikwii: wybierz jedną z trzech'):tr('start each run with a random relic','każda wyprawa zaczyna się od losowej relikwii')}};
 // the dungeon adapts to your favourite weapon
-const ADAPT=[{archer:2.2,swarm:1.4,txt:tr('your sword: more Strzygi keep their distance','twój miecz: więcej Strzyg trzyma się z daleka')},{swarm:2,brute:1.6,txt:tr('your bow: more wisps and Leshy','twój łuk: więcej ogników i Leszych')},{archer:1.6,brute:1.8,txt:tr('your magic: more Leshy and Strzygi','twoją magię: więcej Leszych i Strzyg')}];
+const ADAPT=[{archer:2.2,swarm:1.4,txt:tr('your sword: more Strzygi keep their distance','twój miecz: więcej Strzyg trzyma się z daleka')},{swarm:2,brute:1.6,txt:tr('your bow: more wisps and Leshy','twój łuk: więcej ogników i Leszych')},{archer:1.6,brute:1.8,txt:tr('your magic: more Leshy and Strzygi','twoją magię: więcej Leszych i Strzyg')},
+  {archer:2.2,swarm:1.4,txt:tr('your axe: more Strzygi keep their distance','twój topór: więcej Strzyg trzyma się z daleka')},{archer:1.8,swarm:1.6,txt:tr('your spear: more Strzygi and wisps','twoją włócznię: więcej Strzyg i ogników')}];
 // Combos: hit an enemy, then switch to the NEXT weapon (Sword → Bow → Arcane → Sword) within the window
 const COMBO_WINDOW=1.2,COMBO_ARMED=2.5;
 const COMBOS=[{name:tr('Spellblade','Zaklęte ostrze'),c:'#ff9a3c',desc:tr('Arcane, then Sword: a burning swing that leaves fire on the ground','Czar, potem Miecz: płonące cięcie, które zostawia ogień na ziemi')},
@@ -69,7 +72,7 @@ const COMBOS=[{name:tr('Spellblade','Zaklęte ostrze'),c:'#ff9a3c',desc:tr('Arca
   {name:tr('Detonation','Detonacja'),c:'#9fb4ff',desc:tr('Bow, then Arcane: a free cast that blows up every arrow stuck in enemies','Łuk, potem Czar: darmowy czar, który wysadza każdą strzałę tkwiącą we wrogach')}];
 
 function derived(s){return{
-  maxHp:80+s.str*12, swordDmg:12+s.str*5,
+  maxHp:80+s.str*12, swordDmg:12+s.str*5, axeDmg:24+s.str*9, spearDmg:12+s.dex*4.5+s.str*2,
   bowDmg:7+s.dex*3.5, atkSpeed:1+s.dex*.05, speed:170+s.dex*7, pierce:Math.floor(s.dex/3),
   spellDmg:14+s.mag*5, spellRadius:55+s.mag*4, maxMana:40+s.mag*12, manaRegen:5+s.mag*1.5,
   crit:Math.min(.6,.05+s.luk*.03), dodge:Math.min(.35,s.luk*.02),
@@ -105,12 +108,12 @@ const RELICS={
   // calling relics: only a hero of that calling finds them
   anvil:{name:"Smith's Anvil",g:'SA',c:'#ff8a6a',max:1,call:'warrior',desc:()=>'+15% sword damage, and sword hits stagger ordinary enemies for a moment. Warriors only.'},
   quiver:{name:"Leshy's Quiver",g:'LQ',c:'#9df59d',max:1,call:'archer',desc:()=>'Arrows deal 35% more damage to enemies far away. Archers only.'},
-  mortar:{name:"Herbalist's Mortar",g:'HM',c:'#7d9bff',max:1,call:'mage',desc:()=>'Healing herbs also fill your mana, and magic kills sometimes leave a herb. Mages only.'},
-  wax:{name:"Volkhv's Wax",g:'VW',c:'#c8a0ff',max:1,call:'volkhv',desc:()=>'Cleared rooms give 2 fortune instead of 1, and you dodge 5% more often. Volkhvs only.'},
-  rune:{name:'Runestone of Swarog',g:'RS',c:'#ff9a3c',max:1,call:'runeblade',desc:()=>'Sword hits restore 1 mana, and arcane blasts deal 10% more damage. Runeblades only.'},
+  mortar:{name:"Herbalist's Mortar",g:'HM',c:'#7d9bff',max:1,call:'spearman',desc:()=>'Healing herbs also fill your mana, and spell kills sometimes leave a herb. Spearmen only.'},
+  wax:{name:"Volkhv's Wax",g:'VW',c:'#c8a0ff',max:1,call:'wanderer',desc:()=>'Cleared rooms give 2 fortune instead of 1, and you dodge 5% more often. Wanderers only.'},
+  rune:{name:'Runestone of Swarog',g:'RS',c:'#ff9a3c',max:1,call:'axeman',desc:()=>'Axe hits restore 1 mana, and spells deal 10% more damage. Axemen only.'},
   // boss relics: dropped by bosses, strong, each with a drawback
   witch:{name:"Witch's Brew",g:'WB',c:'#9dff6a',max:1,boss:true,desc:()=>'Arcane blasts leave a poison cloud for 3 seconds. Drawback: 25% less max mana.'},
-  club:{name:"Giant's Club",g:'GC',c:'#c8a878',max:1,boss:true,desc:()=>'+60% sword damage and 40% more sword reach. Drawback: 50% less bow damage.'},
+  club:{name:"Giant's Club",g:'GC',c:'#c8a878',max:1,boss:true,desc:()=>'+60% damage with the sword, axe and spear, and they reach further. Drawback: 50% less bow damage.'},
   comb:{name:"Rusałka's Comb",g:'RC',c:'#6fd0e0',max:1,boss:true,desc:()=>'+30% attack and move speed. Drawback: 20% less max HP.'},
   crown:{name:'Deathless Crown',g:'DC',c:'#d2aaff',max:1,boss:true,desc:()=>'Half of every hit drains your mana instead of your HP, at 2 mana per point. Drawback: 40% slower mana regen.'},
   eye:{name:'Eye of Licho',g:'EL',c:'#b06ad8',max:1,boss:true,desc:()=>'+25% crit chance. Drawback: 12% of your hits miss.'}
@@ -119,9 +122,9 @@ const RELICS={
 if(PL)for(const[id,name,desc]of[
   ['anvil','Kowadło kowala',()=>'+15% obrażeń od miecza, a cięcia na chwilę ogłuszają zwykłych wrogów. Tylko dla wojowników.'],
   ['quiver','Kołczan Leszego',()=>'Strzały zadają o 35% więcej obrażeń dalekim wrogom. Tylko dla łuczników.'],
-  ['mortar','Moździerz zielarza',()=>'Lecznicze zioła napełniają też manę, a zabójstwa magią czasem zostawiają zioło. Tylko dla magów.'],
-  ['wax','Wosk wołchwa',()=>'Oczyszczone komnaty dają 2 fortuny zamiast 1, a unikasz o 5% częściej. Tylko dla wołchwów.'],
-  ['rune','Kamień runiczny Swaroga',()=>'Trafienia mieczem przywracają 1 many, a wybuchy czaru zadają o 10% więcej obrażeń. Tylko dla runomistrzów.'],
+  ['mortar','Moździerz zielarza',()=>'Lecznicze zioła napełniają też manę, a zabójstwa czarami czasem zostawiają zioło. Tylko dla włóczników.'],
+  ['wax','Wosk wołchwa',()=>'Oczyszczone komnaty dają 2 fortuny zamiast 1, a unikasz o 5% częściej. Tylko dla wędrowców.'],
+  ['rune','Kamień runiczny Swaroga',()=>'Trafienia toporem przywracają 1 many, a czary zadają o 10% więcej obrażeń. Tylko dla toporników.'],
   ['split','Strzały Trzygłowa',n=>`Każdy strzał z łuku wypuszcza ${1+2*n} strzał wachlarzem.`],
   ['ricochet','Lotki kruka',n=>`Strzały po trafieniu odbijają się do ${n} ${plN(n,'kolejnego wroga','kolejnych wrogów','kolejnych wrogów')}.`],
   ['wave','Ostrze Dadźboga',n=>`Cięcia miecza wypuszczają przebijającą falę, która zadaje ${50*n}% obrażeń miecza.`],
@@ -139,7 +142,7 @@ if(PL)for(const[id,name,desc]of[
   ['phoenix','Pióro Żar-ptaka',()=>'Raz na wyprawę zamiast śmierci wstajesz z 50% zdrowia.'],
   ['shock','Iskra Peruna',n=>`Trafienia porażają wrogów na 2 sekundy. Porażeni wrogowie otrzymują o ${15*n}% więcej obrażeń.`],
   ['witch','Wywar wiedźmy',()=>'Wybuchy czaru zostawiają trującą chmurę na 3 sekundy. Wada: o 25% mniej maks. many.'],
-  ['club','Maczuga Olbrzyma',()=>'+60% obrażeń miecza i 40% większy zasięg miecza. Wada: o 50% mniejsze obrażenia łuku.'],
+  ['club','Maczuga Olbrzyma',()=>'+60% obrażeń miecza, topora i włóczni, które sięgają też dalej. Wada: o 50% mniejsze obrażenia łuku.'],
   ['comb','Grzebień Rusałki',()=>'+30% szybkości ataku i ruchu. Wada: o 20% mniej maks. zdrowia.'],
   ['crown','Korona Nieśmiertelnego',()=>'Połowę każdego ciosu przyjmuje mana zamiast zdrowia, 2 many za punkt. Wada: mana odnawia się o 40% wolniej.'],
   ['eye','Oko Licha',()=>'+25% szansy na trafienie krytyczne. Wada: 12% twoich ciosów chybia.']

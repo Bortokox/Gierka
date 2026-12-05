@@ -66,7 +66,7 @@ function startLevel(){
   if(!levelBoss&&level>=2&&rng()<.5){let k=STATS[randi(0,3)];if(k==='mag'&&!obstacles.length)k='luk';secret=makeSecret(k)}
   realmSetup();genTraps();buildGrid();renderFloor();
   player.x=W/2;player.y=H/2;player.cd=.3;player.inv=1;roomFade=1;bossCard=null;
-  enemies=[];projs=[];effects=[];pickups=[];particles=[];texts=[];pending=[];delayed=[];blasts=[];doors=null;merchant=null;
+  enemies=[];projs=[];effects=[];pickups=[];particles=[];texts=[];pending=[];delayed=[];blasts=[];wisps=[];doors=null;merchant=null;
   spawnQueue=buildWave(level);spawnTimer=1;tutStart();cleared=false;clearTimer=0;shake=0;flowTimer=0;player.dashT=0;
   hazards=[];dangers=[];player.combo=-1;player.comboWin=0;
   offer={cursed:level>=2&&(level+1)%5!==0&&rng()<.4?CURSE_IDS[randi(0,CURSE_IDS.length-1)]:null,merchant:level>=2&&!levelBoss&&rng()<.3};
@@ -78,7 +78,7 @@ function startLevel(){
   if(levelBoss)subs.push(tr('Level ','Poziom ')+level+' · '+BOSS_INFO[levelBoss]);
   else if(level%5===1)subs.push(floorName());
   if(curse){banner.text=tr('Cursed: ','Klątwa: ')+CURSES[curse].name;subs.push(CURSES[curse].desc[0].toUpperCase()+CURSES[curse].desc.slice(1));Sfx.play('curse')}
-  if(adapt>=0&&adapt!==lastAdapt){subs.push(tr('The dungeon learns ','Loch poznaje ')+ADAPT[adapt].txt);log(tr('The dungeon adapted to your '+WEAPONS[adapt].name.toLowerCase(),'Loch dostosował się do twojego '+['miecza','łuku','czaru'][adapt]));lastAdapt=adapt}
+  if(adapt>=0&&adapt!==lastAdapt){subs.push(tr('The dungeon learns ','Loch poznaje ')+ADAPT[adapt].txt);log(tr('The dungeon adapted to your '+WEAPONS[adapt].name.toLowerCase(),'Loch dostosował się do '+['twojego miecza','twojego łuku','twojego czaru','twojego topora','twojej włóczni'][adapt]));lastAdapt=adapt}
   if(player.mimicDebt){player.mimicDebt=false;spawnQueue.unshift('mimic');subs.push(tr('A mimic followed you from the relic chamber','Mimik poszedł za tobą z komnaty relikwii'));Sfx.play('mimic')}
   if(level===ghostLevel&&ghostRec){spawnQueue.unshift('ghost');subs.push(tr(`The ghost of ${ghostRec.name||'a fallen hero'} haunts this room`,`W tej komnacie straszy duch: ${ghostRec.name||'poległy bohater'}`));Sfx.play('ghost')}
   if(!levelBoss&&hunt<3){const h=HUNT[hunt];if(level>=h.min&&(rng()<.45||level>=h.max||level%5===4)){spawnQueue.unshift(h.type);subs.push(h.sub)}}
@@ -103,7 +103,7 @@ function makeEnemy(type,x,y){
   if(type==='kiki'){o.escT=16;o.hp=o.maxHp=KIKI_HITS;kikiSteal()}
   if(BOSSES.has(type)&&player.doom){o.hp=o.maxHp=o.hp*1.4}
   if(type==='ghost'&&ghostRec)o.gs=heroSprite(ghostRec.stats,true);
-  if(type==='ghost'&&ghostRec){const g=ghostRec.stats,sum=g.str+g.dex+g.mag+g.luk;o.gw=ghostRec.weapon|0;o.hp=o.maxHp=o.hp*(1+sum/16);o.dmg*=1+sum/40}
+  if(type==='ghost'&&ghostRec){const g=ghostRec.stats,sum=g.str+g.dex+g.mag+g.luk;o.gw=[0,1,2,0,0][ghostRec.weapon|0]|0;o.hp=o.maxHp=o.hp*(1+sum/16);o.dmg*=1+sum/40}
   realmEnemy(o);storyEnemy(o);bookSee(type);
   return o;
 }

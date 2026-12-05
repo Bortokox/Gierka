@@ -3,12 +3,12 @@
 'use strict';
 const ELITES={
   swift:{name:'Swift',c:'#c8f7ff',desc:'moves much faster'},
-  armored:{name:'Armored',c:'#d8dce8',desc:'takes half damage from the bow and magic; the sword cracks it'},
+  armored:{name:'Armored',c:'#d8dce8',desc:'takes half damage from the bow and magic; the sword, axe and spear crack it'},
   splitting:{name:'Splitting',c:'#7af0c8',desc:'bursts into three wisps when it dies'},
   frost:{name:'Frost-touched',c:'#9fe8ff',desc:'chills and slows you while you stand close'},
   vengeful:{name:'Vengeful',c:'#ff7a6b',desc:'fires a ring of bolts when it dies'}
 };
-if(PL)for(const[k,name,desc]of[['swift','Chyży','porusza się dużo szybciej'],['armored','Opancerzony','otrzymuje połowę obrażeń od łuku i magii; miecz kruszy jego pancerz'],
+if(PL)for(const[k,name,desc]of[['swift','Chyży','porusza się dużo szybciej'],['armored','Opancerzony','otrzymuje połowę obrażeń od łuku i magii; miecz, topór i włócznia kruszą jego pancerz'],
   ['splitting','Dzielący się','po śmierci rozpada się na trzy ogniki'],['frost','Mroźny','mrozi i spowalnia cię, gdy stoisz blisko'],['vengeful','Mściwy','po śmierci wystrzeliwuje krąg pocisków']])Object.assign(ELITES[k],{name,desc});
 const ELITE_IDS=Object.keys(ELITES),ELITE_TYPES=new Set(['grunt','archer','brute','upior','hatch']);
 const ELITE_FROM=8,FROST_R=70;
@@ -29,8 +29,8 @@ function maybeElite(e){
 function updateElites(dt){
   const p=player;for(const e of enemies)if(e.elite==='frost'&&!e.dead&&Math.hypot(p.x-e.x,p.y-e.y)<e.r+FROST_R+p.r)p.chillT=Math.max(p.chillT,.3);
 }
-// Armored elites shrug off half of every hit that is not from the sword.
-const eliteArmor=(e,src)=>e.elite==='armored'&&src!==0?.5:1;
+// Armored elites shrug off half of every hit that is not from a melee weapon.
+const eliteArmor=(e,src)=>e.elite==='armored'&&!isMelee(src)?.5:1;
 function eliteDeath(e){
   if(!e.elite)return;const t=ELITES[e.elite];
   if(e.elite==='splitting')for(let i=0;i<3;i++){const a=i*TAU/3;pending.push({x:clamp(e.x+Math.cos(a)*24,WALL+12,W-WALL-12),y:clamp(e.y+Math.sin(a)*24,WALL+12,H-WALL-12),type:'swarm',t:.2,max:.2})}

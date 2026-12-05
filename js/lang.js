@@ -20,5 +20,5 @@ if(PL){
   q('header h1').textContent='Brama Nawii';
   q('header .hdr p').textContent='Zejdź pod wioskę i zamknij bramę umarłych. Jedno życie.';
   q('#full').textContent='Pełny ekran';q('#fsc').setAttribute('aria-label','Pełny ekran');q('#fsc').title='Pełny ekran';
-  q('footer').textContent='WASD ruch · mysz celuje · przytrzymaj lewy przycisk, by atakować · 1 2 3 / Q E / kółko zmienia broń · kombo: traf, potem zmień na następną broń · Spacja zryw · F rozmowa lub handel · M dźwięk · N muzyka · P lub Esc pauza';
+  q('footer').textContent='WASD ruch · mysz celuje · przytrzymaj lewy przycisk, by atakować · Q E R czary · Wędrowiec: 1 2 3 / Q E / kółko zmienia broń · Spacja zryw · F rozmowa lub handel · M dźwięk · N muzyka · P lub Esc pauza';
 }

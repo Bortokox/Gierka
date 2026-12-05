@@ -10,9 +10,10 @@ addEventListener('keydown',ev=>{
   const e=remapEv(ev);keys[e.code]=true;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
   if(state==='play'){
-    if(e.code==='Digit1'||e.code==='Digit2'||e.code==='Digit3')setWeapon(+e.code.slice(5)-1);
-    if(e.code==='KeyQ')cycleWeapon(-1);
-    if(e.code==='KeyE')cycleWeapon(1);
+    // a class casts its spells with Q E R (or 1 2 3); the Wanderer switches weapons
+    const sp=['KeyQ','KeyE','KeyR'].indexOf(e.code),dg=['Digit1','Digit2','Digit3'].indexOf(e.code);
+    if(solo()){if(sp>=0&&!e.repeat)castSpell(sp);else if(dg>=0)castSpell(dg)}
+    else{if(dg>=0)setWeapon(dg);if(e.code==='KeyQ')cycleWeapon(-1);if(e.code==='KeyE')cycleWeapon(1)}
     if(e.code==='Space')dash();
     if(e.code==='KeyF'&&npcNear())talkNpc();
     else if(e.code==='KeyF'&&merchant&&Math.hypot(player.x-merchant.x,player.y-merchant.y)<70)openShop();

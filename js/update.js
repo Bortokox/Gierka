@@ -11,6 +11,7 @@ function update(dt){
   resolve(p);
   p.aim=Math.atan2(mouse.y-p.y,mouse.x-p.x);p.cd-=dt;p.inv-=dt;p.swing-=dt;p.dashCd-=dt;p.shieldCd-=dt;p.comboWin-=dt;p.comboT-=dt;p.jinxT-=dt;p.chillT-=dt;
   if(secret){secret.hintT-=dt;if(secret.open)secret.fade-=dt*1.6;else if(secret.kind==='luk'&&Math.hypot(p.x-secret.x,p.y-secret.y)<34)trySecret()}if(p.combo>=0&&p.comboT<=0)p.combo=-1;p.mana=Math.min(d.maxMana,p.mana+d.manaRegen*dt);
+  spellTick(dt);
   if(mouse.down&&p.cd<=0&&!cleared)attack();
   for(const h of hazards){h.t-=dt;h.tick-=dt;if(h.tick<=0){h.tick=.4;for(const e of enemies)if(!e.dead&&Math.hypot(e.x-h.x,e.y-h.y)<h.r+e.r)burnTick(e,(h.poison?4+level*.6:3)+p.stats.mag*1.5,h.poison?'#9dff6a':null)}}
   hazards=hazards.filter(h=>h.t>0);

@@ -1,7 +1,7 @@
 // Touch controls for phones and tablets. They switch on by themselves on a phone or tablet, or the first time the
 // screen is touched, and Settings can force them on or off.
 // Left thumb: a floating stick to walk. Right thumb: hold to attack the nearest enemy, or drag to aim.
-// Buttons: dash, next weapon, talk (only near someone to talk or trade with) and pause.
+// Buttons: dash, next weapon (the Wanderer) or three spells (a class), talk (only near someone to talk or trade with) and pause.
 'use strict';
 const touch={on:false,mx:0,my:0,move:null,aim:null,held:false};
 const touchEl=document.getElementById('touch');
@@ -9,6 +9,7 @@ touchEl.innerHTML=`<div class="stick" data-s="move"><i></i></div><div class="sti
   <button type="button" data-t="pause" aria-label="${tr('Pause','Pauza')}">II</button>
   <button type="button" data-t="full" aria-label="${tr('Full screen','Pełny ekran')}">⛶</button>
   <button type="button" data-t="swap" aria-label="${tr('Next weapon','Następna broń')}"><span></span></button>
+  <button type="button" data-t="sp0" hidden><span></span></button><button type="button" data-t="sp1" hidden><span></span></button><button type="button" data-t="sp2" hidden><span></span></button>
   <button type="button" data-t="dash">${tr('Dash','Zryw')}</button>
   <button type="button" data-t="talk" hidden>${tr('Talk','Mów')}</button>`;
 const STICK_R=52,DEAD=10;
@@ -53,7 +54,7 @@ function stickInput(){
 touchEl.addEventListener('pointerdown',e=>{
   const b=e.target.closest('[data-t]');if(!b)return;e.preventDefault();e.stopPropagation();touchOn();
   const t=b.dataset.t;if(state!=='play')return;
-  if(t==='full')return toggleFull();if(t==='dash')dash();else if(t==='swap')cycleWeapon(1);else if(t==='pause')setState('paused');
+  if(t==='full')return toggleFull();if(t==='dash')dash();else if(t==='swap')cycleWeapon(1);else if(t[0]==='s'&&t[1]==='p')castSpell(+t[2]);else if(t==='pause')setState('paused');
   else if(t==='talk'){if(npcNear())talkNpc();else if(merchantNear())openShop()}
 });
 const merchantNear=()=>merchant&&Math.hypot(player.x-merchant.x,player.y-merchant.y)<70;
@@ -68,14 +69,18 @@ function touchTick(){
     if(e){mouse.x=e.x;mouse.y=e.y;mouse.down=true;touch.held=true}else if(touch.held){touch.held=false;mouse.down=false}}
   else if(touch.held){touch.held=false;mouse.down=false}
   const talk=touchEl.querySelector('[data-t="talk"]'),near=!!(npcNear()||merchantNear());if(talk.hidden===near)talk.hidden=!near;
-  const sw=touchEl.querySelector('[data-t="swap"] span'),nx=WEAPONS[(()=>{let i=nextW(p.weapon);if(i===p.stolen)i=nextW(i);return i})()];
-  if(sw.textContent!==nx.name){sw.textContent=nx.name;sw.parentNode.style.setProperty('--c',nx.c)}
+  const cls=solo(),swb=touchEl.querySelector('[data-t="swap"]');if(swb.hidden!==cls)swb.hidden=cls;
+  if(!cls){const sw=swb.firstChild,nx=WEAPONS[(()=>{let i=nextW(p.weapon);if(i===p.stolen)i=nextW(i);return i})()];
+    if(sw.textContent!==nx.name){sw.textContent=nx.name;swb.style.setProperty('--c',nx.c)}}
+  const ks=spellsOf()||[];for(let k=0;k<3;k++){const b=touchEl.querySelector(`[data-t="sp${k}"]`),id=ks[k];if(b.hidden===!!id)b.hidden=!id;if(!id)continue;
+    const s=SPELLS[id],cd=p.scd?p.scd[k]:0,txt=!spellOpen(k)?'🔒 '+SPELL_AT[k]:cd>0?String(Math.ceil(cd)):s.name;
+    if(b.firstChild.textContent!==txt){b.firstChild.textContent=txt;b.style.setProperty('--c',spellOpen(k)&&cd<=0?s.c:'#777')}b.classList.toggle('low',p.mana<s.mana)}
 }
 // Auto-attack: the nearest enemy in reach of the weapon in hand (the bow and magic need a clear line).
 function autoTarget(){
-  const p=player,melee=p.weapon===0;let best=null,bd=1e9;
+  const p=player,melee=isMelee(p.weapon);let best=null,bd=1e9;
   for(const e of enemies){if(e.dead||e.type==='cage'||e.type==='kiki')continue;const d=Math.hypot(e.x-p.x,e.y-p.y);
-    if(d<bd&&(melee?d<e.r+130:d<470&&los(p.x,p.y,e.x,e.y))){bd=d;best=e}}
+    if(d<bd&&(melee?d<e.r+(p.weapon===4?170:130):d<470&&los(p.x,p.y,e.x,e.y))){bd=d;best=e}}
   return best;
 }
 // Aim assist: a drag that points close to an enemy (within about 17 degrees) aims right at it.
@@ -89,8 +94,8 @@ const _setState=setState;setState=function(s){if(s!=='play')stickUp();return _se
 
 // The controls list on the title screen, for keys or for touch.
 function controlsHtml(){
-  if(PL&&touch.on)return`<div class="keys"><span>Lewy kciuk</span><span>Ruch: przeciągnij gdziekolwiek na lewej połowie</span><span>Prawy kciuk</span><span>${SET.autoAtk?'Bohater sam atakuje pobliskich wrogów. Przeciągnij, by celować: celownik przyciąga się do wrogów':'Przytrzymaj, by atakować najbliższego wroga, przeciągnij, by celować'}</span><span>Przycisk broni</span><span>Zmiana na następną broń. Kombo: traf, potem zmień</span><span>Zryw</span><span>Zryw, którego kształt zależy od twojej najwyższej cechy</span><span>Rozmowa</span><span>Pojawia się przy duchach i Dziadzie</span><span>II</span><span>Pauza</span></div>`;
-  if(PL)return`<div class="keys wide"><span>${movesLabel()}</span><span>Ruch</span><span>Mysz</span><span>Celowanie, przytrzymaj lewy przycisk, by atakować</span><span>1 2 3</span><span>Miecz, Łuk, Czar</span><span>Q E / kółko</span><span>Zmiana broni</span><span>Kombo</span><span>Traf, potem zmień na następną broń</span><span>Fortuna</span><span>Ponowne losowanie, hazard, oszukanie śmierci</span><span>Spacja</span><span>Zryw, którego kształt zależy od twojej najwyższej cechy</span><span>F</span><span>Rozmowa z duchami, handel z Dziadem</span><span>M / N</span><span>Dźwięk / muzyka wł. lub wył.</span><span>P / Esc</span><span>Pauza</span></div>`;
-  if(touch.on)return`<div class="keys"><span>Left thumb</span><span>Walk: drag anywhere on the left half</span><span>Right thumb</span><span>${SET.autoAtk?'Your hero attacks nearby enemies by itself. Drag to aim, it snaps to enemies':'Hold to attack the nearest enemy, drag to aim'}</span><span>Weapon button</span><span>Switch to the next weapon. Combo: hit, then switch</span><span>Dash</span><span>Dash, shaped by your highest stat</span><span>Talk</span><span>Appears near spirits and Dziad</span><span>II</span><span>Pause</span></div>`;
-  return`<div class="keys wide"><span>${movesLabel()}</span><span>Move</span><span>Mouse</span><span>Aim, hold left button to attack</span><span>1 2 3</span><span>Sword, Bow, Arcane blast</span><span>Q E / wheel</span><span>Cycle weapons</span><span>Combos</span><span>Hit, then switch to the next weapon</span><span>Fortune</span><span>Reroll, gamble, cheat death</span><span>Space</span><span>Dash, shaped by your highest stat</span><span>F</span><span>Talk to the spirits, trade with Dziad</span><span>M / N</span><span>Sound / music on or off</span><span>P / Esc</span><span>Pause</span></div>`;
+  if(PL&&touch.on)return`<div class="keys"><span>Lewy kciuk</span><span>Ruch: przeciągnij gdziekolwiek na lewej połowie</span><span>Prawy kciuk</span><span>${SET.autoAtk?'Bohater sam atakuje pobliskich wrogów. Przeciągnij, by celować: celownik przyciąga się do wrogów':'Przytrzymaj, by atakować najbliższego wroga, przeciągnij, by celować'}</span><span>Czary</span><span>Trzy przyciski czarów twojej klasy. Wędrowiec ma zamiast nich przycisk broni: traf, potem zmień, a będzie kombo</span><span>Zryw</span><span>Zryw, którego kształt zależy od twojej najwyższej cechy</span><span>Rozmowa</span><span>Pojawia się przy duchach i Dziadzie</span><span>II</span><span>Pauza</span></div>`;
+  if(PL)return`<div class="keys wide"><span>${movesLabel()}</span><span>Ruch</span><span>Mysz</span><span>Celowanie, przytrzymaj lewy przycisk, by atakować</span><span>Q E R</span><span>Czary twojej klasy (albo 1 2 3), opłacane maną</span><span>Wędrowiec</span><span>1 2 3, Q E lub kółko zmieniają broń. Traf, potem zmień, a będzie kombo</span><span>Fortuna</span><span>Ponowne losowanie, hazard, oszukanie śmierci</span><span>Spacja</span><span>Zryw, którego kształt zależy od twojej najwyższej cechy</span><span>F</span><span>Rozmowa z duchami, handel z Dziadem</span><span>M / N</span><span>Dźwięk / muzyka wł. lub wył.</span><span>P / Esc</span><span>Pauza</span></div>`;
+  if(touch.on)return`<div class="keys"><span>Left thumb</span><span>Walk: drag anywhere on the left half</span><span>Right thumb</span><span>${SET.autoAtk?'Your hero attacks nearby enemies by itself. Drag to aim, it snaps to enemies':'Hold to attack the nearest enemy, drag to aim'}</span><span>Spells</span><span>Three buttons for your class's spells. The Wanderer has a weapon button instead: hit, then switch for a combo</span><span>Dash</span><span>Dash, shaped by your highest stat</span><span>Talk</span><span>Appears near spirits and Dziad</span><span>II</span><span>Pause</span></div>`;
+  return`<div class="keys wide"><span>${movesLabel()}</span><span>Move</span><span>Mouse</span><span>Aim, hold left button to attack</span><span>Q E R</span><span>Your class's spells (or 1 2 3), paid with mana</span><span>Wanderer</span><span>1 2 3, Q E or the wheel switch weapons. Hit, then switch for a combo</span><span>Fortune</span><span>Reroll, gamble, cheat death</span><span>Space</span><span>Dash, shaped by your highest stat</span><span>F</span><span>Talk to the spirits, trade with Dziad</span><span>M / N</span><span>Sound / music on or off</span><span>P / Esc</span><span>Pause</span></div>`;
 }

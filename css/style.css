@@ -116,7 +116,12 @@ body.touch #overlay:not(.hidden)~#touch{display:none}
 #touch [data-t="dash"]{right:16px;bottom:18%;width:72px;height:72px;border-color:var(--amber);color:var(--amber)}
 #touch [data-t="swap"]{right:100px;bottom:6%;width:64px;height:64px;border-color:var(--c,#ccc);color:var(--c,#ccc);font-size:11px}
 #touch [data-t="talk"]{right:16px;bottom:calc(18% + 86px);width:64px;height:64px;border-color:#ffd45e;color:#ffd45e}
-#touch [data-t="talk"][hidden]{display:none}
+#touch [data-t="talk"][hidden],#touch [data-t][hidden]{display:none}
+#touch [data-t^="sp"]{width:62px;height:62px;border-color:var(--c,#ccc);color:var(--c,#ccc);font-size:10px;line-height:1.1;padding:2px}
+#touch [data-t^="sp"].low{opacity:.5}
+#touch [data-t="sp0"]{right:100px;bottom:6%}
+#touch [data-t="sp1"]{right:172px;bottom:3%}
+#touch [data-t="sp2"]{right:100px;bottom:calc(6% + 72px)}
 body.touch{touch-action:manipulation}
 body.touch footer{display:none}
 body.touch header{padding:6px 12px 4px}body.touch h1{font-size:22px}body.touch header p{display:none}

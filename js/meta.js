@@ -61,6 +61,8 @@ function savedRunLine(){const r=loadRun();return r&&r.player?{name:r.player.name
 function resumeRun(){
   const r=loadRun();if(!r||!r.player)return newGame(false);
   daily=false;dailyKey=today();player=Object.assign(newPlayer(),r.player);player.dashHit=new Set();player.collecting=null;
+  // a run saved by an earlier version: today's calling, a weapon it can hold, and room for the axe and spear
+  player.calling=CALL();if(!canUse(player.weapon))player.weapon=CALLS[CALL()].weapons[0];while(player.usage.length<5)player.usage.push(0);
   level=r.level;kills=r.kills;runLog=r.runLog||[];hunt=r.hunt;lastAdapt=r.lastAdapt;pendingCurse=r.pendingCurse;bonusPick=false;
   ghostRec=r.ghostRec;ghostLevel=r.ghostLevel;fernLevel=r.fernLevel;sheepLevel=r.sheepLevel;seasonLevel=r.seasonLevel??-1;seasonKind=r.seasonKind||null;
   recalc();startLevel();setState('play');
@@ -83,15 +85,15 @@ const BOOK=[
     ['kiki','Kikimora','A house spirit gone sour, who tangles the yarn, hides the spoons and steals what you love.','She steals your favourite weapon for the room. Hit her three times to get it back, sharper.'],
     ['goose','Geese-swans','Baba Jaga\'s birds, which carry off children who wander too far from home.','They honk before they swoop. Step aside, then strike.'],
     ['hatch','Dragon hatchling','The young of Smok Wawelski, hatched on the gold under Wawel hill.','They spit fans of embers. Close the distance.'],
-    ['elite','Elites','The strongest of each kind, crowned by the cold that seeps up from Nawia. Old tales say every pack has one that leads it.','Read the trait. Use the sword on the Armored, keep away from the Frost-touched, and step back when a Splitting or Vengeful one falls.'],
+    ['elite','Elites','The strongest of each kind, crowned by the cold that seeps up from Nawia. Old tales say every pack has one that leads it.','Read the trait. Use a melee weapon on the Armored, keep away from the Frost-touched, and step back when a Splitting or Vengeful one falls.'],
     ['upior','Upiór','A restless dead man who rises from the grave, pale and hungry.','Floats over traps and lunges. Strike as it comes.'],
     ['boruta','Boruta','A devil who lives in an oak near Łęczyca and dresses as a Polish nobleman. He loves a good contract.','When he comes to collect, kill him before he escapes and the contract burns.']]],
   ['Bosses',[
     ['boss','Baba Jaga','The witch of the forest, who flies in a mortar, steers with a pestle and sweeps away her tracks with a broom. Her hut stands on chicken legs.','She charges in straight lines. Get out of the red path.'],
     ['smok','Smok Wawelski','The dragon of Wawel hill, who ate the sheep of Kraków until the cobbler Skuba fed him a sheep stuffed with sulfur. He drank the Vistula until he burst.','Find the sulfur sheep on levels 6 to 9 and bring it to him.'],
-    ['giant','Olbrzym','A giant from the days when mountains were still being made. He throws boulders and laughs at arrows.','He parries most arrows. Use the sword or magic.'],
+    ['giant','Olbrzym','A giant from the days when mountains were still being made. He throws boulders and laughs at arrows.','He parries most arrows. Use a melee weapon, spells or magic.'],
     ['rusalka','Rusałka','The spirit of a drowned maiden, who tickles travellers to death and dances in the fields at Rusalia week.','She slips away from blades. Use the bow or magic.'],
-    ['koschei','Koszczej the Deathless','A sorcerer king who cannot die, because his death is hidden far away.','Find his needle and he can be slain. His wards stop arrows and spells, but not the sword.'],
+    ['koschei','Koszczej the Deathless','A sorcerer king who cannot die, because his death is hidden far away.','Find his needle and he can be slain. His wards stop arrows and spells, but not a sword, axe or spear.'],
     ['licho','Licho','One-eyed misfortune, a thin old woman. Do not wake Licho while it sleeps, says the proverb.','Every attack is a roll of her die. Luck will not protect you here.'],
     ['marzanna','Marzanna','The goddess of winter and death. Every spring the villages dress a straw effigy of her and drown it in the river to drive winter away.','When winter falls, carry her effigy to the river.']]],
   ['Spirits',[
@@ -108,15 +110,15 @@ const BOOK=[
     ['r_smok','The Dragon\'s Den','The lair under Wawel hill, full of gold that was never the dragon\'s.','Sulfur pools set everyone on fire. Lure enemies in.'],
     ['r_giant','The Giant\'s Quarry','Halls the giant dug with his bare hands.','Rocks fall where the shadows grow.'],
     ['r_rusalka','The Rusałka\'s Pond','Her pond flooded the cellar.','Water slows everyone, and a shock spreads through the whole pool.'],
-    ['r_koschei','The Deathless Kingdom','Where Koschei kept his prisoners.','Free the prisoners. Finish the dead with the sword, or they rise.'],
+    ['r_koschei','The Deathless Kingdom','Where Koschei kept his prisoners.','Free the prisoners. Finish the dead in close combat, or they rise.'],
     ['r_licho','The House of Misfortune','Every broken mirror and spilled salt cellar in the world ends up here.','Licho\'s die rolls in every room.'],
     ['r_nawia','The Fields of Nawia','The land of the dead beneath the roots of the world tree, where everyone waits for spring.','The dead of your house fight beside you.']]],
   ['Ways and feasts',[
-    ['c_warrior','Warrior','A child of the smithy, raised on hammer blows and black bread. Warriors go down the stairs first and come up last.','The sword only. Every eighth hit readies a burning mastery swing.','Choose this calling on the title screen to meet it.'],
-    ['c_archer','Archer','Born in the forest, where you eat only what you can hit from far away.','The bow only. Arrows go through one more enemy; every eighth hit readies a pinning shot.','Choose this calling on the title screen to meet it.'],
-    ['c_mage','Mage','A student of the volkhvs who never finished, and left with the books.','Magic only. Every eighth hit readies a free blast.','Choose this calling on the title screen to meet it.'],
-    ['c_runeblade','Runeblade','A smith who carved Swarog\'s runes into the blade, and found that the blade listened.','Sword and magic, with combos between the two.','Close the gate of Nawia, then choose this calling to meet it.'],
-    ['c_volkhv','Volkhv','The old pagan priests and sorcerers of the forest, who spoke with the gods and shot like hunters.','Bow and magic, with combos between the two.','Close the gate of Nawia, then choose this calling to meet it.'],
+    ['c_warrior','Warrior','A child of the smithy, raised on hammer blows and black bread. Warriors go down the stairs first and come up last.','The sword, with Flame Blade, Thunder Charge and Ward of Perun.','Choose this calling on the title screen to meet it.'],
+    ['c_archer','Archer','Born in the forest, where you eat only what you can hit from far away.','The bow, with Frost Volley, Wisp Trap and Hawk Eye. Arrows go through one more enemy.','Choose this calling on the title screen to meet it.'],
+    ['c_axeman','Axeman','A woodcutter from the deep forest, who learned that a tree and a Leshy fall the same way.','The axe, with Whirlwind, Blood Rage and Earth Slam. Slow, but every swing clears a half circle.','Choose this calling on the title screen to meet it.'],
+    ['c_spearman','Spearman','A border guard from the old hill forts, who kept the gate with a spear and a song.','The spear, with Lightning Thrust, Vault and Spear Wall. The longest reach of any weapon.','Choose this calling on the title screen to meet it.'],
+    ['c_wanderer','Wanderer','The hero of the old tales, who carried everything and chained it all together.','Sword, bow and magic, with combos between them, and no spells.','Reach level 10, then choose this calling to meet it.'],
     ['f_kupala','Kupala Night','The shortest night of the year, when the fern blooms once and the bold go into the forest to find it.','On June 23 and 24 the fern flower blooms on one floor. It gives +1 to every stat.','It comes on the shortest night of the year.'],
     ['f_dziady','Dziady','The feast of the ancestors, when the dead come home and the living leave them food and light.','From October 25 to November 3, one floor fills with the dead. Lay them to rest for a relic.','It comes when the leaves have fallen and the candles burn on the graves.'],
     ['f_gody','Szczodre Gody','Midwinter, when carollers in animal masks go from house to house and bring luck for the year.','From December 20 to January 6, one floor lies under snow: enemies are slower, and you get +1 fortune.','It comes at midwinter.'],
@@ -137,14 +139,14 @@ if(PL){const P={
   kiki:['Kikimora','Domowa zmora, która plącze przędzę, chowa łyżki i kradnie to, co kochasz.','Kradnie twoją ulubioną broń na czas komnaty. Traf ją trzy razy, a odda ją ostrzejszą.'],
   goose:['Gęsi-łabędzie','Ptaki Baby Jagi, które porywają dzieci zapuszczające się za daleko od domu.','Gęgają, zanim zanurkują. Odskocz w bok, potem uderz.'],
   hatch:['Smocze pisklę','Młode Smoka Wawelskiego, wyklute na złocie pod Wawelem.','Plują wachlarzami żaru. Skróć dystans.'],
-  elite:['Elity','Najsilniejsi ze swojego rodzaju, ukoronowani chłodem, który sączy się z Nawii. Stare opowieści mówią, że każde stado ma swojego przywódcę.','Czytaj cechę. Na Opancerzonych miecz, od Mroźnych z daleka, a gdy pada Dzielący się albo Mściwy, cofnij się.'],
+  elite:['Elity','Najsilniejsi ze swojego rodzaju, ukoronowani chłodem, który sączy się z Nawii. Stare opowieści mówią, że każde stado ma swojego przywódcę.','Czytaj cechę. Na Opancerzonych broń do walki wręcz, od Mroźnych z daleka, a gdy pada Dzielący się albo Mściwy, cofnij się.'],
   upior:['Upiór','Niespokojny zmarły, który wstaje z grobu, blady i głodny.','Unosi się nad pułapkami i rzuca się do przodu. Uderzaj, gdy nadlatuje.'],
   boruta:['Boruta','Diabeł, który mieszka w dębie pod Łęczycą i chodzi przebrany za polskiego szlachcica. Uwielbia dobre cyrografy.','Gdy przyjdzie po należność, zabij go, zanim ucieknie, a cyrograf spłonie.'],
   boss:['Baba Jaga','Leśna wiedźma, która lata w moździerzu, steruje tłuczkiem i zamiata za sobą ślady miotłą. Jej chata stoi na kurzej łapce.','Szarżuje w linii prostej. Zejdź z czerwonej ścieżki.'],
   smok:['Smok Wawelski','Smok spod Wawelu, który pożerał owce Krakowa, aż szewczyk Skuba podrzucił mu owcę wypchaną siarką. Pił z Wisły, aż pękł.','Znajdź siarczaną owcę na poziomach od 6 do 9 i przynieś mu ją.'],
-  giant:['Olbrzym','Olbrzym z czasów, gdy góry dopiero powstawały. Rzuca głazami i śmieje się ze strzał.','Odbija większość strzał. Użyj miecza albo magii.'],
+  giant:['Olbrzym','Olbrzym z czasów, gdy góry dopiero powstawały. Rzuca głazami i śmieje się ze strzał.','Odbija większość strzał. Użyj broni do walki wręcz, czarów albo magii.'],
   rusalka:['Rusałka','Duch utopionej dziewczyny, która łaskocze wędrowców na śmierć i tańczy na polach w Tydzień Rusalny.','Wymyka się ostrzom. Użyj łuku albo magii.'],
-  koschei:['Koszczej Nieśmiertelny','Król-czarnoksiężnik, który nie może umrzeć, bo jego śmierć ukryta jest daleko.','Znajdź jego igłę, a da się go zabić. Jego osłony zatrzymują strzały i czary, ale nie miecz.'],
+  koschei:['Koszczej Nieśmiertelny','Król-czarnoksiężnik, który nie może umrzeć, bo jego śmierć ukryta jest daleko.','Znajdź jego igłę, a da się go zabić. Jego osłony zatrzymują strzały i czary, ale nie miecz, topór ani włócznię.'],
   licho:['Licho','Jednookie nieszczęście, chuda staruszka. Nie wywołuj Licha, póki śpi cicho, mówi przysłowie.','Każdy jej atak to rzut kością. Szczęście cię tu nie ochroni.'],
   marzanna:['Marzanna','Bogini zimy i śmierci. Co wiosnę wsie stroją jej słomianą kukłę i topią ją w rzece, by przegnać zimę.','Gdy nadejdzie zima, zanieś jej kukłę do rzeki.'],
   dom:['Domowik','Duch domowy, który mieszka za piecem, strzeże domowników i dąsa się, gdy nikt mu nie zostawi mleka.','Zostaw mu monetę, a zablokuje cios w każdej z kolejnych komnat. Pamięta cię.'],
@@ -159,15 +161,15 @@ if(PL){const P={
   r_smok:['Smocza jama','Leże pod Wawelem, pełne złota, które nigdy nie należało do smoka.','Siarczane kałuże podpalają każdego. Wciągaj w nie wrogów.'],
   r_giant:['Kamieniołom Olbrzyma','Sale, które olbrzym wykopał gołymi rękami.','Skały spadają tam, gdzie rosną cienie.'],
   r_rusalka:['Staw Rusałki','Jej staw zalał piwnicę.','Woda spowalnia każdego, a porażenie rozchodzi się po całej sadzawce.'],
-  r_koschei:['Kraina Nieśmiertelnego','Tu Koszczej trzymał swoich więźniów.','Uwalniaj więźniów. Dobijaj umarłych mieczem, inaczej wstaną.'],
+  r_koschei:['Kraina Nieśmiertelnego','Tu Koszczej trzymał swoich więźniów.','Uwalniaj więźniów. Dobijaj umarłych w walce wręcz, inaczej wstaną.'],
   r_licho:['Dom Nieszczęścia','Tu trafia każde stłuczone lustro i rozsypana solniczka świata.','Kość Licha toczy się w każdej komnacie.'],
   r_nawia:['Pola Nawii','Kraina umarłych pod korzeniami drzewa świata, gdzie wszyscy czekają na wiosnę.','Umarli z twojego rodu walczą u twego boku.']};
   Object.assign(P,{
-  c_warrior:['Wojownik','Dziecko kuźni, wychowane na uderzeniach młota i czarnym chlebie. Wojownicy schodzą po schodach pierwsi, a wracają ostatni.','Tylko miecz. Co ósme trafienie szykuje płonące cięcie mistrzowskie.','Wybierz to powołanie na ekranie tytułowym, by je poznać.'],
-  c_archer:['Łucznik','Urodzony w lesie, gdzie je się tylko to, co trafi się z daleka.','Tylko łuk. Strzały przebijają jednego wroga więcej; co ósme trafienie szykuje strzał przyszpilający.','Wybierz to powołanie na ekranie tytułowym, by je poznać.'],
-  c_mage:['Mag','Uczeń wołchwów, który nigdy nie skończył nauki i odszedł z księgami.','Tylko magia. Co ósme trafienie szykuje darmowy czar.','Wybierz to powołanie na ekranie tytułowym, by je poznać.'],
-  c_runeblade:['Runomistrz','Kowal, który wyrył w ostrzu runy Swaroga i odkrył, że ostrze słucha.','Miecz i magia, z kombo między nimi.','Zamknij bramę Nawii, a potem wybierz to powołanie, by je poznać.'],
-  c_volkhv:['Wołchw','Dawni pogańscy kapłani i czarownicy lasu, którzy rozmawiali z bogami i strzelali jak myśliwi.','Łuk i magia, z kombo między nimi.','Zamknij bramę Nawii, a potem wybierz to powołanie, by je poznać.'],
+  c_warrior:['Wojownik','Dziecko kuźni, wychowane na uderzeniach młota i czarnym chlebie. Wojownicy schodzą po schodach pierwsi, a wracają ostatni.','Miecz, a do tego Płonące ostrze, Szarża gromu i Tarcza Peruna.','Wybierz to powołanie na ekranie tytułowym, by je poznać.'],
+  c_archer:['Łucznik','Urodzony w lesie, gdzie je się tylko to, co trafi się z daleka.','Łuk, a do tego Mroźna salwa, Pułapka ognika i Sokole oko. Strzały przebijają jednego wroga więcej.','Wybierz to powołanie na ekranie tytułowym, by je poznać.'],
+  c_axeman:['Topornik','Drwal z głębi puszczy, który nauczył się, że drzewo i Leszy padają tak samo.','Topór, a do tego Wir, Krwawy szał i Uderzenie ziemi. Wolny, ale każdy zamach czyści pół koła.','Wybierz to powołanie na ekranie tytułowym, by je poznać.'],
+  c_spearman:['Włócznik','Strażnik granicy ze starych grodów, który bronił bramy włócznią i pieśnią.','Włócznia, a do tego Piorunowe pchnięcie, Odskok i Ściana włóczni. Najdłuższy zasięg ze wszystkich broni.','Wybierz to powołanie na ekranie tytułowym, by je poznać.'],
+  c_wanderer:['Wędrowiec','Bohater ze starych opowieści, który nosił wszystko i wszystko łączył ze sobą.','Miecz, łuk i magia, z kombo między nimi, bez czarów.','Dotrzyj do poziomu 10, a potem wybierz to powołanie, by je poznać.'],
   f_kupala:['Noc Kupały','Najkrótsza noc w roku, gdy paproć kwitnie raz, a śmiali idą do lasu jej szukać.','23 i 24 czerwca na jednym piętrze kwitnie kwiat paproci. Daje +1 do każdej cechy.','Przychodzi w najkrótszą noc roku.'],
   f_dziady:['Dziady','Święto przodków, gdy umarli wracają do domu, a żywi zostawiają im jadło i światło.','Od 25 października do 3 listopada jedno piętro wypełniają umarli. Ukój ich, a dostaniesz relikwię.','Przychodzi, gdy opadną liście, a na grobach płoną świece.'],
   f_gody:['Szczodre Gody','Środek zimy, gdy kolędnicy w zwierzęcych maskach chodzą od chaty do chaty i niosą szczęście na cały rok.','Od 20 grudnia do 6 stycznia jedno piętro leży pod śniegiem: wrogowie są wolniejsi, a ty dostajesz +1 fortuny.','Przychodzi w środku zimy.'],
@@ -176,7 +178,7 @@ if(PL){const P={
   const T={Creatures:'Stworzenia',Bosses:'Bossowie',Spirits:'Duchy',Realms:'Krainy','Ways and feasts':'Drogi i święta'};
   for(const sec of BOOK){sec[0]=T[sec[0]]||sec[0];for(const e of sec[1])if(P[e[0]]){const q=P[e[0]];e[1]=q[0];e[2]=q[1];e[3]=q[2];if(q[3])e[4]=q[3]}}
 }
-const BOOK_IMG={c_warrior:()=>heroSprite({str:9,dex:1,mag:1,luk:1}),c_archer:()=>heroSprite({str:1,dex:9,mag:1,luk:1}),c_mage:()=>heroSprite({str:1,dex:1,mag:9,luk:1}),c_runeblade:()=>heroSprite({str:9,dex:1,mag:9,luk:1}),c_volkhv:()=>heroSprite({str:1,dex:9,mag:9,luk:1}),f_kupala:'fern',f_dziady:'ghost',f_gody:()=>PROPS.candle,f_jare:'potionHp',spring:'marzanna',dom:'domowik',dziad:'dziad',r_boss:()=>PROPS.birch,r_smok:'coin',r_giant:()=>PROPS.boulder,r_rusalka:()=>PROPS.reeds,r_koschei:'cage',r_licho:()=>PROPS.cat,r_nawia:'tomb',elite:()=>SPR.icons.crown};
+const BOOK_IMG={c_warrior:()=>heroSprite({str:9,dex:1,mag:1,luk:1}),c_archer:()=>heroSprite({str:1,dex:9,mag:1,luk:1}),c_axeman:()=>heroSprite({str:9,dex:1,mag:1,luk:4}),c_spearman:()=>heroSprite({str:4,dex:9,mag:1,luk:1}),c_wanderer:()=>heroSprite({str:5,dex:5,mag:5,luk:1}),f_kupala:'fern',f_dziady:'ghost',f_gody:()=>PROPS.candle,f_jare:'potionHp',spring:'marzanna',dom:'domowik',dziad:'dziad',r_boss:()=>PROPS.birch,r_smok:'coin',r_giant:()=>PROPS.boulder,r_rusalka:()=>PROPS.reeds,r_koschei:'cage',r_licho:()=>PROPS.cat,r_nawia:'tomb',elite:()=>SPR.icons.crown};
 const BOOK_N=BOOK.reduce((s,[,l])=>s+l.length,0);
 let book=lsJSON('gierka_book',{});
 const bookName=id=>{for(const[,l]of BOOK)for(const x of l)if(x[0]===id)return x[1];return null};

@@ -1,8 +1,8 @@
-// Calling balance check: the bot plays each calling with the matching build, next to a Wanderer playing the same build,
-// and prints how deep each got on average and how many closed the gate. Needs Node and Playwright.
+// Calling balance check: the bot plays each class with its weapon's build and with a Magic build (stronger spells),
+// next to the Wanderer, and prints how deep each got on average and how many closed the gate. Needs Node and Playwright.
 //   node tools/callings.js [runs per row=8] [difficulty=hero] [pages=4]
 const path=require('path'),{chromium}=require('playwright');
-const ROWS=[['wanderer','str'],['warrior','str'],['wanderer','dex'],['archer','dex'],['volkhv','dex'],['wanderer','mag'],['mage','mag'],['runeblade','mag'],['runeblade','str'],['volkhv','mag']];
+const ROWS=[['warrior','str'],['archer','dex'],['axeman','str'],['spearman','dex'],['warrior','mag'],['archer','mag'],['axeman','mag'],['spearman','mag'],['wanderer','str'],['wanderer','mag']];
 (async()=>{
   const runs=+process.argv[2]||8,diffK=process.argv[3]||'hero',nPages=+process.argv[4]||4;
   const b=await chromium.launch(),jobs=[];for(const r of ROWS)for(let i=0;i<runs;i++)jobs.push(r);
@@ -10,7 +10,7 @@ const ROWS=[['wanderer','str'],['warrior','str'],['wanderer','dex'],['archer','d
   const worker=async()=>{const pg=await b.newPage();pg.on('pageerror',e=>errs.push(e.message));
     await pg.goto('file://'+path.resolve(__dirname,'../index.html'));await pg.waitForTimeout(300);await pg.addScriptTag({path:path.join(__dirname,'bot.js')});
     while(jobs.length){const [c,bd]=jobs.shift();
-      const r=await pg.evaluate(([c,bd,df])=>{for(const k in CALL_NEED)CALL_NEED[k]=()=>true;calling=c;const r=botRun(bd,df,34);return{reached:r.reached,won:r.reached>30}},[c,bd,diffK]);
+      const r=await pg.evaluate(([c,bd,df])=>{for(const k in CALL_NEED)CALL_NEED[k]=()=>true;calling=c;localStorage.removeItem('gierka_ghost');const r=botRun(bd,df,34);return{reached:r.reached,won:r.reached>30}},[c,bd,diffK]);
       (res[c+'/'+bd]=res[c+'/'+bd]||[]).push(r)}
     await pg.close()};
   await Promise.all(Array.from({length:nPages},worker));

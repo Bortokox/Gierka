@@ -53,7 +53,8 @@ function feelTick(rdt){
 }
 
 // ---------- gamepad ----------
-// Standard layout: left stick moves, right stick aims, RT or RB attacks, A or LT dashes, X talks, Y or LB/RB-less d-pad switch weapons, Start pauses.
+// Standard layout: left stick moves, right stick aims, RT or RB attacks, A or LT dashes, X talks, Start pauses.
+// A class casts its spells with LB, Y and B; the Wanderer switches weapons with Y and LB.
 // In menus the d-pad or left stick moves between buttons, A presses, B goes back.
 const pad={on:false,mx:0,my:0,prev:[],navT:0};
 addEventListener('gamepadconnected',()=>{pad.on=true});
@@ -78,7 +79,8 @@ function padTick(){
     if(atk)mouse.down=true;else if(was(7)||was(5))mouse.down=false;
     if(hit(0)||hit(6))dash();
     if(hit(2))padKey(keyOf('talk'));
-    if(hit(3))cycleWeapon(1);if(hit(4))cycleWeapon(-1);
+    if(solo()){if(hit(4))castSpell(0);if(hit(3))castSpell(1);if(hit(1))castSpell(2)}
+    else{if(hit(3))cycleWeapon(1);if(hit(4))cycleWeapon(-1)}
     if(hit(9))setState('paused');
   }else{
     pad.mx=pad.my=0;if((was(7)||was(5))&&!b(7)&&!b(5))mouse.down=false;

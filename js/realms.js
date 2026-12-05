@@ -11,7 +11,7 @@ const REALMS={
   rusalka:{name:"The Rusałka's Pond",hue:185,sat:26,amb:.8,root:138.59,props:['reeds','reeds','boat','lily','puddle','candle'],
     line:['Domowik','Her pond floods the halls now. Keep your feet dry when the lightning comes.'],rule:'Water slows everyone in it. A shock in the water spreads through the whole pool'},
   koschei:{name:'The Deathless Kingdom',hue:280,sat:22,amb:.82,root:155.56,props:['chain','chain','gold','skull','candle','urn'],
-    line:['Domowik','The Deathless kept prisoners here, like Marya Morevna once kept him. Free them, and finish his dead with steel.'],rule:'Break the cages to free prisoners. Some dead rise again unless the sword finishes them'},
+    line:['Domowik','The Deathless kept prisoners here, like Marya Morevna once kept him. Free them, and finish his dead with steel.'],rule:'Break the cages to free prisoners. Some dead rise again unless a sword, axe or spear finishes them'},
   licho:{name:'The House of Misfortune',hue:330,sat:18,amb:.83,root:103.83,props:['mirror','cat','salt','salt','candle','bones'],
     line:['Domowik','One-eyed Licho lived here. Behind every door his die rolls again. Pray your luck holds.'],rule:"Every room rolls Licho's die: a blessing or a jinx. Luck softens bad rolls"}
 };
@@ -27,7 +27,7 @@ if(PL)for(const[k,name,line,rule]of[
   ['smok','Smocza jama','Pod Wawelem smok spał na swoim złocie. Jego dzieci nie spały.','Siarczane kałuże podpalają każdego, kto w nich stoi. Pisklęta plują ogniem'],
   ['giant','Kamieniołom Olbrzyma','Olbrzym wykopał te sale gołymi rękami. Strop wciąż drży, choć go już nie ma.','Ze stropu spadają skały. Uważaj na rosnące cienie'],
   ['rusalka','Staw Rusałki','Jej staw zalewa teraz sale. Trzymaj nogi w suchym, gdy uderzy piorun.','Woda spowalnia każdego, kto w niej stoi. Porażenie w wodzie rozchodzi się po całej sadzawce'],
-  ['koschei','Kraina Nieśmiertelnego','Nieśmiertelny trzymał tu więźniów, jak kiedyś Marja Moriewna jego. Uwolnij ich i dobijaj jego umarłych stalą.','Rozbij klatki, by uwolnić więźniów. Niektórzy umarli wstają znowu, chyba że dobije ich miecz'],
+  ['koschei','Kraina Nieśmiertelnego','Nieśmiertelny trzymał tu więźniów, jak kiedyś Marja Moriewna jego. Uwolnij ich i dobijaj jego umarłych stalą.','Rozbij klatki, by uwolnić więźniów. Niektórzy umarli wstają znowu, chyba że dobije ich miecz, topór albo włócznia'],
   ['licho','Dom Nieszczęścia','Mieszkało tu jednookie Licho. Za każdymi drzwiami jego kość toczy się od nowa. Módl się, by szczęście cię nie opuściło.','Każda komnata rzuca kością Licha: błogosławieństwo albo urok. Szczęście łagodzi złe rzuty'],
   ['nawia','Pola Nawii','To jest Nawia, gdzie umarli czekają na wiosnę. Słuchaj: wołają cię po imieniu.','Umarli z twojego rodu wstają i walczą u twego boku. Chodzą tu upiory'],
   ['marzanna','Odmarzająca piwnica','Słuchaj: kapie. Lód topnieje. Wiosna przyszła, nawet tutaj.','Brama jest zamknięta. Pod nią stara piwnica ciągnie się dalej']
@@ -127,7 +127,7 @@ function realmEnemy(o){
 }
 // Called first in kill(). Returns true if the enemy does not die after all.
 function realmRise(e){
-  if(!e.undying||e.rose||e.lastSrc===0)return false;
+  if(!e.undying||e.rose||isMelee(e.lastSrc))return false;
   e.rose=true;e.hp=e.maxHp*.5;e.pinT=1;e.burnT=0;addText(e.x,e.y-e.r-18,tr('RISES AGAIN','WSTAJE ZNOWU'),'#d2aaff',14);burst(e.x,e.y,'#d2aaff',20,180,3);Sfx.play('revive');
   return true;
 }
