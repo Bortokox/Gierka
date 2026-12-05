@@ -30,6 +30,13 @@ function botControl(){
     // keep away from the crowd when ranged
     if(p.weapon!==0)for(const e of enemies){const ex=p.x-e.x,ey=p.y-e.y,ed=Math.hypot(ex,ey)||1;if(ed<90){mx+=ex/ed*.8;my+=ey/ed*.8}}
   }
+  // step out of a deadly boss zone, and dash at the last moment if still inside
+  for(const z of dangers){if(z.struck||z.delay>0||!inDanger(z,p.x,p.y,p.r))continue;let ex,ey;
+    if(z.kind==='circle'){ex=p.x-z.x;ey=p.y-z.y}
+    else if(z.kind==='lane'){const s=Math.sin(z.a),c=Math.cos(z.a),side=-(p.x-z.x)*s+(p.y-z.y)*c>=0?1:-1;ex=-s*side;ey=c*side}
+    else{const s=z.spots.reduce((a,b)=>Math.hypot(b.x-p.x,b.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?b:a);ex=s.x-p.x;ey=s.y-p.y}
+    const l=Math.hypot(ex,ey)||1;mx=ex/l*2;my=ey/l*2;
+    if(z.t<.25&&p.dashCd<=0){keys.KeyD=ex>0;keys.KeyA=ex<0;keys.KeyS=ey>0;keys.KeyW=ey<0;dash()}break}
   // dodge shots
   if(p.dashCd<=0){for(const q of projs){if(q.owner!=='e')continue;const rx=p.x-q.x,ry=p.y-q.y,rd=Math.hypot(rx,ry);if(rd<70&&(rx*q.vx+ry*q.vy)>0){const s=Math.hypot(q.vx,q.vy)||1;keys.KeyD=-q.vy/s>0;keys.KeyA=-q.vy/s<0;keys.KeyS=q.vx/s>0;keys.KeyW=q.vx/s<0;dash();break}}
     for(const e of enemies)if(isBoss(e)&&e.phase==='windup'&&Math.hypot(e.x-p.x,e.y-p.y)<260&&p.dashCd<=0){keys.KeyD=-(e.y-p.y)>0;keys.KeyA=!keys.KeyD;dash()}}

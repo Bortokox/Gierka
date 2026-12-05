@@ -68,7 +68,7 @@ Menus and choice screens are tapped like buttons.
 | Calling | Weapons | Gift |
 |---|---|---|
 | **Wanderer** | sword, bow and magic | combos: hit with one weapon, then switch to the next |
-| **Warrior** | sword only | +1 Strength, 25% more health and sword damage |
+| **Warrior** | sword only | +1 Strength, 30% more health and sword damage |
 | **Archer** | bow only | +1 Dexterity, arrows go through one more enemy |
 | **Mage** | magic only | +1 Magic, but 20% less health |
 | **Runeblade** | sword and magic | +1 Strength, 5% less health; combos between the two |
@@ -437,6 +437,19 @@ Walking into a boss hurts half as much as its real attacks and shoves you away, 
 | **Marzanna**, goddess of winter and death | Everyone (level 30) | Fans of ice shards that chill you, rings of frost, summons upiory. Below half health **winter falls**: she gets faster and blinks, and her straw effigy appears in the room. Carry it to the river at the bottom and drown it, as the villages do every spring: she loses a quarter of her health and is slowed. Starts wounded if you broke Koschei's needle |
 | Licho | Luck | Rolls a die for each attack: a teleport slam, a ring of bolts, wisps, healing, a spray, or a jinx that takes away your crits and dodges (or it fumbles a coin) |
 
+**Deadly attacks.** Every boss also has a signature attack. It shouts its name, marks the floor, and the mark fills up for about a second before it strikes hard (1.3 to 2.2 times the boss's normal hit). Step out of the mark, or dash through it at the last moment: a dash makes you untouchable for an instant. Bosses use it every 8 to 10 seconds; a wounded boss (below half health) every 5.5 to 7 seconds, and bigger.
+
+| Boss | Deadly attack | What to do |
+| --- | --- | --- |
+| Baba Jaga | **Mortar Drop**: a circle under you, then she crashes into it and sprays poison. Wounded: three drops in a row, each aimed where you stand | Keep moving |
+| Smok Wawelski | **Firestorm**: a river of fire from his mouth towards you. Wounded: a fan of three | Step sideways |
+| Olbrzym | **Rockfall**: six boulders, one on you and the rest around you, landing one after another. Wounded: nine | Find the gap |
+| Rusałka | **Drowning Tide**: two walls of water cross where you stand. Wounded: two more on the diagonals | Leave the cross |
+| Koszczej | **Deathless Gaze**: three beams from his eyes, fanned around you. Wounded: five | Stand between beams |
+| Licho | **Ill Fate**: seven circles of bad luck, one on you, the rest anywhere. Wounded: ten | Look before you step |
+| Marzanna | **Frost Spears**: four lines of ice through you, like a star | Leave the star |
+| Marzanna, once winter falls | **Winter's Judgment**: the whole room freezes except three warm patches, and the frost hits for more than twice her normal blow | Run to a warm patch |
+
 Every boss drops a **boss relic**. You can take it or leave it: boss relics are strong but each has a drawback.
 
 | Boss relic | From | Effect | Drawback |
@@ -516,6 +529,7 @@ js/input.js       keyboard and mouse
 js/screens.js     overlay screens: title, pause, death, upgrades, relics, shop, village
 js/combat.js      weapons, dash, hits, elemental reactions, kills, player damage
 js/enemies.js     collision and enemy AI, including the bosses
+js/deadly.js      the bosses' deadly attacks: marked zones that fill up and strike
 js/traps.js       floor traps: spike plates, fire vents, frost runes
 js/npcs.js        folklore spirits and their dialogue: Południca, Domowik, Rodzanice, Skarbnik, Gusłar, Perun and Weles
 js/folklore.js    the gods' blessings, the Kikimora, Kupala Night, floor names, proverbs
@@ -551,7 +565,7 @@ The scripts are plain scripts, not ES modules, and share one global scope, so th
 
 ### Tests
 
-`npm test` runs the automated tests in `tests/run.js`: 51 end-to-end checks in a headless browser, from the title screen, rooms, bosses, realms and the ending to saving, the Book, settings, difficulty, elites, the first lesson, the danger signals, auto-attack, the Chronicle and achievements, touch controls, full screen, the Polish version, callings, hit-stop, the daily board and share text, boss intros, the gamepad, feast days, the spring ending, the new Book pages, save codes, calling unlocks and relics, the death replay, the practice yard, key rebinding and the offline file list. Any error the page throws fails the test. `npm test -- elite` runs only the tests whose name contains "elite". A GitHub check runs them on every push and pull request (`.github/workflows/test.yml`). First time: `npm install`, then `npx playwright install chromium`.
+`npm test` runs the automated tests in `tests/run.js`: 52 end-to-end checks in a headless browser, from the title screen, rooms, bosses, realms and the ending to saving, the Book, settings, difficulty, elites, the first lesson, the danger signals, auto-attack, the Chronicle and achievements, touch controls, full screen, the Polish version, callings, hit-stop, the daily board and share text, boss intros, the gamepad, feast days, the spring ending, the new Book pages, save codes, calling unlocks and relics, the death replay, the practice yard, key rebinding, the bosses' deadly attacks and the offline file list. Any error the page throws fails the test. `npm test -- elite` runs only the tests whose name contains "elite". A GitHub check runs them on every push and pull request (`.github/workflows/test.yml`). First time: `npm install`, then `npx playwright install chromium`.
 
 ### Checking on a real phone
 

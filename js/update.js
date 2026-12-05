@@ -26,7 +26,8 @@ function update(dt){
   for(const s of pending){s.t-=dt;if(s.t<=0){enemies.push(maybeElite(makeEnemy(s.type,s.x,s.y)));{const ne=enemies[enemies.length-1];seasonSpawn(ne);bossIntro(ne)}burst(s.x,s.y,'#b9a6ff',12,120,3)}}
   pending=pending.filter(s=>s.t>0);
 
-  for(const e of enemies)if(!e.dead)updateEnemy(e,dt);
+  for(const e of enemies)if(!e.dead){updateEnemy(e,dt);if(isBoss(e)&&!e.dead)deadlyTick(e,dt)}
+  updateDangers(dt);
   updateTraps(dt);updateRealm(dt);updateEffigy();updateElites(dt);
   for(let i=0;i<enemies.length;i++)for(let j=i+1;j<enemies.length;j++){
     const a=enemies[i],b=enemies[j],dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||.01,ov=a.r+b.r-dist;

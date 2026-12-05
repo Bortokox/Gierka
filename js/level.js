@@ -68,7 +68,7 @@ function startLevel(){
   player.x=W/2;player.y=H/2;player.cd=.3;player.inv=1;roomFade=1;bossCard=null;
   enemies=[];projs=[];effects=[];pickups=[];particles=[];texts=[];pending=[];delayed=[];blasts=[];doors=null;merchant=null;
   spawnQueue=buildWave(level);spawnTimer=1;tutStart();cleared=false;clearTimer=0;shake=0;flowTimer=0;player.dashT=0;
-  hazards=[];player.combo=-1;player.comboWin=0;
+  hazards=[];dangers=[];player.combo=-1;player.comboWin=0;
   offer={cursed:level>=2&&(level+1)%5!==0&&rng()<.4?CURSE_IDS[randi(0,CURSE_IDS.length-1)]:null,merchant:level>=2&&!levelBoss&&rng()<.3};
   npc=null;player.stolen=-1;offer.npc=rollNpc();offer.npcT=1.6;if(offer.npc)offer.merchant=false;
   if(offer.npc==='skarb'){offer.npc=null;spawnNpc('skarb')}

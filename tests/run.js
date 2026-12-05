@@ -364,7 +364,7 @@ test('death replay: the death screen waits while the last moment plays slowly',a
 });
 test('the practice yard: dummies never fall, the hero cannot die, nothing is recorded',async({go,pg})=>{
   await go(()=>openVillage());await pg.click('[data-act=practice]');
-  const r=await go(()=>{const runs=chron.tot.runs;player.weapon=1;for(let i=0;i<200;i++){mouse.down=true;mouse.x=enemies[0].x;mouse.y=enemies[0].y;update(1/60)}mouse.down=false;damagePlayer(1e7,'grunt');
+  const r=await go(()=>{const runs=chron.tot.runs;player.weapon=1;for(let i=0;i<400;i++){mouse.down=true;mouse.x=enemies[0].x;mouse.y=enemies[0].y;update(1/60)}mouse.down=false;damagePlayer(1e7,'grunt');
     return{st:state,dummies:enemies.filter(e=>e.dummy&&!e.dead).length,cleared,runs:chron.tot.runs-runs,dps:pracLog.length,saved:!!localStorage.getItem('gierka_run')}});
   eq(r.st,'play','still playing');eq(r.dummies,3,'three dummies standing');ok(!r.cleared,'never cleared');ok(r.dps>0,'damage is measured');ok(!r.saved,'nothing saved');
   await pg.keyboard.press('Escape');eq(await go(()=>[state,practice]),['village',false],'Esc leaves to the village');
@@ -375,6 +375,22 @@ test('keys can be rebound in Settings, and the game follows them',async({go,pg})
   await go(()=>{newGame(false);setState('play');player.dashCd=0});await pg.keyboard.press('ShiftLeft');ok(await go(()=>player.dashT>0||player.dashCd>0),'Shift dashes');
   await go(()=>{player.dashT=0;player.dashCd=0});await pg.keyboard.press('Space');ok(await go(()=>player.dashCd<=0),'Space no longer dashes');
   await go(()=>openSettings());await pg.click('[data-bind=reset]');eq(await go(()=>keyOf('dash')),'Space','reset');
+});
+
+test('deadly boss attacks: every boss marks the floor, then strikes the hero who stays inside; stepping out is safe',async({go})=>{
+  const r=await go(()=>{const out={};
+    for(const[type,p2]of[['boss'],['giant'],['rusalka'],['koschei'],['licho'],['smok'],['marzanna'],['marzanna',1]]){
+      newGame(false);setState('play');enemies=[];spawnQueue=[];pending=[];player.d.dodge=0;player.hp=player.d.maxHp=1e5;player.inv=0;
+      const e=makeEnemy(type,player.x+300,player.y);if(p2)e.p2=true;enemies.push(e);e.deadlyT=0;deadlyTick(e,1/60);
+      const n=dangers.length,hp=player.hp;for(let i=0;i<300&&dangers.length;i++){player.inv=0;updateDangers(1/60)}
+      out[type+(p2?'2':'')]={n,lost:hp-player.hp,left:dangers.length}}
+    newGame(false);setState('play');enemies=[];player.d.dodge=0;player.inv=0;const e=makeEnemy('boss',200,200);enemies.push(e);
+    danger({kind:'circle',x:player.x+300,y:player.y,r:60,t:.2,dmg:50,c:'255,0,0',owner:e});const hp=player.hp;for(let i=0;i<40;i++)updateDangers(1/60);
+    out.safe=hp-player.hp;
+    danger({kind:'circle',x:player.x,y:player.y,r:60,t:.2,dmg:50,c:'255,0,0',owner:e});e.dead=true;for(let i=0;i<40;i++)updateDangers(1/60);out.ownerDead=hp-player.hp;
+    return out});
+  for(const k of['boss','giant','rusalka','koschei','licho','smok','marzanna','marzanna2']){ok(r[k].n>0,k+' marks the floor');ok(r[k].lost>0,k+' strikes the hero: '+r[k].lost);eq(r[k].left,0,k+' zones clear')}
+  eq(r.safe,0,'outside the zone is safe');eq(r.ownerDead,0,'a dead boss strikes no more');
 });
 
 // ---------------------------------------------------------------- runner
