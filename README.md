@@ -63,30 +63,34 @@ Menus and choice screens are tapped like buttons.
 
 **Danger you can feel.** When your health falls below 30%, a heartbeat sounds and the screen edges pulse red, faster below 15%. When a boss drops below half health it is wounded: a sting, a red flash, and it fights 20% faster (Marzanna has her own second phase instead). On Android phones, hits, heartbeats and boss kills give a short vibration; Settings can turn it off. iPhones do not allow vibration from a web page.
 
-**Callings.** On the title screen, under the difficulty, pick the kind of hero your runs start with:
+**Callings.** On the title screen, under the difficulty, pick the kind of hero your runs start with. Each calling has its own weapons:
 
-| Calling | Gift | Cost |
+| Calling | Weapons | Gift |
 |---|---|---|
-| **Wanderer** | none: the game as it always was | none |
-| **Warrior** | +1 Strength, 5% more health, starts with the sword | 20% less mana |
-| **Hunter** | +1 Dexterity, arrows go through one more enemy, starts with the bow | 5% less health |
-| **Herbalist** | +1 Magic, healing herbs heal 60% more, mana returns 25% faster, starts with magic | 10% less sword damage |
-| **Seer** | +1 Luck, one more fortune, every run starts with fortune full | 5% less health |
+| **Wanderer** | sword, bow and magic | combos: hit with one weapon, then switch to the next |
+| **Warrior** | sword only | +1 Strength, 10% more health |
+| **Archer** | bow only | +1 Dexterity, arrows go through one more enemy |
+| **Mage** | magic only | +1 Magic, 20% more mana, mana returns 25% faster |
+| **Runeblade** | sword and magic | +1 Strength and +1 Magic; combos between the two |
+| **Volkhv** | bow and magic | +1 Dexterity and +1 Magic; combos between the two |
+
+A one-weapon calling can't switch weapons and has no combos. Instead, every eighth hit with its weapon readies a **mastery strike**: the combo strike of that weapon (a burning swing, a pinning shot, or a free blast that hits 30% harder). The Runeblade and the Volkhv chain combos between their two weapons, in either order. The Kikimora never comes for a one-weapon hero, and relics that only help a weapon the calling can't use are not offered.
 
 The choice is remembered. The daily dungeon always sends a Wanderer, so everyone plays the same game.
 
-The Wanderer is open from the start; the others unlock in this browser: the **Warrior** when you reach level 5, the **Hunter** once you have slain 300 enemies across all runs, the **Herbalist** at level 10, and the **Seer** once 20 pages of the Book are filled. A locked calling's button says what it needs.
+The Wanderer is open from the start. The others unlock in this browser: the **Warrior** when you reach level 5, the **Archer** once you have slain 300 enemies across all runs, the **Mage** at level 10, and the **Runeblade** and **Volkhv** once you have closed the gate of Nawia. A locked calling's button says what it needs. Saves from an older version that chose the Hunter, Herbalist or Seer become an Archer, Mage or Wanderer.
 
-Each calling also has a relic that only it can find, offered like any other relic:
+Each calling except the Wanderer also has a relic that only it can find, offered like any other relic:
 
 | Relic | Calling | Effect |
 |---|---|---|
 | **Smith's Anvil** | Warrior | +15% sword damage, and sword hits stagger ordinary enemies for a moment |
-| **Leshy's Quiver** | Hunter | Arrows deal 35% more damage to enemies far away |
-| **Herbalist's Mortar** | Herbalist | Healing herbs also fill your mana, and magic kills sometimes leave a herb |
-| **Seer's Wax** | Seer | Cleared rooms give 2 fortune instead of 1, and you dodge 5% more often |
+| **Leshy's Quiver** | Archer | Arrows deal 35% more damage to enemies far away |
+| **Herbalist's Mortar** | Mage | Healing herbs also fill your mana, and magic kills sometimes leave a herb |
+| **Runestone of Swarog** | Runeblade | Sword hits restore 2 mana, and spells deal 20% more damage |
+| **Volkhv's Wax** | Volkhv | Cleared rooms give 2 fortune instead of 1, and you dodge 5% more often |
 
-In bot tests (`node tools/callings.js`, 60 runs per row on Hero), every calling played with its matching build reaches within about three levels of a Wanderer playing the same build, on average.
+In bot tests (`node tools/callings.js`, 50 runs per row on Hero), the one-weapon callings get deeper than a Wanderer played by the same bot. The bot never switches weapons, so it gets nothing from the Wanderer's combos or from relics for its other weapons. Given the same conditions, the Wanderer bot comes within about four to six levels of the Warrior and the Archer, and within one level of the Mage.
 
 **The practice yard.** From the village, the practice yard has three straw dummies that never fall and a damage-per-second meter. Your hero has your current calling and +3 to every stat, cannot die, and nothing is saved or recorded. Esc or *Leave the yard* on the pause screen goes back to the village.
 
@@ -102,7 +106,7 @@ In bot tests (`node tools/callings.js`, 60 runs per row on Hero), every calling 
 
 **Install it like an app.** Opened from a web address (for example GitHub Pages), the game can be added to a phone's home screen: *Install app* or *Add to Home screen* in Chrome on Android, *Share → Add to Home Screen* in Safari on an iPhone. It then opens full screen with its own icon, and it keeps working offline: every file is saved on the first visit, and fresh files are fetched whenever there is a connection, so updates still arrive. On a phone, the title screen shows its buttons first, with the story and the controls below.
 
-**The first lesson.** On a new player's first run, the Domowik teaches the basics in the first room, step by step: walk, strike a half-asleep Utopiec that cannot hurt you, hit with all three weapons, and dash. The rest of level 1 waits until the lesson is over, and it can be skipped at any time. Players who have already reached level 3 never see it. Settings can bring it back for the next run.
+**The first lesson.** On a new player's first run, the Domowik teaches the basics in the first room, step by step: walk, strike a half-asleep Utopiec that cannot hurt you, hit with all three weapons, and dash. Only a Wanderer gets the lesson. The rest of level 1 waits until the lesson is over, and it can be skipped at any time. Players who have already reached level 3 never see it. Settings can bring it back for the next run.
 
 **The run summary.** When a run ends, in death or at the gate, the screen shows how it went: damage dealt and taken, the time spent, the enemy that hurt you most, the one you slew most, your favourite combo, and a chart of how low your health fell on each level. Hover a bar for the details, or open the table. One line underneath says where the run turned.
 
@@ -111,7 +115,7 @@ In bot tests (`node tools/callings.js`, 60 runs per row on Hero), every calling 
 ## Saving, the Book and settings
 
 - **Your run is saved** every time you step through a door. Close the tab and come back later: the title screen offers **Continue**, and Enter resumes. You restart the room you were about to enter, with everything you had. The save is deleted when the hero dies or closes the gate. Daily dungeon runs are not saved: they are one try a day.
-- **The Book of the Cellar** (on the title and pause screens) has a page for every creature, boss, spirit and realm, one for elites, and *Ways and feasts*: the four callings, the four feast days and one page for the spring ending, 46 in all. A locked page in *Ways and feasts* gives a hint about how to fill it. A page fills in the first time you meet what it describes, with its real legend, its sprite and a short tip. Pages stay unlocked between runs.
+- **The Book of the Cellar** (on the title and pause screens) has a page for every creature, boss, spirit and realm, one for elites, and *Ways and feasts*: the five callings beyond the Wanderer, the four feast days and one page for the spring ending, 47 in all. A locked page in *Ways and feasts* gives a hint about how to fill it. A page fills in the first time you meet what it describes, with its real legend, its sprite and a short tip. Pages stay unlocked between runs.
 - **Difficulty**, chosen on the title screen. The daily dungeon is always played on Hero, so everyone is equal.
 
   | Difficulty | What changes | Silver |
@@ -309,7 +313,7 @@ Spirits replace Dziad in the rooms where they appear.
 
 ### The Kikimora
 
-From level 3, a Kikimora sometimes sneaks into a room and **steals your favourite weapon**. You can't switch to it, and weapon cycling skips it. Catch her by hitting her 3 times before she escapes (16 seconds) and she gives it back, sharper than before: +1 to that weapon's stat and +1 fortune. If she escapes, she drops the weapon as she flees. Traps and burning don't touch her.
+From level 3, unless your calling has only one weapon, a Kikimora sometimes sneaks into a room and **steals your favourite weapon**. You can't switch to it, and weapon cycling skips it. Catch her by hitting her 3 times before she escapes (16 seconds) and she gives it back, sharper than before: +1 to that weapon's stat and +1 fortune. If she escapes, she drops the weapon as she flees. Traps and burning don't touch her.
 
 ### Kupala Night
 
@@ -570,7 +574,7 @@ The automated tests emulate phones, but some things only a real device shows. Af
 node tools/balance.js 7 hero
 ```
 
-`tools/callings.js` does the same for the callings: each calling with its matching build next to a Wanderer playing that build.
+`tools/callings.js` does the same for the callings: the Warrior, Archer and Mage each with their matching build next to a Wanderer playing that build, and the Volkhv and Runeblade with Dexterity and Magic builds.
 
 ```
 node tools/callings.js 60 hero

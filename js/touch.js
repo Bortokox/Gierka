@@ -68,7 +68,7 @@ function touchTick(){
     if(e){mouse.x=e.x;mouse.y=e.y;mouse.down=true;touch.held=true}else if(touch.held){touch.held=false;mouse.down=false}}
   else if(touch.held){touch.held=false;mouse.down=false}
   const talk=touchEl.querySelector('[data-t="talk"]'),near=!!(npcNear()||merchantNear());if(talk.hidden===near)talk.hidden=!near;
-  const sw=touchEl.querySelector('[data-t="swap"] span'),nx=WEAPONS[(p.weapon+1+(p.stolen===(p.weapon+1)%3?1:0))%3];
+  const sw=touchEl.querySelector('[data-t="swap"] span'),nx=WEAPONS[(()=>{let i=nextW(p.weapon);if(i===p.stolen)i=nextW(i);return i})()];
   if(sw.textContent!==nx.name){sw.textContent=nx.name;sw.parentNode.style.setProperty('--c',nx.c)}
 }
 // Auto-attack: the nearest enemy in reach of the weapon in hand (the bow and magic need a clear line).

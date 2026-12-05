@@ -264,10 +264,14 @@ test('callings: picked on the title screen, each changes the hero, and the daily
   await go(()=>{for(const k in CALL_NEED)CALL_NEED[k]=()=>true;setState('title')});await pg.click('[data-call=warrior]');
   const w=await go(()=>{newGame(false);const base=derived(player.stats).maxHp;return{c:player.calling,str:player.stats.str,wpn:player.weapon,hp:player.d.maxHp,base,saved:localStorage.getItem('gierka_calling'),on:document.querySelector('[data-call=warrior]')}});
   eq(w.c,'warrior','calling');eq(w.str,2,'+1 Strength');eq(w.wpn,0,'sword');ok(w.hp>w.base,'more health');eq(w.saved,'warrior','remembered');
-  const h=await go(()=>{setCalling('hunter');newGame(false);return{wpn:player.weapon,pierce:player.d.pierce,dex:player.stats.dex}});eq(h.wpn,1,'hunter starts with the bow');eq(h.pierce,1,'arrows pierce');eq(h.dex,2,'+1 Dexterity');
-  const s=await go(()=>{setCalling('seer');newGame(false);return{f:player.fortune,max:player.d.fortuneMax}});eq(s.f,s.max,'seer starts with full fortune');
-  const hb=await go(()=>{setCalling('herbalist');newGame(false);setState('play');player.hp=1;pickups=[{x:player.x,y:player.y,type:'hp',t:10}];__step(2);return{hp:player.hp,max:player.d.maxHp}});
-  eq(hb.hp,1+Math.round(hb.max*.15*1.6),'herbs heal 60% more');
+  const h=await go(()=>{setCalling('archer');newGame(false);setState('play');const a=player.weapon;setWeapon(0);setWeapon(2);cycleWeapon(1);return{wpn:a,now:player.weapon,pierce:player.d.pierce,dex:player.stats.dex}});
+  eq(h.wpn,1,'archer has the bow');eq(h.now,1,'and cannot switch away from it');eq(h.pierce,1,'arrows pierce');eq(h.dex,2,'+1 Dexterity');
+  const m=await go(()=>{setCalling('mage');newGame(false);setState('play');enemies=[];spawnQueue=[];const e=makeEnemy('grunt',player.x+80,player.y);e.hp=e.maxHp=1e6;enemies.push(e);
+    for(let i=0;i<8;i++)hit(e,10,0,0,2);return{wpn:player.weapon,armed:player.combo===2&&player.comboT>0}});
+  eq(m.wpn,2,'mage has magic');ok(m.armed,'eight hits ready the mastery strike');
+  const rb=await go(()=>{setCalling('runeblade');newGame(false);setState('play');const ws=[player.weapon];cycleWeapon(1);ws.push(player.weapon);cycleWeapon(1);ws.push(player.weapon);
+    player.lastHitW=0;player.comboWin=1;setWeapon(2);return{ws,combo:player.combo}});
+  eq(rb.ws,[0,2,0],'runeblade cycles sword and magic');eq(rb.combo,2,'sword then magic is a combo');
   eq(await go(()=>{newGame(true);return player.calling}),'wanderer','daily dungeon is always a Wanderer');
   const res=await go(()=>{setCalling('warrior');newGame(false);setState('play');saveRun();const c0=player.calling;player=newPlayer();resumeRun();return[c0,player.calling,player.stats.str]});
   eq(res,['warrior','warrior',2],'a resumed run keeps its calling');
@@ -322,17 +326,19 @@ test('the spring ending: Koschei slain, no god, no pact',async({go})=>{
 
 // ---------------------------------------------------------------- Book pages, save codes, calling unlocks and relics
 test('callings unlock with milestones, and each calling has a relic only it can find',async({go})=>{
-  const r=await go(()=>{const locked=[...document.querySelectorAll('[data-call]')].filter(b=>b.disabled).map(b=>b.dataset.call);setCalling('seer');const still=calling;
+  const r=await go(()=>{const locked=[...document.querySelectorAll('[data-call]')].filter(b=>b.disabled).map(b=>b.dataset.call);setCalling('mage');const still=calling;
     best=12;chron.tot.kills=350;setState('title');const after=[...document.querySelectorAll('[data-call]')].filter(b=>b.disabled).map(b=>b.dataset.call);
-    setCalling('hunter');newGame(false);const pool=relicPool();return{locked,still,after,cal:player.calling,hasQ:pool.includes('quiver'),hasA:pool.includes('anvil')}});
-  eq(r.locked,['warrior','hunter','herbalist','seer'],'all locked at first');eq(r.still,'wanderer','a locked calling cannot be picked');eq(r.after,['seer'],'milestones open them');
-  eq(r.cal,'hunter','hunter');ok(r.hasQ&&!r.hasA,'only the hunter relic is offered');
+    setCalling('archer');newGame(false);const pool=relicPool();const after2=(localStorage.setItem('gierka_sealed','1'),setState('title'),[...document.querySelectorAll('[data-call]')].filter(b=>b.disabled).map(b=>b.dataset.call));
+    return{locked,still,after,after2,cal:player.calling,hasQ:pool.includes('quiver'),hasA:pool.includes('anvil'),wave:pool.includes('wave'),split:pool.includes('split')}});
+  eq(r.locked,['warrior','archer','mage','runeblade','volkhv'],'all locked at first');eq(r.still,'wanderer','a locked calling cannot be picked');eq(r.after,['runeblade','volkhv'],'milestones open them');
+  eq(r.after2,[],'closing the gate opens the mixed callings');
+  eq(r.cal,'archer','archer');ok(r.hasQ&&!r.hasA,'only the archer relic is offered');ok(r.split&&!r.wave,'no sword relics for an archer');
   const q=await go(()=>{setState('play');enemies=[];player.relics.quiver=1;player.d.crit=0;const mk=d=>{const e=makeEnemy('grunt',player.x+d,player.y);e.hp=e.maxHp=1e6;enemies.push(e);return e};
     const n=mk(60),f=mk(400);let a=0,b=0;for(let i=0;i<20;i++){n.hp=f.hp=1e6;hit(n,100,0,0,1);hit(f,100,0,0,1);a+=1e6-n.hp;b+=1e6-f.hp}return b/a});
   ok(q>1.25,'the quiver hits far enemies harder: '+q);
 });
 test('the Book has pages for the callings, the feasts and the spring ending, with hints while locked',async({go})=>{
-  const r=await go(()=>{for(const k in CALL_NEED)CALL_NEED[k]=()=>true;setCalling('hunter');newGame(false);openBook();const t=overlay.innerText;return{hunter:!!book.c_hunter,seer:!!book.c_seer,t}});
+  const r=await go(()=>{for(const k in CALL_NEED)CALL_NEED[k]=()=>true;setCalling('archer');newGame(false);openBook();const t=overlay.innerText;return{hunter:!!book.c_archer,seer:!!book.c_mage,t}});
   ok(r.hunter&&!r.seer,'a calling page fills in when the calling is played');ok(/Ways and feasts/.test(r.t)&&/no devil holding your name/.test(r.t),'section and the spring hint');
 });
 test('save codes: copy, wipe, paste back, and a broken code is refused',async({go})=>{

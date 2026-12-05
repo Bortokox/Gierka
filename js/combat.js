@@ -1,8 +1,8 @@
 // Player actions and combat: weapons, dash, hits, reactions, kills and damage.
 'use strict';
 function setWeapon(i){
-  const p=player;if(i===p.weapon)return;if(i===p.stolen){addText(p.x,p.y-30,tr('The Kikimora has it!','Kikimora ją ma!'),'#a8d890',13);return}const prev=p.weapon;p.weapon=i;
-  if(p.comboWin>0&&p.lastHitW===prev&&i===(prev+1)%3){p.combo=i;p.comboT=COMBO_ARMED;const c=COMBOS[i];
+  const p=player;if(i===p.weapon||!canUse(i))return;if(i===p.stolen){addText(p.x,p.y-30,tr('The Kikimora has it!','Kikimora ją ma!'),'#a8d890',13);return}const prev=p.weapon;p.weapon=i;
+  if(p.comboWin>0&&p.lastHitW===prev&&i===nextW(prev)){p.combo=i;p.comboT=COMBO_ARMED;const c=COMBOS[i];
     addText(p.x,p.y-34,c.name+'!',c.c,15);burst(p.x,p.y,c.c,14,160,3);Sfx.play('combo')}
   else if(p.combo!==i)p.combo=-1;
 }
@@ -34,6 +34,8 @@ function hit(e,base,kx,ky,src,pure){
   if(e.shockT>0)dmg*=1+.15*Math.max(1,R('shock'));
   if(e.type==='koschei'&&hunt===4)dmg*=1.5;
   if(p.bardBoss&&isBoss(e))dmg*=1.15;
+  if(src===0&&R('rune'))p.mana=Math.min(p.d.maxMana,p.mana+2);
+  if(src===2&&R('rune'))dmg*=1.2;
   if(src===1&&R('quiver')&&Math.hypot(e.x-p.x,e.y-p.y)>220)dmg*=1.35;
   dmg*=feudMult(e)*eliteArmor(e,src);
   const warded=e.type==='koschei'&&e.shieldT>0&&src!==0&&!pure;if(warded)dmg*=.2;
@@ -48,6 +50,7 @@ function hit(e,base,kx,ky,src,pure){
   Sfx.play(crit?'crit':'hit');
   if(e.hp<=0)kill(e);else if(!pure)react(e);
   if(src!=null&&p.god==='perun'&&++p.godN%5===0)perunStrike(e);
+  if(src!=null)masteryHit(src);
   return crit;
 }
 const ring=(x,y,r,cs)=>effects.push({type:'boom',x,y,r,t:.35,max:.35,cs});
@@ -151,7 +154,7 @@ function attack(){
     else if(p.mana<MANA_COST){p.cd=.3;addText(p.x,p.y-24,tr('Not enough mana','Za mało many'),'#7d9bff',13);Sfx.play('nomana');return}
     else p.mana-=MANA_COST;p.cd=.6/(1+p.stats.mag*.03);Sfx.play('cast');
     const tgt=Math.max(40,Math.hypot(mouse.x-p.x,mouse.y-p.y));
-    projs.push({owner:'p',type:'orb',x:p.x+ca*18,y:p.y+sa*18,vx:ca*430,vy:sa*430,r:8,dmg:d.spellDmg,maxTrav:tgt,trav:0,life:3});
+    projs.push({owner:'p',type:'orb',x:p.x+ca*18,y:p.y+sa*18,vx:ca*430,vy:sa*430,r:combo&&solo()?11:8,dmg:d.spellDmg*(combo&&solo()?1.3:1),maxTrav:tgt,trav:0,life:3});
   }
 }
 function explode(x,y,mult=1,echo=false){

@@ -125,6 +125,7 @@ const SPR={
     quiver:sprite(['..g.g.g..','..m.m.m..','.kkkkkkk.','.knnnnnk.','.knNnNnk.','.knnnnnk.','.knNnNnk.','.knnnnnk.','..kkkkk..']),
     mortar:sprite(['.f.....n.','..f...n..','...f.n...','kkkkkkkkk','kxxxxxxxk','.kxxxxxk.','..kxxxk..','...kkk...','..kkkkk..']),
     wax:sprite(['....y....','...yoy...','....k....','...www...','..wwwww..','.wwwwwww.','..wwwww..','...www...','.........']),
+    rune:sprite(['..kkkkk..','.kdddddk.','kddoddddk','kdddoddDk','kddododDk','kddddoDDk','kdddoDDDk','.kDDDDDk.','..kkkkk..'],{pal:{o:'#ff9a3c'}}),
     witch:sprite(['..g.g.g..','...g.g...','kkkkkkkkk','.kgggggk.','kdgggggdk','kdddddddk','kdddddddk','.kdddddk.','..k...k..'],{pal:{g:'#9dff6a'}}),
     club:sprite(['......nnn','.....nnnn','....nNnnn','....nnNn.','...nnn...','..nn.....','.nn......','nn.......','n........'],{pal:{n:'#c8a878',N:'#7a6e58'}}),
     comb:sprite(['.........','.kkkkkkk.','kcwwwwwck','kcCCCCCck','c.c.c.c.c','c.c.c.c.c','c.c.c.c.c','.........','.........'],{pal:{c:'#6fd0e0',C:'#3f8a9a'}}),

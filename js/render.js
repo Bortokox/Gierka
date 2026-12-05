@@ -256,8 +256,9 @@ function drawHud(){
     drawSpr(SPR.icons[id],x+14,y+14,2);
     if(R(id)>1){ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.font='700 9px Silkscreen,monospace';ctx.strokeText('x'+R(id),x+22,y+27);ctx.fillStyle='#fff';ctx.fillText('x'+R(id),x+22,y+27)}});
   WEAPONS.forEach((w,i)=>{const x=W/2-96+i*66,y=H-88,sel=i===p.weapon,noMana=i===2&&p.mana<MANA_COST;
+    if(!canUse(i)){ctx.fillStyle='#0a0b10aa';ctx.fillRect(x,y,58,58);ctx.strokeStyle='#2a2a33';ctx.lineWidth=1;ctx.strokeRect(x,y,58,58);ctx.save();ctx.globalAlpha=.18;ctx.translate(x+29,y+30);ctx.rotate(-Math.PI/4);drawSpr([SPR.sword,SPR.bow,SPR.staff][i],0,0,i===1?1.5:1.6);ctx.restore();return}
     ctx.fillStyle=sel?'#2a2d3bee':'#14151cbb';ctx.fillRect(x,y,58,58);ctx.strokeStyle=sel?w.c:'#444';ctx.lineWidth=sel?3:1;ctx.strokeRect(x,y,58,58);
-    const armed=p.combo===i&&p.comboT>0,hint=!armed&&p.comboWin>0&&p.lastHitW===p.weapon&&i===(p.weapon+1)%3;
+    const armed=p.combo===i&&p.comboT>0,hint=!armed&&p.comboWin>0&&p.lastHitW===p.weapon&&i===nextW(p.weapon)&&!solo();
     if(armed||hint){const pulse=Math.floor(performance.now()/120)%2;ctx.fillStyle=armed?COMBOS[i].c:'rgba(255,255,255,.7)';for(let k=0;k<58;k+=8)if((k/8+pulse)%2===0){ctx.fillRect(x+k,y-6,4,4);ctx.fillRect(x+k,y+60,4,4)}
       if(armed){ctx.textAlign='center';ctx.font='700 9px Silkscreen,monospace';ctx.fillStyle=COMBOS[i].c;ctx.fillText(COMBOS[i].name.toUpperCase(),x+29,y-10)}}
     if(sel&&p.cd>0){const max=i===0?.42/d.atkSpeed:i===1?.5/d.atkSpeed:.6/(1+p.stats.mag*.03);ctx.fillStyle='#0008';ctx.fillRect(x,y,58,58*clamp(p.cd/max,0,1))}

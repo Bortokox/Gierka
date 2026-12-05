@@ -60,7 +60,7 @@ function steerSoul(q,dt){
 // ---------- the Kikimora steals a weapon for the room; hit her three times to get it back, doubled ----------
 const KIKI_HITS=3;
 function kikiSteal(){
-  const p=player,w=favIdx();p.stolen=w;if(p.weapon===w)p.weapon=(w+1)%3;
+  const p=player,w=canUse(favIdx())?favIdx():CALLS[CALL()].weapons[0];p.stolen=w;if(p.weapon===w)p.weapon=nextW(w);
   setBanner({text:'Kikimora!',sub:tr(`She snatched your ${WEAPONS[w].name.toLowerCase()}. Hit her ${KIKI_HITS} times to get it back`,`Porwała twój ${WEAPONS[w].name.toLowerCase()}. Traf ją ${KIKI_HITS} razy, by go odzyskać`),t:2.6,keep:true});Sfx.play('mimic');log(tr(`The Kikimora stole your ${WEAPONS[w].name.toLowerCase()}`,`Kikimora porwała twój ${WEAPONS[w].name.toLowerCase()}`));
 }
 function kikiHit(e){
@@ -72,7 +72,7 @@ function kikiCaught(){
   banner=({text:tr('Kikimora caught','Kikimora złapana'),sub:tr(`She gives back your ${WEAPONS[w].name.toLowerCase()}, sharper than before: +1 ${SI[st].name}, +1 fortune`,`Oddaje twój ${WEAPONS[w].name.toLowerCase()}, ostrzejszy niż wcześniej: +1 do ${SI[st].gen}, +1 fortuna`),t:2.6});log(tr('Caught the Kikimora','Złapana Kikimora'));Sfx.play('relic');
 }
 function kikiEscaped(){const w=player.stolen;player.stolen=-1;if(w>=0)banner={text:tr('The Kikimora got away','Kikimora uciekła'),sub:tr(`She dropped your ${WEAPONS[w].name.toLowerCase()} as she fled`,`Uciekając, upuściła twój ${WEAPONS[w].name.toLowerCase()}`),t:2.2}}
-function cycleWeapon(dir){const p=player;let i=(p.weapon+dir+3)%3;if(i===p.stolen)i=(i+dir+3)%3;setWeapon(i)}
+function cycleWeapon(dir){const p=player;let i=nextW(p.weapon,dir);if(i===p.stolen)i=nextW(i,dir);setWeapon(i)}
 
 // ---------- Kupala Night: on June 23 and 24 the fern flower blooms somewhere in the cellar ----------
 const kupalaNight=()=>{if(/[?&]kupala/.test(location.search))return true;const d=new Date();return d.getMonth()===5&&(d.getDate()===23||d.getDate()===24)};

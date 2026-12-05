@@ -9,7 +9,7 @@ const tutDone=()=>{try{const k=localStorage.getItem('gierka_tutorial');return k=
 const tutHold=()=>!!tut&&tut.step<4;
 function tutStart(){
   tut=null;tipEl.hidden=true;
-  if(level!==1||daily||tutDone())return;
+  if(level!==1||daily||tutDone()||CALL()!=='wanderer'||practice)return;
   tut={step:0,t:0,dist:0,x:player.x,y:player.y,shown:-1};
 }
 function tutFinish(){tut=null;tipEl.hidden=true;try{localStorage.setItem('gierka_tutorial','1')}catch(e){}}

@@ -100,7 +100,8 @@ function choose(i){
   if(level%3===0)openRelic();else nextLevel();
 }
 function nextLevel(){if(gambling)return;recLevelEnd();level++;saveRun();startLevel();setState('play')}
-function relicPool(){return RELIC_IDS.filter(id=>!RELICS[id].boss&&(!RELICS[id].call||RELICS[id].call===CALL())&&R(id)<RELICS[id].max&&!(id==='phoenix'&&player.usedPhoenix))}
+const RELIC_W={split:1,ricochet:1,wave:0,echo:2,siphon:2};
+function relicPool(){return RELIC_IDS.filter(id=>!RELICS[id].boss&&(RELIC_W[id]==null||canUse(RELIC_W[id]))&&(!RELICS[id].call||RELICS[id].call===CALL())&&R(id)<RELICS[id].max&&!(id==='phoenix'&&player.usedPhoenix))}
 function openRelic(){
   reseed('R'+level);const pool=shuffle(relicPool()).slice(0,3);if(!pool.length)return nextLevel();
   relicCards=pool;state='relic';mouse.down=false;overlay.className='';

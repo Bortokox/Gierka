@@ -41,7 +41,7 @@ function fusionList(){const fl=FUSIONS.filter(f=>F(f.id));return fl.length?`<div
 const dmgMult=()=>(player.devilDmg||1)*(1+.05*V('smith'))*(R('glass')?1.4:1)*(R('berserk')&&player.hp<player.d.maxHp*.4?1.5:1);
 function newGame(d=false){
   practice=false;daily=d;dailyKey=today();player=newPlayer();level=1;kills=0;runLog=[];lastAdapt=-1;pendingCurse=null;bonusPick=false;hunt=0;
-  player.name=NAMES[Math.floor(Math.random()*NAMES.length)];applyDiff();applyCalling();recalc();player.hp=player.d.maxHp;player.fortune=Math.min(player.d.fortuneMax,1+V('shrine'));if(CALL()==='seer')player.fortune=player.d.fortuneMax;
+  player.name=NAMES[Math.floor(Math.random()*NAMES.length)];applyDiff();applyCalling();recalc();player.hp=player.d.maxHp;player.fortune=Math.min(player.d.fortuneMax,1+V('shrine'));
   player.spite=dom.grudge>=3;rollFern();rollSeason();rollSheep();startHeir();
   ghostRec=daily?null:loadGhost();ghostLevel=-1;
   if(ghostRec&&ghostRec.level>=3){const c=[];for(let l=2;l<=Math.min(ghostRec.level,14);l++)if(l%5)c.push(l);ghostLevel=c[Math.floor(Math.random()*c.length)]}

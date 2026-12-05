@@ -87,7 +87,7 @@ function startLevel(){
   startSmok(subs);storyStart(subs);placeSheep(subs);borutaDue(subs);
   realmStart(subs);seasonStart(subs);
   if(npc&&npc.kind==='skarb')subs.push(tr('The Skarbnik is watching. Clear this room without a scratch and his hoard is yours','Skarbnik patrzy. Oczyść tę komnatę bez draśnięcia, a jego skarb będzie twój'));
-  if(!levelBoss&&level>=3&&rng()<.12){spawnQueue.splice(randi(0,Math.min(3,spawnQueue.length)),0,'kiki');subs.push(tr('Something giggles behind the barrels','Coś chichocze za beczkami'))}
+  if(!levelBoss&&level>=3&&rng()<.12&&!solo()){spawnQueue.splice(randi(0,Math.min(3,spawnQueue.length)),0,'kiki');subs.push(tr('Something giggles behind the barrels','Coś chichocze za beczkami'))}
   if(fern)subs.push(tr('It is Kupala Night. The fern flower blooms somewhere in this room','Jest Noc Kupały. Gdzieś w tej komnacie kwitnie kwiat paproci'));
   if(secret)subs.push(tr('You sense a secret in this room','Wyczuwasz w tej komnacie sekret'));
   if(traps.length&&level===2)subs.push(tr('Beware the traps. They hurt enemies too','Uważaj na pułapki. Ranią też wrogów'));
