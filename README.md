@@ -376,7 +376,7 @@ There is one trap on level 2, and one more every third level, up to five. Boss r
 | Upiór | A restless wraith | Only in Nawia and at the gate. Floats over traps and lunges at you |
 | Dragon hatchling | The dragon's young | Only in the Dragon's Den. Keep their distance and spit fans of embers |
 
-**Elites.** From level 8, some enemies climb up as elites: a crown and a coloured aura, a tag with their trait, twice the health and a little more damage. At most three are alive at once, and they become more common the deeper you go (less often on Pilgrim, more often on Bogatyr). They often drop a health potion.
+**Elites.** From level 8, some enemies climb up as elites: a crown and a coloured aura, a tag with their trait, twice the health and a little more damage. At most three are alive at once, and they become more common the deeper you go (less often on Pilgrim, more often on Bogatyr). Some drop a health potion.
 
 | Trait | What it does | How to fight it |
 | --- | --- | --- |

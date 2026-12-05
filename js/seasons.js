@@ -31,7 +31,7 @@ function seasonStart(subs){
   if(!seasonFloor())return;bookSee('f_'+seasonKind);const k=seasonKind;banner.text=sName(k);subs.push(PL?SEASONS[k].subP:SEASONS[k].sub);
   if(k==='dziady'){for(let i=0;i<5;i++)spawnQueue.splice(randi(0,spawnQueue.length),0,'upior');Sfx.play('ghost')}
   else if(k==='gody'){player.fortune=Math.min(player.d.fortuneMax,player.fortune+1);Sfx.play('coin')}
-  else if(k==='jare'){for(let i=0;i<3;i++){const pt=freePoint(120);pickups.push({x:pt.x,y:pt.y,type:'hp',t:60})}}
+  else if(k==='jare'){for(let i=0;i<2;i++){const pt=freePoint(120);pickups.push({x:pt.x,y:pt.y,type:'hp',t:60})}}
   log(tr('Walked the floor of ','Przejście przez piętro: ')+sName(k));
 }
 // Called for every enemy as it appears.

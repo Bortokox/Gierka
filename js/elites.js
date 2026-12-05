@@ -35,7 +35,7 @@ function eliteDeath(e){
   if(!e.elite)return;const t=ELITES[e.elite];
   if(e.elite==='splitting')for(let i=0;i<3;i++){const a=i*TAU/3;pending.push({x:clamp(e.x+Math.cos(a)*24,WALL+12,W-WALL-12),y:clamp(e.y+Math.sin(a)*24,WALL+12,H-WALL-12),type:'swarm',t:.2,max:.2})}
   if(e.elite==='vengeful'){for(let i=0;i<10;i++)enemyShot(e,i*TAU/10,190,e.dmg*.5,t.c,6);Sfx.play('boom')}
-  if(curse!=='noheal'&&!saltRoom()&&rng()<.6)pickups.push({x:e.x,y:e.y,type:'hp',t:12});
+  if(curse!=='noheal'&&!saltRoom()&&rng()<.3)pickups.push({x:e.x,y:e.y,type:'hp',t:12});
   burst(e.x,e.y,t.c,24,240,4);
 }
 function drawElite(e){

@@ -69,7 +69,7 @@ function kill(e){
   if(realmRise(e))return;
   if(e.type==='koschei'&&hunt<4&&!e.revived){e.revived=true;e.hp=e.maxHp*.5;e.shieldT=2;banner={text:tr('Deathless','Nieśmiertelny'),sub:tr('Koszczej cannot die while his needle is hidden','Koszczej nie może umrzeć, póki jego igła jest ukryta'),t:2.4};burst(e.x,e.y,'#d2aaff',40,260,4);Sfx.play('revive');return}
   const big=isBoss(e);
-  if(R('mortar')&&e.lastSrc===2&&!big&&Math.random()<.1)pickups.push({x:e.x,y:e.y,type:'hp',t:12});
+  if(R('mortar')&&e.lastSrc===2&&!big&&Math.random()<.05)pickups.push({x:e.x,y:e.y,type:'hp',t:12});
   e.dead=true;kills++;recKill(e);dieFx(e);if(big){freeze(.25);screenFlash('255,255,255',.5)}else if(e.type==='brute'||e.type==='mimic'||e.type==='ghost'||e.type==='boruta')freeze(.06);burst(e.x,e.y,e.c,big?70:18,big?320:200,4);shake=Math.max(shake,big?14:3);
   Sfx.play(big?'boom':'kill');
   const p=player,famine=curse==='noheal'||saltRoom();
@@ -77,7 +77,8 @@ function kill(e){
   if(R('siphon'))p.mana=Math.min(p.d.maxMana,p.mana+5*R('siphon'));
   const st=['str','dex','mag'][e.lastSrc];if(st)gainAff(st,big?8:e.type==='brute'||e.type==='ghost'?2:1);
   const drops=famine?0:big?6:e.type==='brute'?(Math.random()<p.d.drop*2*(p.spite?.5:1)?1:0):(Math.random()<p.d.drop*(p.spite?.5:1)?1:0);
-  for(let i=0;i<drops;i++)pickups.push({x:e.x+rand(-20,20),y:e.y+rand(-20,20),type:Math.random()<.55?'hp':'mana',t:12});
+  // Healing herbs drop half as often as mana potions would suggest: a drop that rolls a herb is kept only half the time.
+  for(let i=0;i<drops;i++){const hp=Math.random()<.55;if(hp&&Math.random()<.5)continue;pickups.push({x:e.x+rand(-20,20),y:e.y+rand(-20,20),type:hp?'hp':'mana',t:12})}
   if(e.type==='mimic'){if(relicPool().length)pickups.push({x:e.x,y:e.y,type:'relic',t:30});for(let i=0;i<2;i++)pickups.push({x:e.x+rand(-24,24),y:e.y+rand(-24,24),type:'coin',t:20})}
   else if(e.type==='ghost'){
     const own=((ghostRec&&ghostRec.relics)||[]).filter(id=>RELICS[id]&&R(id)<RELICS[id].max&&!(id==='phoenix'&&p.usedPhoenix));
