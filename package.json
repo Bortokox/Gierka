@@ -1,0 +1,12 @@
+{
+  "name": "nawias-gate",
+  "private": true,
+  "description": "Nawia's Gate, a roguelike in Slavic folklore. The game itself needs no build: open index.html. These scripts are for the tests and balance tools only.",
+  "scripts": {
+    "test": "node tests/run.js",
+    "balance": "node tools/balance.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

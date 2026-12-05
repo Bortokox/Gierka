@@ -1,0 +1,187 @@
+// Automated tests: each test opens index.html in a fresh headless Chromium page, drives the game through its
+// own functions (the scripts share one global scope, so page.evaluate can call them), and checks the result.
+// Any error the page throws fails the test it happened in.
+//   npm test                 all tests
+//   npm test -- realm        only tests whose name contains "realm"
+// Needs Node 18+ and Playwright (npm install, then npx playwright install chromium).
+'use strict';
+const path=require('path'),{chromium,devices}=require('playwright');
+const URL='file://'+path.resolve(__dirname,'../index.html');
+const tests=[];const test=(name,fn,opts)=>tests.push({name,fn,opts:opts||{}});
+class Fail extends Error{}
+const ok=(cond,msg)=>{if(!cond)throw new Fail(msg)};
+const eq=(a,b,msg)=>ok(JSON.stringify(a)===JSON.stringify(b),`${msg}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
+
+// A fresh run with the prologue and the first lesson already seen, unless a test asks for them.
+const FRESH=`localStorage.clear();localStorage.setItem('gierka_prologue','1');localStorage.setItem('gierka_tutorial','1');`;
+// Run the game for n frames of 1/60 s, playing only while state is 'play'.
+const STEP=`window.__step=(n,f)=>{for(let i=0;i<n;i++){if(f)f();if(state==='play')update(1/60)}};`;
+
+// ---------------------------------------------------------------- start and screens
+test('title screen loads with its buttons',async({go})=>{
+  const r=await go(()=>({state,txt:overlay.innerText,acts:[...overlay.querySelectorAll('[data-act]')].map(b=>b.dataset.act)}));
+  eq(r.state,'title','state');ok(/Nawia's Gate/.test(r.txt),'title text');
+  for(const a of['start','daily','village','book','settings','full'])ok(r.acts.includes(a),'button '+a);
+});
+test('a new run starts on level 1 with a wave queued',async({go})=>{
+  const r=await go(()=>{newGame(false);return{state,level,q:spawnQueue.length,hp:player.hp,max:player.d.maxHp}});
+  eq(r.level,1,'level');ok(r.q>0,'wave');eq(r.hp,r.max,'full health');
+});
+test('the prologue plays once, on the very first run',async({go})=>{
+  await go(()=>{localStorage.removeItem('gierka_prologue');newGame(false);if(state==='lesson'||state==='altar')setState('play')});
+  ok(await go(()=>state==='talk'&&/dug too deep/.test(overlay.innerText)),'prologue shown');
+  await go(()=>{talkChoice(0);newGame(false)});ok(await go(()=>state!=='talk'),'not shown again');
+});
+test('pause, resume and the pause screen buttons',async({go,pg})=>{
+  await go(()=>{newGame(false);setState('play')});await pg.keyboard.press('Escape');
+  eq(await go(()=>state),'paused','Esc pauses');ok(await go(()=>!!overlay.querySelector('[data-act=full]')),'full-screen button on pause');
+  await pg.keyboard.press('Escape');eq(await go(()=>state),'play','Esc resumes');
+});
+
+// ---------------------------------------------------------------- combat and rooms
+test('killing a room clears it and opens a door, then the upgrade screen',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');spawnQueue.length=0;pending.length=0;for(const e of enemies)kill(e);
+    const e=makeEnemy('grunt',300,300);enemies.push(e);hit(e,1e6,0,0,0);__step(200);const d=!!doors;if(doors)enterDoor(doors[0]);return{d,state,cards:cards&&cards.length}});
+  ok(r.d,'door opened');eq(r.state,'upgrade','upgrade screen');eq(r.cards,3,'three cards');
+});
+test('the player takes damage and dies, and the death screen shows the run summary',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');player.inv=0;player.fortune=0;player.devilLife=false;const h=player.hp;damagePlayer(10,'grunt');const took=h-player.hp;
+    player.inv=0;damagePlayer(1e7,'brute');return{took,state,sum:!!overlay.querySelector('.summary'),bars:overlay.querySelectorAll('.hpc .bar').length}});
+  ok(r.took>0,'took damage');eq(r.state,'dead','dead');ok(r.sum,'summary shown');eq(r.bars,1,'one bar for level 1');
+});
+test('fortune cheats death once',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');player.inv=0;player.fortune=3;player.devilLife=false;damagePlayer(1e7,'grunt');return{state,hp:player.hp,f:player.fortune}});
+  eq(r.state,'play','still alive');ok(r.hp>0,'health back');eq(r.f,0,'fortune spent');
+});
+test('the Deathless Crown takes half a hit from mana, at 2 mana a point',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');player.relics.crown=1;player.stats.luk=0;recalc();player.mana=100;player.inv=0;player.d.dodge=0;const h=player.hp;damagePlayer(20,'grunt');return{hp:h-player.hp,mana:100-player.mana}});
+  eq(r.hp,10,'health lost');eq(r.mana,20,'mana spent');
+});
+test('every level from 1 to 34 starts without errors',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');const bad=[];for(let l=1;l<=34;l++){level=l;startLevel();if(!spawnQueue.length&&!enemies.length)bad.push(l);__step(30)}return bad});
+  eq(r,[],'levels without a wave');
+});
+test('bosses: the right boss on levels 5, 10 and 30, and boss kills are remembered',async({go})=>{
+  const r=await go(()=>{newGame(false);const b={};for(const l of[5,10,30]){level=l;startLevel();b[l]=levelBoss}
+    level=5;startLevel();const e=makeEnemy('boss',300,300);enemies.push(e);kill(e);return{b,realm:player.realms[1]}});
+  eq(r.b,{5:'boss',10:'smok',30:'marzanna'},'bosses');eq(r.realm,'boss','realm recorded');
+});
+
+// ---------------------------------------------------------------- difficulty and balance
+test('difficulty scales enemies: Pilgrim < Hero < Bogatyr',async({go})=>{
+  const r=await go(()=>{const out={};for(const k of['pilgrim','hero','bogatyr']){diff=k;newGame(false);level=25;const e=makeEnemy('grunt',300,300);out[k]=[e.maxHp,e.dmg]}diff='hero';return out});
+  ok(r.pilgrim[0]<r.hero[0]&&r.hero[0]<r.bogatyr[0],'health order');ok(r.pilgrim[1]<r.hero[1]&&r.hero[1]<r.bogatyr[1],'damage order');
+});
+test('upgrades heal 25% before level 11 and less after',async({go})=>{
+  const r=await go(()=>{const f=lv=>{newGame(false);level=lv;player.hp=1;player.extraPick=0;openUpgrade();cards=[{stat:'luk',tier:0,amt:1}];choose(0);return Math.round((player.hp-1)/player.d.maxHp*100)};return{early:f(4),late:f(14)}});
+  eq(r.early,25,'early heal');ok(r.late<25,'late heal is smaller');
+});
+test('the bot can play the first levels without errors',async({go,pg})=>{
+  await pg.addScriptTag({path:path.join(__dirname,'../tools/bot.js')});
+  const r=await go(()=>botRun('str','pilgrim',4));ok(r.reached>=2,'bot made progress');
+});
+
+// ---------------------------------------------------------------- realms and story
+test('realms: each fallen boss gives the next floors its own look and rule',async({go})=>{
+  const r=await go(()=>{const out={};for(const[bt,lv]of[['boss',6],['smok',11],['giant',16],['rusalka',16],['koschei',16],['licho',16]]){newGame(false);setState('play');player.realms[Math.floor(lv/5)]=bt;level=lv;startLevel();out[bt]=realm}return out});
+  for(const k in r)eq(r[k],k,'realm '+k);
+});
+test('levels 26-29 are Nawia, and Marzanna waits at the gate',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');level=27;startLevel();const a=realm;level=30;startLevel();return{a,boss:levelBoss}});
+  eq(r.a,'nawia','Nawia');eq(r.boss,'marzanna','Marzanna');
+});
+test('Marzanna: winter at half health, the effigy drowned in the river hurts her',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');level=30;startLevel();spawnQueue.length=0;pending.length=0;const e=makeEnemy('marzanna',W/2,200);enemies.push(e);
+    player.hp=player.d.maxHp=1e6;player.inv=99;e.hp=e.maxHp*.49;__step(5);const eff=!!effigy;player.x=effigy.x;player.y=effigy.y;__step(2);const held=effigy.held;
+    const before=e.hp;player.x=W/2;player.y=H-WALL-20;__step(2);return{eff,held,done:effigy.done,dmg:Math.round((before-e.hp)/e.maxHp*100)}});
+  ok(r.eff,'effigy appears');ok(r.held,'picked up');ok(r.done,'drowned');ok(r.dmg>=20,'she loses about a quarter');
+});
+test('closing the gate: the ending, the won screen and keep descending to level 31',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');player.god='perun';level=30;startLevel();npc={kind:'tale',x:W/2,y:H/2};ending();const t=/Perun/.test(overlay.innerText);talkChoice(0);
+    const won=state,sealed=localStorage.getItem('gierka_sealed');setState('play');level=31;startLevel();__step(60);return{t,won,sealed,lv:level}});
+  ok(r.t,'Perun ending');eq(r.won,'won','won screen');eq(r.sealed,'1','gate counted');eq(r.lv,31,'level 31 runs');
+});
+
+// ---------------------------------------------------------------- saving, Book, settings
+test('a run is saved at each door and resumes with its state',async({go,pg})=>{
+  await go(()=>{newGame(false);player.stats.str=5;player.relics.vamp=2;player.god='perun';kills=42;recalc();level=6;nextLevel()});
+  await pg.reload();await pg.waitForTimeout(300);
+  ok(await go(()=>!!savedRunLine()),'Continue offered');await pg.keyboard.press('Enter');
+  const r=await go(()=>({level,kills,str:player.stats.str,vamp:player.relics.vamp,god:player.god}));
+  eq(r,{level:7,kills:42,str:5,vamp:2,god:'perun'},'resumed state');
+  await go(()=>{player.inv=0;player.fortune=0;player.devilLife=false;damagePlayer(1e7,'grunt')});ok(await go(()=>!localStorage.getItem('gierka_run')),'death clears the save');
+});
+test('the Book fills in pages as you meet things, and every page has a picture',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');const a=bookCount();enemies.push(makeEnemy('archer',300,300));const b=bookCount();
+    for(const[,l]of BOOK)for(const x of l)book[x[0]]=1;openBook();return{a,b,n:overlay.querySelectorAll('.page').length,all:BOOK_N}});
+  ok(r.b>r.a,'page unlocked');eq(r.n,r.all,'all pages shown');
+  const missing=await go(()=>new Promise(res=>setTimeout(()=>res([...overlay.querySelectorAll('.page img')].filter(i=>!i.naturalWidth).length),200)));eq(missing,0,'pictures missing');
+});
+test('settings are saved and colour-blind colours apply',async({go})=>{
+  const r=await go(()=>{openSettings();overlay.querySelector('[data-set=cb]').click();return{cb:SET.cb,str:SI.str.c,stored:JSON.parse(localStorage.getItem('gierka_settings')).cb}});
+  ok(r.cb&&r.stored,'saved');eq(r.str,'#ff8c3c','strength colour');
+});
+
+// ---------------------------------------------------------------- first lesson and run summary
+test('the first lesson: walk, strike, weapons, dash, and the level waits for it',async({go})=>{
+  const r=await go(()=>{localStorage.setItem('gierka_tutorial','0');newGame(false);setState('play');const steps=[];
+    __step(200);steps.push(tut.step);__step(120,()=>{keys.KeyD=true});keys.KeyD=false;steps.push(tut.step);const held=spawnQueue.length>0;
+    const aim=()=>{const e=enemies.find(x=>x.tut&&!x.dead);mouse.down=!!e;if(e){player.x=e.x-60;player.y=e.y;mouse.x=e.x;mouse.y=e.y}};
+    __step(900,aim);steps.push(tut.step);for(const w of[1,2]){setWeapon(w);__step(400,aim)}mouse.down=false;steps.push(tut.step);dash();__step(10);steps.push(tut.step);
+    return{steps,held,done:localStorage.getItem('gierka_tutorial')}});
+  eq(r.steps,[0,1,2,3,4],'lesson steps');ok(r.held,'the wave waited');eq(r.done,'1','remembered');
+});
+test('the run summary counts damage, kills and levels',async({go})=>{
+  const r=await go(()=>{newGame(false);setState('play');player.inv=0;player.d.dodge=0;player.stats.luk=0;
+    const e=makeEnemy('grunt',300,300);enemies.push(e);hit(e,1e6,0,0,0);damagePlayer(10,'archer');nextLevel();
+    player.inv=0;player.fortune=0;player.devilLife=false;damagePlayer(1e7,'brute');
+    return{tiles:[...overlay.querySelectorAll('.tile b')].map(b=>b.textContent),bars:overlay.querySelectorAll('.hpc .bar').length}});
+  eq(r.bars,2,'two levels charted');eq(r.tiles.length,6,'six tiles');
+});
+
+// ---------------------------------------------------------------- phones
+test('touch: controls switch on, both sticks work, buttons work',async({go,pg,ctx})=>{
+  await go(()=>{newGame(false);setState('play');player.inv=99});
+  ok(await go(()=>touch.on&&getComputedStyle(touchEl).display==='block'),'touch layer shown');
+  const box=await (await pg.$('#touch')).boundingBox(),cdp=await ctx.newCDPSession(pg),tp=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts});
+  const L={x:box.x+box.width*.2,y:box.y+box.height*.6,id:1},R={x:box.x+box.width*.8,y:box.y+box.height*.5,id:2};
+  const x0=await go(()=>player.x);await tp('touchStart',[L]);await tp('touchStart',[L,R]);await tp('touchMove',[{...L,x:L.x+60},{...R,y:R.y-80}]);await pg.waitForTimeout(80);
+  const r=await go(x0=>{__step(20);return{dx:player.x-x0,down:mouse.down,aim:Math.round(player.aim*180/Math.PI)}},x0);
+  ok(r.dx>20,'walked right');ok(r.down,'attacking');ok(Math.abs(r.aim+90)<10,'aiming up');
+  await tp('touchEnd',[R]);await pg.waitForTimeout(80);ok(await go(()=>{__step(2);return!mouse.down&&touch.mx>0}),'lifting the right thumb stops attacking only');
+  await tp('touchEnd',[]);const w=await go(()=>player.weapon);await pg.tap('[data-t=swap]');ok(await go(w=>player.weapon!==w,w),'weapon button');
+  await pg.tap('[data-t=pause]');eq(await go(()=>state),'paused','pause button');
+},{phone:true});
+test('touch: a phone starts runs in full screen, and the corner button toggles it',async({go,pg})=>{
+  await go(()=>setState('title'));await pg.tap('[data-act=start]');await pg.waitForTimeout(200);ok(await go(()=>isFull()),'full screen on start');
+  await go(()=>setState('paused'));await pg.tap('#fsc');ok(await go(()=>!isFull()),'corner button leaves');
+},{phone:true});
+test('touch controls can be forced on and off in Settings',async({go})=>{
+  ok(await go(()=>!touch.on),'off on a desktop');
+  await go(()=>{openSettings();overlay.querySelector('[data-touchset=on]').click()});ok(await go(()=>touch.on),'forced on');
+  await go(()=>{overlay.querySelector('[data-touchset=off]').click()});ok(await go(()=>!touch.on),'forced off');
+});
+test('mouse aim maps correctly in full screen',async({go,pg})=>{
+  await go(()=>{newGame(false);setState('play');document.body.classList.add('big')});
+  const r=await go(()=>cv.getBoundingClientRect().toJSON());await pg.mouse.move(r.x+r.width/2,r.y+r.height/2);
+  const m=await go(()=>[Math.round(mouse.x),Math.round(mouse.y)]);ok(Math.abs(m[0]-480)<3&&Math.abs(m[1]-320)<3,'centre maps to 480,320, got '+m);
+});
+
+// ---------------------------------------------------------------- runner
+(async()=>{
+  const only=process.argv[2]||'',list=tests.filter(t=>t.name.includes(only));
+  const browser=await chromium.launch();let failed=0;const t0=Date.now();
+  for(const t of list){
+    const ctx=await browser.newContext(t.opts.phone?{...devices['Pixel 7'],viewport:{width:915,height:412}}:{viewport:{width:1100,height:800}});
+    const pg=await ctx.newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error'&&!/ERR_|fonts/.test(m.text()))errs.push(m.text())});
+    const go=(f,a)=>pg.evaluate(f,a);
+    try{
+      await pg.goto(URL);await pg.waitForTimeout(250);await pg.evaluate(FRESH+STEP);await pg.reload();await pg.waitForTimeout(250);await pg.evaluate(STEP);
+      await t.fn({go,pg,ctx});if(errs.length)throw new Fail('page error: '+errs[0]);
+      console.log('  ok  ',t.name);
+    }catch(e){failed++;console.log('  FAIL',t.name,'\n       ',e instanceof Fail?e.message:e.stack.split('\n').slice(0,3).join('\n        '))}
+    await ctx.close();
+  }
+  await browser.close();
+  console.log(`\n${list.length-failed} of ${list.length} passed in ${Math.round((Date.now()-t0)/1000)} s`);process.exit(failed?1:0);
+})();
