@@ -50,7 +50,7 @@ test('the player takes damage and dies, and the death screen shows the run summa
   ok(r.took>0,'took damage');eq(r.state,'dead','dead');ok(r.sum,'summary shown');eq(r.bars,1,'one bar for level 1');
 });
 test('fortune cheats death once',async({go})=>{
-  const r=await go(()=>{newGame(false);setState('play');player.inv=0;player.fortune=3;player.devilLife=false;damagePlayer(1e7,'grunt');return{state,hp:player.hp,f:player.fortune}});
+  const r=await go(()=>{newGame(false);setState('play');player.inv=0;player.d.dodge=0;player.fortune=3;player.devilLife=false;damagePlayer(1e7,'grunt');return{state,hp:player.hp,f:player.fortune}});
   eq(r.state,'play','still alive');ok(r.hp>0,'health back');eq(r.f,0,'fortune spent');
 });
 test('the Deathless Crown takes half a hit from mana, at 2 mana a point',async({go})=>{
@@ -85,7 +85,7 @@ test('elites: only from level 8, at most three, and each trait works',async({go}
   const r=await go(()=>{newGame(false);setState('play');const count=lv=>{level=lv;startLevel();let n=0;for(let i=0;i<400;i++)if(maybeElite(makeEnemy('grunt',300,300)).elite)n++;return n};
     const early=count(5);level=20;startLevel();enemies.length=0;let n=0;for(let i=0;i<40;i++){const e=maybeElite(makeEnemy('grunt',300,300));enemies.push(e);if(e.elite)n++}
     const mk=k=>{enemies.length=0;pending.length=0;projs.length=0;const e=makeEnemy('grunt',400,300);e.elite=k;e.hp=e.maxHp=1e6;e.speed=0;enemies.push(e);return e};
-    const a=mk('armored');hit(a,100,0,0,1);const bow=1e6-a.hp;a.hp=1e6;hit(a,100,0,0,0);const sword=1e6-a.hp;
+    player.d.crit=0;const a=mk('armored');hit(a,100,0,0,1);const bow=1e6-a.hp;a.hp=1e6;hit(a,100,0,0,0);const sword=1e6-a.hp;
     const sp=mk('splitting');kill(sp);const wisps=pending.filter(x=>x.type==='swarm').length;
     const v=mk('vengeful');kill(v);const bolts=projs.filter(q=>q.owner==='e').length;
     const f=mk('frost');player.x=f.x+60;player.y=f.y;player.chillT=0;updateElites(.016);const chill=player.chillT>0;
@@ -122,7 +122,7 @@ test('a run is saved at each door and resumes with its state',async({go,pg})=>{
   ok(await go(()=>!!savedRunLine()),'Continue offered');await pg.keyboard.press('Enter');
   const r=await go(()=>({level,kills,str:player.stats.str,vamp:player.relics.vamp,god:player.god}));
   eq(r,{level:7,kills:42,str:5,vamp:2,god:'perun'},'resumed state');
-  await go(()=>{player.inv=0;player.fortune=0;player.devilLife=false;damagePlayer(1e7,'grunt')});ok(await go(()=>!localStorage.getItem('gierka_run')),'death clears the save');
+  await go(()=>{player.inv=0;player.fortune=0;player.devilLife=false;player.d.dodge=0;player.shieldCd=99;player.wardUp=false;damagePlayer(1e7,'grunt')});ok(await go(()=>!localStorage.getItem('gierka_run')),'death clears the save');
 });
 test('the Book fills in pages as you meet things, and every page has a picture',async({go})=>{
   const r=await go(()=>{newGame(false);setState('play');const a=bookCount();enemies.push(makeEnemy('archer',300,300));const b=bookCount();
@@ -147,7 +147,7 @@ test('the first lesson: walk, strike, weapons, dash, and the level waits for it'
 test('the run summary counts damage, kills and levels',async({go})=>{
   const r=await go(()=>{newGame(false);setState('play');player.inv=0;player.d.dodge=0;player.stats.luk=0;
     const e=makeEnemy('grunt',300,300);enemies.push(e);hit(e,1e6,0,0,0);damagePlayer(10,'archer');nextLevel();
-    player.inv=0;player.fortune=0;player.devilLife=false;damagePlayer(1e7,'brute');
+    player.inv=0;player.d.dodge=0;player.fortune=0;player.devilLife=false;damagePlayer(1e7,'brute');
     return{tiles:[...overlay.querySelectorAll('.tile b')].map(b=>b.textContent),bars:overlay.querySelectorAll('.hpc .bar').length}});
   eq(r.bars,2,'two levels charted');eq(r.tiles.length,6,'six tiles');
 });
@@ -246,7 +246,7 @@ test('Polish: levels, spirits, the endings and death run without errors, with Po
     for(const k of['noon','dom','fate','skarb','bard','gods','devil']){setState('play');spawnNpc(k);({noon:talkNoon,dom:talkDom,fate:talkFate,skarb:talkSkarb,bard:talkBard,gods:talkGods,devil:talkDevil})[k]();talkChoice(0)}
     for(const g of[null,'perun','weles']){setState('play');level=30;player.god=g;startLevel();npc={kind:'tale',x:0,y:0,done:false};ending()}
     player.name='Bożena Wilk';const she=heroTitle()+' / '+gv('zginął','zginęła');player.name='Bogdan Wilk';const he=heroTitle();
-    newGame(false);player.name='Bogdan Wilk';setState('play');player.inv=0;player.fortune=0;player.devilLife=false;damagePlayer(1e7,'brute');
+    newGame(false);player.name='Bogdan Wilk';setState('play');player.inv=0;player.d.dodge=0;player.fortune=0;player.devilLife=false;damagePlayer(1e7,'brute');
     return{seen,she,he,st:state,dead:overlay.textContent}});
   ok(r.seen.includes('Poziom 2'),'level banner in Polish');ok(/Bożena Wilk (Mocna|Chyża|Mądra|Szczęśliwa) \/ zginęła/.test(r.she),'feminine forms: '+r.she);ok(/Bogdan Wilk (Mocny|Chyży|Mądry|Szczęśliwy)$/.test(r.he),'masculine forms: '+r.he);
   ok(/Poległ/.test(r.dead)&&/Jak poszła wyprawa/.test(r.dead)&&!/You have fallen|How the run went/.test(r.dead),'death screen in Polish: '+r.st+' '+r.dead.slice(0,200));
