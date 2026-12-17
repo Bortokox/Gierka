@@ -336,8 +336,33 @@ test('classes: the axe sweeps wide, the spear reaches far, and every spell costs
         castSpell(i);__step(60);const m=player.mana;castSpell(i);
         out.spells[id]={hit:hurt()>0,cd:player.scd[i]>0,again:player.mana===m,buff:!!(player.buff.flame>0||player.buff.hawk>0||player.buff.rage>0||player.wardN>0||player.wallT>0)}})}
     return out});
-  ok(r.axe>=4,'the axe hits half a circle: '+r.axe);ok(r.spear,'the spear reaches far');ok(r.locked,'the second spell waits for level 6');
+  ok(r.axe>=4,'the axe hits half a circle: '+r.axe);ok(r.spear,'the spear reaches far');ok(r.locked,'the second spell waits for level 3');
   for(const[id,s]of Object.entries(r.spells)){ok(s.hit||s.buff,id+' does something');ok(s.cd&&s.again,id+' waits its cooldown')}
+});
+test('spells grow: upgrade cards, weapon hits refill mana, spells crack armour, synergies, the Kikimora steals a spell, the ready chime',async({go})=>{
+  const r=await go(()=>{const out={};calling='axeman';newGame(false);setState('play');spawnQueue=[];level=4;player.x=W/2;player.y=H/2;
+    const mk=(d,t='grunt')=>{const e=makeEnemy(t,player.x+d,player.y);e.hp=e.maxHp=1e6;e.speed=0;enemies.push(e);return e};
+    // weapon hits give mana, spell hits do not
+    enemies=[];const a=mk(60);player.mana=0;hit(a,10,0,0,3);out.mana=player.mana;spellHit(a,10,player.x,player.y,0);out.mana2=player.mana;
+    // upgrade cards
+    let seen=0;for(let i=0;i<40&&!seen;i++){level=4+i;openUpgrade();seen=cards.findIndex(c=>c.spell!=null)+1}level=4;out.card=seen>0;
+    if(seen){const before=player.srank.slice();choose(seen-1);out.rank=player.srank.reduce((x,y)=>x+y,0)-before.reduce((x,y)=>x+y,0)}
+    setState('play');enemies=[];
+    player.srank=[0,0,0];const p0=spellPow('whirl');player.srank=[2,0,0];out.pow=spellPow('whirl')/p0;out.cd=spellCd(SPELLS.whirl,0)<spellCd(SPELLS.whirl,1)*1.01;
+    // whirlwind hits stunned enemies harder
+    player.srank=[0,0,0];player.mana=999;player.scd=[0,0,0];const s1=mk(60),s2=mk(-60);s2.pinT=5;player.d.crit=0;castSpell(0);out.syn=(1e6-s2.hp)/(1e6-s1.hp);
+    // spells crack armour on elites
+    enemies=[];const el=mk(60);el.elite='armored';const h0=el.hp;spellHit(el,100,player.x,player.y,0);out.armor=h0-el.hp;
+    // the Kikimora takes a spell, and catching her gives it back
+    enemies=[];kikiSteal();out.stolen=player.stolenSpell;const m=player.mana;player.scd=[0,0,0];castSpell(player.stolenSpell);out.blocked=player.mana===m;const mg=player.stats.mag;kikiCaught();out.back=player.stolenSpell===-1&&player.stats.mag===mg+1;
+    // the ready chime
+    player.scd=[.01,0,0];let played=false;const pl=Sfx.play;Sfx.play=n=>{if(n==='ready')played=true;return pl.call(Sfx,n)};spellTick(.05);Sfx.play=pl;out.ready=played&&player.sflash[0]>0;
+    return out});
+  ok(r.mana>=1&&r.mana2===r.mana,'weapon hits refill mana, spells do not: '+r.mana+' '+r.mana2);
+  ok(r.card,'a spell upgrade card turns up');eq(r.rank,1,'choosing it raises the rank');
+  ok(Math.abs(r.pow-1.5)<.01,'rank 2 hits 50% harder: '+r.pow);ok(r.cd,'and waits less');
+  ok(r.syn>1.2,'Whirlwind hits stunned enemies harder (1.5, each hit ±10%): '+r.syn);ok(r.armor>=90,'spells crack armour: '+r.armor);
+  ok(r.stolen>=0&&r.blocked,'the Kikimora takes a spell');ok(r.back,'catching her gives it back with +1 Magic');ok(r.ready,'a spell coming back chimes and flashes');
 });
 // ---------------------------------------------------------------- Book pages, save codes, calling unlocks and relics
 test('callings unlock with milestones, and each calling has a relic only it can find',async({go})=>{

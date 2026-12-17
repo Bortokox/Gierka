@@ -67,6 +67,11 @@ const Sfx={ac:null,out:null,noiseBuf:null,muted:false,last:{},
       case'spikes':N(.12,{vol:.2,type:'highpass',f:2500});T(1600,.08,{type:'square',vol:.07,to:700});break;
       case'goose':T(440,.12,{type:'square',vol:.1,to:330});T(330,.16,{type:'square',vol:.08,to:250});break;
       case'flame':N(.6,{vol:.22,type:'lowpass',f:700,to:1800});break;
+      case'hawkcry':T(1800,.25,{type:'sawtooth',vol:.07,to:1200});T(2200,.18,{type:'triangle',vol:.06,to:1500,delay:.12});break;
+      case'whirl':N(.35,{vol:.22,f:400,to:2400,q:3});N(.25,{vol:.15,f:2400,to:500,q:3,delay:.15});break;
+      case'rage':T(80,.4,{type:'sawtooth',vol:.18,to:160});N(.3,{vol:.15,type:'lowpass',f:900});break;
+      case'wall':[392,523,392,523].forEach((f,i)=>T(f,.08,{type:'square',vol:.07,delay:i*.06}));N(.2,{vol:.1,type:'highpass',f:3000});break;
+      case'ready':T(1568,.08,{type:'sine',vol:.07});T(2093,.12,{type:'sine',vol:.06,delay:.06});break;
       case'rune':T(1320,.12,{type:'sine',vol:.12});T(1760,.18,{type:'sine',vol:.1,delay:.1});break;
       case'frost':N(.35,{vol:.28,f:4000,to:900,q:2});T(2200,.25,{type:'triangle',vol:.08,to:1100});break;
       case'noon':T(1760,.5,{type:'sine',vol:.08,to:1650});T(2640,.45,{type:'sine',vol:.05,delay:.1});N(.5,{vol:.06,type:'highpass',f:5000});break;

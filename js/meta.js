@@ -82,10 +82,10 @@ const BOOK=[
     ['kchest','The iron chest','Koschei hid his death in a needle, the needle in an egg, the egg in a duck, the duck in a hare, and the hare in an iron chest.','Break it open to start the hunt for Koschei\'s death.'],
     ['hare','The hare','It leapt out of the iron chest. Inside it, a duck.','It runs. Catch it before it escapes.'],
     ['duck','The duck','It burst out of the hare. Inside it, the egg with the needle.','It flies over everything. Shoot it down.'],
-    ['kiki','Kikimora','A house spirit gone sour, who tangles the yarn, hides the spoons and steals what you love.','She steals your favourite weapon for the room. Hit her three times to get it back, sharper.'],
+    ['kiki','Kikimora','A house spirit gone sour, who tangles the yarn, hides the spoons and steals what you love.','She steals your favourite weapon (from a class, a spell) for the room. Hit her three times to get it back, sharper.'],
     ['goose','Geese-swans','Baba Jaga\'s birds, which carry off children who wander too far from home.','They honk before they swoop. Step aside, then strike.'],
     ['hatch','Dragon hatchling','The young of Smok Wawelski, hatched on the gold under Wawel hill.','They spit fans of embers. Close the distance.'],
-    ['elite','Elites','The strongest of each kind, crowned by the cold that seeps up from Nawia. Old tales say every pack has one that leads it.','Read the trait. Use a melee weapon on the Armored, keep away from the Frost-touched, and step back when a Splitting or Vengeful one falls.'],
+    ['elite','Elites','The strongest of each kind, crowned by the cold that seeps up from Nawia. Old tales say every pack has one that leads it.','Read the trait. Use a melee weapon or a spell on the Armored, keep away from the Frost-touched, and step back when a Splitting or Vengeful one falls.'],
     ['upior','Upiór','A restless dead man who rises from the grave, pale and hungry.','Floats over traps and lunges. Strike as it comes.'],
     ['boruta','Boruta','A devil who lives in an oak near Łęczyca and dresses as a Polish nobleman. He loves a good contract.','When he comes to collect, kill him before he escapes and the contract burns.']]],
   ['Bosses',[
@@ -110,7 +110,7 @@ const BOOK=[
     ['r_smok','The Dragon\'s Den','The lair under Wawel hill, full of gold that was never the dragon\'s.','Sulfur pools set everyone on fire. Lure enemies in.'],
     ['r_giant','The Giant\'s Quarry','Halls the giant dug with his bare hands.','Rocks fall where the shadows grow.'],
     ['r_rusalka','The Rusałka\'s Pond','Her pond flooded the cellar.','Water slows everyone, and a shock spreads through the whole pool.'],
-    ['r_koschei','The Deathless Kingdom','Where Koschei kept his prisoners.','Free the prisoners. Finish the dead in close combat, or they rise.'],
+    ['r_koschei','The Deathless Kingdom','Where Koschei kept his prisoners.','Free the prisoners. Finish the dead in close combat or with a spell, or they rise.'],
     ['r_licho','The House of Misfortune','Every broken mirror and spilled salt cellar in the world ends up here.','Licho\'s die rolls in every room.'],
     ['r_nawia','The Fields of Nawia','The land of the dead beneath the roots of the world tree, where everyone waits for spring.','The dead of your house fight beside you.']]],
   ['Ways and feasts',[
@@ -136,10 +136,10 @@ if(PL){const P={
   kchest:['Żelazna skrzynia','Koszczej ukrył swoją śmierć w igle, igłę w jaju, jajo w kaczce, kaczkę w zającu, a zająca w żelaznej skrzyni.','Rozbij ją, by zacząć polowanie na śmierć Koszczeja.'],
   hare:['Zając','Wyskoczył z żelaznej skrzyni. W środku ma kaczkę.','Ucieka. Złap go, zanim zniknie.'],
   duck:['Kaczka','Wyrwała się z zająca. W środku ma jajo z igłą.','Przelatuje nad wszystkim. Zestrzel ją.'],
-  kiki:['Kikimora','Domowa zmora, która plącze przędzę, chowa łyżki i kradnie to, co kochasz.','Kradnie twoją ulubioną broń na czas komnaty. Traf ją trzy razy, a odda ją ostrzejszą.'],
+  kiki:['Kikimora','Domowa zmora, która plącze przędzę, chowa łyżki i kradnie to, co kochasz.','Kradnie twoją ulubioną broń (klasie: czar) na czas komnaty. Traf ją trzy razy, a odda ją ostrzejszą.'],
   goose:['Gęsi-łabędzie','Ptaki Baby Jagi, które porywają dzieci zapuszczające się za daleko od domu.','Gęgają, zanim zanurkują. Odskocz w bok, potem uderz.'],
   hatch:['Smocze pisklę','Młode Smoka Wawelskiego, wyklute na złocie pod Wawelem.','Plują wachlarzami żaru. Skróć dystans.'],
-  elite:['Elity','Najsilniejsi ze swojego rodzaju, ukoronowani chłodem, który sączy się z Nawii. Stare opowieści mówią, że każde stado ma swojego przywódcę.','Czytaj cechę. Na Opancerzonych broń do walki wręcz, od Mroźnych z daleka, a gdy pada Dzielący się albo Mściwy, cofnij się.'],
+  elite:['Elity','Najsilniejsi ze swojego rodzaju, ukoronowani chłodem, który sączy się z Nawii. Stare opowieści mówią, że każde stado ma swojego przywódcę.','Czytaj cechę. Na Opancerzonych broń do walki wręcz albo czar, od Mroźnych z daleka, a gdy pada Dzielący się albo Mściwy, cofnij się.'],
   upior:['Upiór','Niespokojny zmarły, który wstaje z grobu, blady i głodny.','Unosi się nad pułapkami i rzuca się do przodu. Uderzaj, gdy nadlatuje.'],
   boruta:['Boruta','Diabeł, który mieszka w dębie pod Łęczycą i chodzi przebrany za polskiego szlachcica. Uwielbia dobre cyrografy.','Gdy przyjdzie po należność, zabij go, zanim ucieknie, a cyrograf spłonie.'],
   boss:['Baba Jaga','Leśna wiedźma, która lata w moździerzu, steruje tłuczkiem i zamiata za sobą ślady miotłą. Jej chata stoi na kurzej łapce.','Szarżuje w linii prostej. Zejdź z czerwonej ścieżki.'],
@@ -161,7 +161,7 @@ if(PL){const P={
   r_smok:['Smocza jama','Leże pod Wawelem, pełne złota, które nigdy nie należało do smoka.','Siarczane kałuże podpalają każdego. Wciągaj w nie wrogów.'],
   r_giant:['Kamieniołom Olbrzyma','Sale, które olbrzym wykopał gołymi rękami.','Skały spadają tam, gdzie rosną cienie.'],
   r_rusalka:['Staw Rusałki','Jej staw zalał piwnicę.','Woda spowalnia każdego, a porażenie rozchodzi się po całej sadzawce.'],
-  r_koschei:['Kraina Nieśmiertelnego','Tu Koszczej trzymał swoich więźniów.','Uwalniaj więźniów. Dobijaj umarłych w walce wręcz, inaczej wstaną.'],
+  r_koschei:['Kraina Nieśmiertelnego','Tu Koszczej trzymał swoich więźniów.','Uwalniaj więźniów. Dobijaj umarłych w walce wręcz albo czarem, inaczej wstaną.'],
   r_licho:['Dom Nieszczęścia','Tu trafia każde stłuczone lustro i rozsypana solniczka świata.','Kość Licha toczy się w każdej komnacie.'],
   r_nawia:['Pola Nawii','Kraina umarłych pod korzeniami drzewa świata, gdzie wszyscy czekają na wiosnę.','Umarli z twojego rodu walczą u twego boku.']};
   Object.assign(P,{

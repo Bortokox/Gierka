@@ -196,13 +196,17 @@ function drawClassBar(p,d){
   ctx.save();ctx.translate(x0+29,y+30);ctx.rotate(-Math.PI/4);drawSpr(WSPR(i),0,0,i===1?1.5:i===4?1.1:1.6);ctx.restore();
   ctx.textAlign='center';ctx.fillStyle=w.c;ctx.font='700 10px Inter,system-ui,sans-serif';ctx.fillText(w.name,x0+29,y+54);
   const keyN=[keyLabel(keyOf('prev')),keyLabel(keyOf('next')),keyLabel(keyOf('spell3'))];
-  ks.forEach((id,k)=>{const s=SPELLS[id],x=x0+66*(k+1),open=spellOpen(k),cd=p.scd?Math.max(0,p.scd[k]):0,ready=open&&cd<=0&&p.mana>=s.mana;
+  ks.forEach((id,k)=>{const s=SPELLS[id],x=x0+66*(k+1),open=spellOpen(k),cd=p.scd?Math.max(0,p.scd[k]):0,stolen=p.stolenSpell===k,ready=open&&!stolen&&cd<=0&&p.mana>=s.mana,fl=p.sflash?p.sflash[k]:0;
     ctx.fillStyle=open?'#14151cdd':'#0a0b10aa';ctx.fillRect(x,y,58,58);ctx.strokeStyle=ready?s.c:open?'#555':'#2a2a33';ctx.lineWidth=ready?2:1;ctx.strokeRect(x,y,58,58);
+    if(fl>0){ctx.fillStyle=s.c;ctx.globalAlpha=fl*1.2;ctx.fillRect(x-3,y-3,64,64);ctx.globalAlpha=1}
+    // rank pips
+    for(let j=0;j<(p.srank?p.srank[k]:0);j++){ctx.fillStyle=s.c;ctx.fillRect(x+20+j*7,y+3,5,5)}
     ctx.textAlign='center';ctx.font='700 9px Silkscreen,monospace';ctx.fillStyle=open?(ready?s.c:'#777'):'#444';
     wrapText(s.name.toUpperCase(),54).slice(0,3).forEach((l,j,a)=>ctx.fillText(l,x+29,y+33-(a.length-1)*5+j*10));
     ctx.font='600 11px Inter,system-ui,sans-serif';ctx.fillStyle='#888';ctx.textAlign='left';ctx.fillText(keyN[k],x+4,y+13);ctx.textAlign='right';ctx.fillStyle=p.mana>=s.mana?'#7d9bff':'#555';ctx.fillText(s.mana,x+54,y+13);
-    if(!open){ctx.textAlign='center';ctx.fillStyle='#777';ctx.font='700 9px Silkscreen,monospace';ctx.fillText(tr('LEVEL ','POZIOM ')+SPELL_AT[k],x+29,y+53)}
-    else if(cd>0){ctx.fillStyle='#000a';{const f=clamp(cd/spellCd(s),0,1);ctx.fillRect(x,y+58*(1-f),58,58*f)}ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='700 13px Silkscreen,monospace';ctx.fillText(Math.ceil(cd),x+29,y+53)}});
+    if(stolen){ctx.fillStyle='#000b';ctx.fillRect(x,y,58,58);ctx.textAlign='center';ctx.fillStyle='#a8d890';ctx.font='700 9px Silkscreen,monospace';ctx.fillText('KIKIMORA',x+29,y+53)}
+    else if(!open){ctx.textAlign='center';ctx.fillStyle='#777';ctx.font='700 9px Silkscreen,monospace';ctx.fillText(tr('LEVEL ','POZIOM ')+SPELL_AT[k],x+29,y+53)}
+    else if(cd>0){ctx.fillStyle='#000a';{const f=clamp(cd/spellCd(s,k),0,1);ctx.fillRect(x,y+58*(1-f),58,58*f)}ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='700 13px Silkscreen,monospace';ctx.fillText(Math.ceil(cd),x+29,y+53)}});
   // buffs that are running, above the bar
   const on=[['flame',p.buff&&p.buff.flame],['hawk',p.buff&&p.buff.hawk],['rage',p.buff&&p.buff.rage],['wall',p.wallT],['ward',p.wardN>0?p.wardN:0]].filter(b=>b[1]>0);
   on.forEach(([id,t],j)=>{ctx.textAlign='left';ctx.font='700 9px Silkscreen,monospace';ctx.fillStyle=SPELLS[id].c;ctx.fillText(SPELLS[id].name.toUpperCase()+' '+(id==='ward'?'×'+t:Math.ceil(t)+'s'),x0+j*120,y-8)});
@@ -272,6 +276,7 @@ function draw(){
     else if(f.type==='bolt')drawBolt(f);
     else if(f.type==='die')drawDie(f);
     else if(f.type==='zap')drawZap(f);
+    else if(f.type==='crack'){ctx.strokeStyle=`rgba(90,60,30,${t})`;ctx.lineWidth=4;for(let k=0;k<7;k++){let a=k/7*TAU+f.seed,x=f.x,y=f.y;ctx.beginPath();ctx.moveTo(x,y);for(let j=0;j<4;j++){a+=Math.sin(f.seed*(k+1)*(j+3))*.5;x+=Math.cos(a)*30;y+=Math.sin(a)*30;ctx.lineTo(Math.round(x/4)*4,Math.round(y/4)*4)}ctx.stroke()}}
     else if(f.type==='thorn'){const base=f.r*(1.1-t*.4);pix(f.x,f.y,base*1.25+4,4,(dx,dy)=>{const d=Math.hypot(dx,dy),a=Math.atan2(dy,dx),sp=Math.abs(((a/TAU*12)%1+1)%1-.5)*2,rr=base*(.85+.35*sp);return d<=rr&&d>rr-6?`rgba(176,196,106,${t})`:null})}
     else if(f.type==='boom'){const rr=f.r*(1.1-t*.3),cs=f.cs||(f.echo?['235,240,255','200,170,255','190,160,255']:['235,240,255','150,175,255','125,155,255']);pix(f.x,f.y,rr+4,4,(dx,dy,ix,iy)=>{const d=Math.hypot(dx,dy);if(d>rr)return null;if(d>rr-6)return `rgba(${cs[0]},${t})`;if(d>rr-12)return `rgba(${cs[1]},${t*.8})`;return (ix+iy)%2===0?`rgba(${cs[2]},${t*.45})`:null})}}
   for(const q of particles){ctx.globalAlpha=q.life/q.max;ctx.fillStyle=q.c;ctx.fillRect(q.x-q.size/2,q.y-q.size/2,q.size,q.size)}ctx.globalAlpha=1;

@@ -54,7 +54,7 @@ After you clear a room, walk through a door in the top wall to go on. You then c
 | Left thumb, anywhere on the left half | A floating stick: drag to walk |
 | (no thumb needed) | **Auto-attack**: your hero strikes the nearest enemy in reach of the weapon in hand by itself. The bow and magic need a clear line. Settings can turn it off |
 | Right thumb, anywhere on the right half | Drag to aim: the aim snaps to an enemy you point near. Hold without dragging to attack the nearest enemy |
-| Spell buttons (a class) | Three buttons cast the class's spells; each shows the spell, its cooldown or the level it opens at, and dims when mana is short |
+| Spell buttons (a class) | Three buttons cast the class's spells; each shows the spell, its cooldown or the level it opens at, and dims when mana is short. Tap to cast at your aim, or hold, drag to aim and let go. A spell that comes back flashes its button |
 | Weapon button (the Wanderer, shows the next weapon) | Switch to the next weapon, which also sets up combos |
 | Dash | Dash |
 | Talk | Appears near a spirit or Dziad |
@@ -64,7 +64,15 @@ Menus and choice screens are tapped like buttons.
 
 **Danger you can feel.** When your health falls below 30%, a heartbeat sounds and the screen edges pulse red, faster below 15%. When a boss drops below half health it is wounded: a sting, a red flash, and it fights 20% faster (Marzanna has her own second phase instead). On Android phones, hits, heartbeats and boss kills give a short vibration; Settings can turn it off. iPhones do not allow vibration from a web page.
 
-**Classes (callings).** On the title screen, under the difficulty, pick the class your next run starts with. A class fights the **whole run with one weapon** and casts **three spells of its own**, with Q, E and R (or 1, 2, 3; three buttons on a phone; LB, Y and B on a gamepad). Each spell costs mana and then needs a few seconds to come back. Magic powers them: spells deal twice the arcane blast's damage per point of Magic, Magic shortens every cooldown (3% per point, down to 40%), Flame Blade, Hawk Eye and Blood Rage add Magic damage to every weapon hit while they last, and each point of Magic also gives the class weapon +2 damage. Each spell also grows with the class weapon, so both a weapon build and a Magic build work. The first spell is ready from the start, the second opens after the boss of level 5 and the third after the boss of level 10. The bar at the bottom shows the weapon, then each spell with its key, mana cost and cooldown, or the level a locked one opens at.
+**Classes (callings).** On the title screen, under the difficulty, pick the class your next run starts with. A class fights the **whole run with one weapon** and casts **three spells of its own**, with Q, E and R (or 1, 2, 3; three buttons on a phone; LB, Y and B on a gamepad). Each spell costs mana and then needs a few seconds to come back. Magic powers them: spells deal twice the arcane blast's damage per point of Magic, Magic shortens every cooldown (3% per point, down to 40%), Flame Blade, Hawk Eye and Blood Rage add Magic damage to every weapon hit while they last, and each point of Magic also gives the class weapon +2 damage. Each spell also grows with the class weapon, so both a weapon build and a Magic build work. The first spell is ready from the start, the second opens on level 3 and the third after the boss of level 10. The bar at the bottom shows the weapon, then each spell with its key, mana cost and cooldown, or the level a locked one opens at.
+
+**Growing spells.** Every hit with the class weapon restores 1 mana, so a weapon build can cast too (spell hits restore none). After a level, one of the upgrade cards is sometimes a **spell upgrade** in place of a stat: each rank, up to III, adds 25% to that spell's damage and takes 10% off its cooldown; small marks on the spell's slot show its rank. Spells break the wards of Koschei and the Armored elites and put down the undying dead for good, like melee weapons. Each spell has its own sound, and a spell coming back off cooldown chimes and flashes its slot. Spells work together:
+
+- **Wisp Trap** shocks what it roots, so with Frost Volley's slow it sets off Shatter.
+- **Thunder Charge** on enemies burning from Flame Blade sets off Overload.
+- **Whirlwind** does 50% more to enemies stunned by Earth Slam (or rooted).
+- **Spear Wall** does double damage to enemies shocked by Lightning Thrust or Storm Vault.
+- **Blood Rage** also cuts the damage you take by 30%, and **Earth Slam** shatters enemy shots near you.
 
 | Class | Weapon | Gift | Spells |
 |---|---|---|---|
@@ -74,7 +82,7 @@ Menus and choice screens are tapped like buttons.
 | **Spearman** | spear: the longest reach, quick and narrow, hits everything in line (Dexterity, a little Strength) | +1 Dexterity, 6 health per Dexterity, 10% more health | **Lightning Thrust** (a bolt along the spear through every enemy in line), **Vault** (leap back out of danger, leaving a burst of lightning), **Spear Wall** (5 s: a ring of spears wounds and pushes back enemies and stops their shots) |
 | **Wanderer** | sword, bow and magic | no spells; combos: hit with one weapon, then switch to the next | none |
 
-The four classes are open from the start; the **Wanderer**, the hero of the old tales, opens once you reach level 10. A class can't switch weapons, the Kikimora never comes for it, and relics that only help a weapon it can't use are not offered. The sword, axe and spear break the wards of Koschei and the Armored elites, and finish the undying dead in his realm.
+The four classes are open from the start; the **Wanderer**, the hero of the old tales, opens once you reach level 10. A class can't switch weapons (the Kikimora steals one of its spells instead), and relics that only help a weapon it can't use are not offered. The sword, axe, spear and every spell break the wards of Koschei and the Armored elites, and finish the undying dead in his realm.
 
 The choice is remembered. The daily dungeon sends everyone the **same calling each day**, picked from the date, even one you have not unlocked yet; the button on the title screen names it. Saves from older versions keep working: the Mage and Runeblade become a Warrior, the Volkhv an Archer, and a run saved before classes goes on as a Wanderer.
 
@@ -86,11 +94,11 @@ Each calling also has a relic that only it can find, offered like any other reli
 |---|---|---|
 | **Smith's Anvil** | Warrior | +15% sword damage, and sword hits stagger ordinary enemies for a moment |
 | **Leshy's Quiver** | Archer | Arrows deal 35% more damage to enemies far away |
-| **Runestone of Swarog** | Axeman | Axe hits restore 1 mana, and spells deal 10% more damage |
+| **Runestone of Swarog** | Axeman | Axe hits restore 1 more mana, and spells deal 10% more damage |
 | **Herbalist's Mortar** | Spearman | Healing herbs also fill your mana, and spell kills sometimes leave a herb |
 | **Volkhv's Wax** | Wanderer | Cleared rooms give 2 fortune instead of 1, and you dodge 5% more often |
 
-In bot tests (`node tools/callings.js`, 30 to 40 runs per row on Hero), the classes on their weapon's build reach an average level between 18 and 23 (Warrior 18, Archer 22, Axeman 22, Spearman 23), and the Wanderer about 21. The Archer closes the gate most often, about one run in four; the melee classes rarely do. A Magic build, which leans on spells, averages 15 to 23: it is riskier on the Warrior and Axeman, whose health stays low, and about even on the Archer and Spearman. The bot casts spells when they would help, uses combos as the Wanderer, and picks relics for its own weapon.
+In bot tests (`node tools/callings.js`, 30 to 40 runs per row on Hero), the classes on their weapon's build reach an average level between 19 and 24 (Warrior 19, Archer 24, Axeman 24, Spearman 20); the Wanderer reaches about 21 on Magic and about 15 on Strength or Dexterity. The Warrior and Archer close the gate most often, a few runs in ten; the Axeman now reaches Marzanna more often but rarely beats her. A Magic build, which leans on spells, averages 14 to 21: it is riskier on the Warrior and Axeman, whose health stays low, and about even on the Archer and Spearman. The bot casts spells when they would help, uses combos as the Wanderer, and picks relics for its own weapon. Early deaths are rare: of 100 Hero runs on the four classes, 5 ended before level 6, mostly against Baba Jaga on level 5.
 
 **The practice yard.** From the village, the practice yard has three straw dummies that never fall and a damage-per-second meter. Your hero has your current calling and +3 to every stat, cannot die, and nothing is saved or recorded. Esc or *Leave the yard* on the pause screen goes back to the village.
 
@@ -126,7 +134,7 @@ In bot tests (`node tools/callings.js`, 30 to 40 runs per row on Hero), the clas
   | Hero | The game as designed. Few close the gate on their first try | 100% |
   | Bogatyr | Unlocks once your house has closed the gate of Nawia. Enemies are 10% faster, hit 15% harder, you take 20% more damage, and enemies are stronger from the first room. For masters | 150% |
 
-  The game is meant to be hard on every difficulty: closing the gate in one try should take skill. In bot tests (see *Balance check* below), Pilgrim runs reach level 26 on average and one in three closes the gate, Hero runs reach level 21 and about one in eight closes it, and Bogatyr runs reach level 13 and almost never close it. The bot plays about as well as a practised player, so a first try on Hero should rarely reach the gate.
+  The game is meant to be hard on every difficulty: closing the gate in one try should take skill. In bot tests (see *Balance check* below), Pilgrim runs reach level 30 on average and more than half close the gate, Hero runs reach level 20 and about one in seven closes it, and Bogatyr runs reach level 13 and almost never close it. The bot plays about as well as a practised player, so a first try on Hero should rarely reach the gate.
 
   The run journal and the gravestones say which difficulty a hero went down on.
 - **Settings** (on the title and pause screens):
@@ -316,7 +324,7 @@ Spirits replace Dziad in the rooms where they appear.
 
 ### The Kikimora
 
-From level 3, if you play the Wanderer, a Kikimora sometimes sneaks into a room and **steals your favourite weapon**. You can't switch to it, and weapon cycling skips it. Catch her by hitting her 3 times before she escapes (16 seconds) and she gives it back, sharper than before: +1 to that weapon's stat and +1 fortune. If she escapes, she drops the weapon as she flees. Traps and burning don't touch her.
+From level 3, a Kikimora sometimes sneaks into a room. From the Wanderer she **steals your favourite weapon**: you can't switch to it, and weapon cycling skips it. From a class she **steals one of its spells**: its slot shows KIKIMORA and it can't be cast. Catch her by hitting her 3 times before she escapes (16 seconds) and she gives it back, sharper than before: +1 to that weapon's stat (+1 Magic for a spell) and +1 fortune. If she escapes, she drops what she took as she flees. Traps and burning don't touch her.
 
 ### Kupala Night
 

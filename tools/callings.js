@@ -3,6 +3,7 @@
 //   node tools/callings.js [runs per row=8] [difficulty=hero] [pages=4]
 const path=require('path'),{chromium}=require('playwright');
 const ROWS=[['warrior','str'],['archer','dex'],['axeman','str'],['spearman','dex'],['warrior','mag'],['archer','mag'],['axeman','mag'],['spearman','mag'],['wanderer','str'],['wanderer','mag']];
+if(process.env.ROWS)ROWS.splice(0,ROWS.length,...process.env.ROWS.split(',').map(x=>x.split(':')));
 (async()=>{
   const runs=+process.argv[2]||8,diffK=process.argv[3]||'hero',nPages=+process.argv[4]||4;
   const b=await chromium.launch(),jobs=[];for(const r of ROWS)for(let i=0;i<runs;i++)jobs.push(r);

@@ -119,6 +119,8 @@ body.touch #overlay:not(.hidden)~#touch{display:none}
 #touch [data-t="talk"][hidden],#touch [data-t][hidden]{display:none}
 #touch [data-t^="sp"]{width:62px;height:62px;border-color:var(--c,#ccc);color:var(--c,#ccc);font-size:10px;line-height:1.1;padding:2px}
 #touch [data-t^="sp"].low{opacity:.5}
+#touch [data-t^="sp"].flash{box-shadow:0 0 0 4px var(--c),0 0 18px var(--c)}
+#touch [data-t^="sp"].aiming{transform:scale(1.15);box-shadow:0 0 0 3px #fff}
 #touch [data-t="sp0"]{right:100px;bottom:6%}
 #touch [data-t="sp1"]{right:172px;bottom:3%}
 #touch [data-t="sp2"]{right:100px;bottom:calc(6% + 72px)}

@@ -47,7 +47,8 @@ function update(dt){
           if(e.type==='koschei'&&e.shieldT>0){q.dead=true;reflectShot(q,e);break}
           if(e.type==='giant'&&q.type==='arrow'&&rng()<.75){q.dead=true;addText(e.x,e.y-e.r-10,tr('PARRY','PAROWANIE'),'#e8dcc0',14);burst(q.x,q.y,'#e8dcc0',8,160,3);Sfx.play('parry');break}
           if(q.type==='orb'){q.dead=true;explode(q.x,q.y);break}
-          const sp=Math.hypot(q.vx,q.vy);const cr=hit(e,q.dmg,q.vx/sp*140,q.vy/sp*140,q.src);q.hitSet.add(e);
+          const sp=Math.hypot(q.vx,q.vy);spellHitting=!!q.frost;const cr=hit(e,q.dmg,q.vx/sp*140,q.vy/sp*140,q.src);spellHitting=false;q.hitSet.add(e);
+          if(q.frost&&!e.dead){e.slowT=Math.max(e.slowT,2.5);react(e)}
           if(q.arcane){q.arcane=false;miniBlast(q.x,q.y,50,player.d.spellDmg*.5,['220,240,255','127,208,255','90,150,255'])}
           if(cr&&q.type==='arrow'&&F('trick'))q.bounce++;
           if(q.type==='arrow'){Sfx.play('thunk');if(q.pin){freeze(.06);shake=Math.max(shake,3)}}if(q.type==='arrow'&&!e.dead){e.arrows=Math.min(6,e.arrows+1);e.arrowT=5;if(q.pin){e.pinT=isBoss(e)?.6:1.6;e.kvx=e.kvy=0;burst(e.x,e.y,'#ffd45e',8,120,3)}}

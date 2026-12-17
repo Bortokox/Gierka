@@ -54,9 +54,15 @@ function stickInput(){
 touchEl.addEventListener('pointerdown',e=>{
   const b=e.target.closest('[data-t]');if(!b)return;e.preventDefault();e.stopPropagation();touchOn();
   const t=b.dataset.t;if(state!=='play')return;
-  if(t==='full')return toggleFull();if(t==='dash')dash();else if(t==='swap')cycleWeapon(1);else if(t[0]==='s'&&t[1]==='p')castSpell(+t[2]);else if(t==='pause')setState('paused');
+  if(t==='full')return toggleFull();if(t==='dash')dash();else if(t==='swap')cycleWeapon(1);else if(t[0]==='s'&&t[1]==='p'){touch.spell={k:+t[2],id:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY};try{b.setPointerCapture(e.pointerId)}catch(_){}}else if(t==='pause')setState('paused');
   else if(t==='talk'){if(npcNear())talkNpc();else if(merchantNear())openShop()}
 });
+// A spell button: tap to cast at the current aim, or hold, drag to aim and let go to cast.
+touchEl.addEventListener('pointermove',e=>{const s=touch.spell;if(s&&s.id===e.pointerId){s.x=e.clientX;s.y=e.clientY}});
+function spellDragAng(s){const dx=s.x-s.ox,dy=s.y-s.oy;return Math.hypot(dx,dy)>DEAD*2?Math.atan2(dy,dx):null}
+function spellUp(e){const s=touch.spell;if(!s||s.id!==e.pointerId)return;touch.spell=null;if(state!=='play'||e.type==='pointercancel')return;
+  const a=spellDragAng(s),p=player;if(a!=null){p.aim=a;mouse.x=p.x+Math.cos(a)*200;mouse.y=p.y+Math.sin(a)*200}castSpell(s.k)}
+touchEl.addEventListener('pointerup',spellUp);touchEl.addEventListener('pointercancel',spellUp);
 const merchantNear=()=>merchant&&Math.hypot(player.x-merchant.x,player.y-merchant.y)<70;
 // Every frame: turn the aim stick into the mouse position and button the rest of the game reads.
 function touchTick(){
@@ -73,8 +79,8 @@ function touchTick(){
   if(!cls){const sw=swb.firstChild,nx=WEAPONS[(()=>{let i=nextW(p.weapon);if(i===p.stolen)i=nextW(i);return i})()];
     if(sw.textContent!==nx.name){sw.textContent=nx.name;swb.style.setProperty('--c',nx.c)}}
   const ks=spellsOf()||[];for(let k=0;k<3;k++){const b=touchEl.querySelector(`[data-t="sp${k}"]`),id=ks[k];if(b.hidden===!!id)b.hidden=!id;if(!id)continue;
-    const s=SPELLS[id],cd=p.scd?p.scd[k]:0,txt=!spellOpen(k)?'🔒 '+SPELL_AT[k]:cd>0?String(Math.ceil(cd)):s.name;
-    if(b.firstChild.textContent!==txt){b.firstChild.textContent=txt;b.style.setProperty('--c',spellOpen(k)&&cd<=0?s.c:'#777')}b.classList.toggle('low',p.mana<s.mana)}
+    const s=SPELLS[id],cd=p.scd?p.scd[k]:0,txt=!spellOpen(k)?'🔒 '+SPELL_AT[k]:p.stolenSpell===k?'Kikimora':cd>0?String(Math.ceil(cd)):s.name;
+    if(b.firstChild.textContent!==txt){b.firstChild.textContent=txt;b.style.setProperty('--c',spellOpen(k)&&cd<=0?s.c:'#777')}b.classList.toggle('low',p.mana<s.mana);b.classList.toggle('flash',!!(p.sflash&&p.sflash[k]>0));b.classList.toggle('aiming',!!(touch.spell&&touch.spell.k===k))}
 }
 // Auto-attack: the nearest enemy in reach of the weapon in hand (the bow and magic need a clear line).
 function autoTarget(){

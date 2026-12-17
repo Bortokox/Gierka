@@ -60,7 +60,11 @@ function steerSoul(q,dt){
 // ---------- the Kikimora steals a weapon for the room; hit her three times to get it back, doubled ----------
 const KIKI_HITS=3;
 function kikiSteal(){
-  const p=player,w=canUse(favIdx())?favIdx():CALLS[CALL()].weapons[0];p.stolen=w;if(p.weapon===w)p.weapon=nextW(w);
+  const p=player;
+  // a class with a single weapon loses a spell instead
+  if(solo()){const open=[0,1,2].filter(i=>spellOpen(i));if(!open.length)return;const i=open[randi(0,open.length-1)],n=SPELLS[spellsOf()[i]].name;p.stolenSpell=i;
+    setBanner({text:'Kikimora!',sub:tr(`She snatched your ${n} spell. Hit her ${KIKI_HITS} times to get it back`,`Porwała twój czar ${n}. Traf ją ${KIKI_HITS} razy, by go odzyskać`),t:2.6,keep:true});Sfx.play('mimic');log(tr(`The Kikimora stole your ${n} spell`,`Kikimora porwała twój czar ${n}`));return}
+  const w=canUse(favIdx())?favIdx():CALLS[CALL()].weapons[0];p.stolen=w;if(p.weapon===w)p.weapon=nextW(w);
   setBanner({text:'Kikimora!',sub:tr(`She snatched your ${WEAPONS[w].name.toLowerCase()}. Hit her ${KIKI_HITS} times to get it back`,`Porwała twój ${WEAPONS[w].name.toLowerCase()}. Traf ją ${KIKI_HITS} razy, by go odzyskać`),t:2.6,keep:true});Sfx.play('mimic');log(tr(`The Kikimora stole your ${WEAPONS[w].name.toLowerCase()}`,`Kikimora porwała twój ${WEAPONS[w].name.toLowerCase()}`));
 }
 function kikiHit(e){
@@ -68,10 +72,13 @@ function kikiHit(e){
   if(e.hits>=KIKI_HITS)kill(e);
 }
 function kikiCaught(){
-  const p=player,w=p.stolen,st=WSTAT[w];p.stolen=-1;if(w<0)return;p.stats[st]++;recalc();p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);
+  const p=player;
+  if(p.stolenSpell>=0){const n=SPELLS[spellsOf()[p.stolenSpell]].name;p.stolenSpell=-1;p.stats.mag++;recalc();p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);
+    banner=({text:tr('Kikimora caught','Kikimora złapana'),sub:tr(`She gives back your ${n} spell, stronger than before: +1 Magic, +1 fortune`,`Oddaje twój czar ${n}, silniejszy niż wcześniej: +1 do Magii, +1 fortuna`),t:2.6});log(tr('Caught the Kikimora','Złapana Kikimora'));Sfx.play('relic');return}
+  const w=p.stolen,st=WSTAT[w];p.stolen=-1;if(w<0)return;p.stats[st]++;recalc();p.fortune=Math.min(p.d.fortuneMax,p.fortune+1);
   banner=({text:tr('Kikimora caught','Kikimora złapana'),sub:tr(`She gives back your ${WEAPONS[w].name.toLowerCase()}, sharper than before: +1 ${SI[st].name}, +1 fortune`,`Oddaje twój ${WEAPONS[w].name.toLowerCase()}, ostrzejszy niż wcześniej: +1 do ${SI[st].gen}, +1 fortuna`),t:2.6});log(tr('Caught the Kikimora','Złapana Kikimora'));Sfx.play('relic');
 }
-function kikiEscaped(){const w=player.stolen;player.stolen=-1;if(w>=0)banner={text:tr('The Kikimora got away','Kikimora uciekła'),sub:tr(`She dropped your ${WEAPONS[w].name.toLowerCase()} as she fled`,`Uciekając, upuściła twój ${WEAPONS[w].name.toLowerCase()}`),t:2.2}}
+function kikiEscaped(){if(player.stolenSpell>=0){const n=SPELLS[spellsOf()[player.stolenSpell]].name;player.stolenSpell=-1;banner={text:tr('The Kikimora got away','Kikimora uciekła'),sub:tr(`She dropped your ${n} spell as she fled`,`Uciekając, upuściła twój czar ${n}`),t:2.2};return}const w=player.stolen;player.stolen=-1;if(w>=0)banner={text:tr('The Kikimora got away','Kikimora uciekła'),sub:tr(`She dropped your ${WEAPONS[w].name.toLowerCase()} as she fled`,`Uciekając, upuściła twój ${WEAPONS[w].name.toLowerCase()}`),t:2.2}}
 function cycleWeapon(dir){const p=player;let i=nextW(p.weapon,dir);if(i===p.stolen)i=nextW(i,dir);setWeapon(i)}
 
 // ---------- Kupala Night: on June 23 and 24 the fern flower blooms somewhere in the cellar ----------

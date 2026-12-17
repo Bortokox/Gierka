@@ -1,6 +1,6 @@
 // Callings: the class a run starts with, picked on the title screen.
 // Each class fights the whole run with one weapon and casts three spells of its own (Q, E and R), paid with mana.
-// The first spell is ready from the start, the second opens after the boss of level 5 and the third after the boss of level 10.
+// The first spell is ready from the start, the second opens on level 3 and the third after the boss of level 10.
 // The Wanderer, the hero of the old tales, opens at level 10: all three old weapons chained into combos, and no spells.
 // The daily dungeon sends everyone the same calling each day, locked or not.
 'use strict';

@@ -2,7 +2,7 @@
 window.BOT={build:'str',stuck:0,lx:0,ly:0,strafe:1,st:0};
 function botMenus(){
   const b=BOT;
-  if(state==='upgrade'){let best=-1;cards.forEach((c,i)=>{if(best<0&&!c.wild&&c.stat===b.build)best=i});if(best<0)best=cards.findIndex(c=>c.wild);if(best<0)best=0;choose(best);return true}
+  if(state==='upgrade'){let best=b.build==='mag'?cards.findIndex(c=>c.spell!=null):-1;cards.forEach((c,i)=>{if(best<0&&!c.wild&&c.stat===b.build)best=i});if(best<0)best=cards.findIndex(c=>c.wild);if(best<0)best=0;choose(best);return true}
   if(state==='relic'){const W=b.build==='dex'||b.build==='luk'?1:b.build==='mag'?2:0,i=relicCards.findIndex(id=>RELIC_W[id]==null||RELIC_W[id]===W);chooseRelic(Math.max(0,i));return true}
   if(state==='bossrelic'){takeBoss(b.build!=='dex');return true}
   if(state==='talk'){const i=talkOpts.findIndex(o=>!o.disabled&&!o.esc);if(i>=0&&npc&&['gods','dom','bard','fate'].includes(npc.kind))talkChoice(i);else talkEsc();if(state==='talk')talkChoice(0);return true}

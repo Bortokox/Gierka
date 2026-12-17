@@ -79,7 +79,11 @@ function openUpgrade(){
   while(picked.length<3){const tot=pool.reduce((a,s)=>a+w(s),0);let r=rng()*tot,i=0;for(;i<pool.length-1;i++){r-=w(pool[i]);if(r<=0)break}picked.push(pool.splice(i,1)[0])}
   cards=picked.map(stat=>{const r=rng(),tier=r<rc*.25?2:r<rc?1:0;return{stat,tier,amt:tier+1}});
   if(rng()<p.d.wild)cards[2]={wild:true,stats:shuffle([...STATS]).slice(0,2),tier:0,amt:1};
+  // a class may be offered a spell upgrade in place of the middle card
+  const ks=spellsOf(),up=ks?[0,1,2].filter(i=>spellOpen(i)&&p.srank[i]<SPELL_RANKS):[];
+  if(up.length&&rng()<.35)cards[1]={spell:up[randi(0,up.length-1)]};
   const html=cards.map((c,i)=>{
+    if(c.spell!=null){const sp=SPELLS[ks[c.spell]],r=p.srank[c.spell];return`<button class="card" data-card="${i}" style="--c:${sp.c}"><span class="k">${i+1}</span><div class="t">${sp.name} ${ROMAN[r+1]}</div><div class="r rare">${tr('Spell upgrade','Ulepszenie czaru')}</div><p>${tr('+25% spell damage, 10% shorter cooldown','+25% obrażeń czaru, czas odnowienia krótszy o 10%')}</p><p class="r">${tr(`Rank ${r} → ${r+1} of ${SPELL_RANKS}`,`Ranga ${r} → ${r+1} z ${SPELL_RANKS}`)}</p></button>`}
     const after0=c.wild?{...p.stats,[c.stats[0]]:p.stats[c.stats[0]]+1,[c.stats[1]]:p.stats[c.stats[1]]+1}:{...p.stats,[c.stat]:p.stats[c.stat]+c.amt};
     const wake=FUSIONS.filter(f=>!F(f.id)&&fusOk(after0,f)).map(f=>`<div class="r" style="color:${f.c}">${tr('Awakens','Budzi')} ${f.name}</div>`).join('');
     if(c.wild){const[a,b]=c.stats;return`<button class="card" data-card="${i}" style="--c:#e08cff"><span class="k">${i+1}</span><div class="t">${tr('Wild card','Dzika karta')}</div><div class="r epic">${tr('Luck smiles on you','Szczęście ci sprzyja')}</div>${wake}<p><b style="color:${SI[a].c}">+1 ${SI[a].name}</b> ${tr('and','i')} <b style="color:${SI[b].c}">+1 ${SI[b].name}</b></p></button>`}
@@ -94,7 +98,7 @@ function openUpgrade(){
 }
 function choose(i){
   if(state!=='upgrade'||!cards[i])return;const c=cards[i];
-  if(c.wild)c.stats.forEach(s=>player.stats[s]++);else player.stats[c.stat]+=c.amt;recalc();Sfx.play('select');
+  if(c.spell!=null)player.srank[c.spell]++;else if(c.wild)c.stats.forEach(s=>player.stats[s]++);else player.stats[c.stat]+=c.amt;recalc();Sfx.play('select');
   player.hp=Math.min(player.d.maxHp,player.hp+player.d.maxHp*(level>10?D().heal??.25:.25));player.mana=player.d.maxMana;
   if(player.extraPick>0){player.extraPick--;bonusPick=true;openUpgrade();return}
   bonusPick=false;
