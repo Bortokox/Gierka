@@ -7,6 +7,8 @@ function startPractice(){
   player.name=tr('A villager','Wieśniak');player.diff='hero';applyCalling();STATS.forEach(k=>player.stats[k]+=3);recalc();player.hp=player.d.maxHp;player.mana=player.d.maxMana;player.fortune=player.d.fortuneMax;
   fernLevel=-1;sheepLevel=-1;seasonKind=null;ghostRec=null;ghostLevel=-1;
   startLevel();spawnQueue=[];pending=[];npc=null;secret=null;offer.merchant=false;curse=null;pracLog=[];
+  // an open yard: no pillars, so no dummy stands inside one
+  obstacles=[];buildGrid();updateFlow();
   enemies=[[W/2-220,H/2-90],[W/2+220,H/2-90],[W/2,H/2+170]].map(([x,y])=>{const e=makeEnemy('grunt',x,y);e.dummy=true;e.hp=e.maxHp=99999;e.speed=0;e.dmg=0;return e});
   banner={text:tr('The practice yard','Plac ćwiczeń'),sub:tr('Straw dummies that never fall. Try your weapons, combos and dashes. Esc to leave','Słomiane kukły, które nigdy nie padają. Wypróbuj broń, kombo i zrywy. Esc, by wyjść'),t:3.5};
   setState('play');

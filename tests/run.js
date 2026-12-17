@@ -403,7 +403,7 @@ test('death replay: the death screen waits while the last moment plays slowly',a
 });
 test('the practice yard: dummies never fall, the hero cannot die, nothing is recorded',async({go,pg})=>{
   await go(()=>openVillage());await pg.click('[data-act=practice]');
-  const r=await go(()=>{const runs=chron.tot.runs;player.weapon=1;for(let i=0;i<400;i++){mouse.down=true;mouse.x=enemies[0].x;mouse.y=enemies[0].y;update(1/60)}mouse.down=false;damagePlayer(1e7,'grunt');
+  const r=await go(()=>{const runs=chron.tot.runs;for(let i=0;i<400;i++){player.x=enemies[0].x+40;player.y=enemies[0].y;mouse.down=true;mouse.x=enemies[0].x;mouse.y=enemies[0].y;update(1/60)}mouse.down=false;damagePlayer(1e7,'grunt');
     return{st:state,dummies:enemies.filter(e=>e.dummy&&!e.dead).length,cleared,runs:chron.tot.runs-runs,dps:pracLog.length,saved:!!localStorage.getItem('gierka_run')}});
   eq(r.st,'play','still playing');eq(r.dummies,3,'three dummies standing');ok(!r.cleared,'never cleared');ok(r.dps>0,'damage is measured');ok(!r.saved,'nothing saved');
   await pg.keyboard.press('Escape');eq(await go(()=>[state,practice]),['village',false],'Esc leaves to the village');
